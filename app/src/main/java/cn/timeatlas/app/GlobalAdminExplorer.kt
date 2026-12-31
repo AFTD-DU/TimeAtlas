@@ -90,6 +90,7 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
         if (geoUrl.isBlank()) throw IllegalStateException("No GeoJSON download URL")
         val geo = JSONObject(getJson(geoUrl))
         val features = geo.optJSONArray("features") ?: JSONArray()
+        val mapFeatures = JSONArray()
         val rows = buildList {
             for (i in 0 until features.length()) {
                 val feature = features.optJSONObject(i) ?: continue
@@ -105,6 +106,7 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
                 }
                 if (shapeName.isBlank()) continue
                 if (level == 2 && parentId.isNotBlank() && parent != parentId) continue
+                mapFeatures.put(feature)
                 add(AdminFeature(shapeName, shapeId, parent))
             }
         }.distinctBy { it.shapeId.ifBlank { it.name } }.sortedBy { it.name.lowercase(Locale.ROOT) }
@@ -117,7 +119,8 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
             license = metadata.optString("boundaryLicense"),
             geoJsonUrl = geoUrl
         )
-        Triple(layer, rows, geo.toString())
+        val mapGeo = JSONObject(geo.toString()).put("features", mapFeatures)
+        Triple(layer, rows, mapGeo.toString())
     }
 
 @Composable
