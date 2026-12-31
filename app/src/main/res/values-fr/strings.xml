@@ -25,6 +25,6 @@
 <string name="admin_error">Données temporairement indisponibles : %1$s</string><string name="admin_level">Niveau administratif : ADM%1$d</string>
 <string name="admin_year">Année représentée : %1$s</string><string name="admin_source">Source : %1$s</string><string name="admin_license">Licence : %1$s</string>
 <string name="admin_attribution">Données des limites : geoBoundaries. Consulter les métadonnées de chaque couche pour sa source et sa licence.</string>
-<string name="admin_no_subdivisions">Aucune donnée de limites administratives de niveau inférieur n&apos;est actuellement disponible pour ce pays.</string>
-<string name="admin_no_children">Aucune donnée de niveau administratif inférieur n&apos;est actuellement disponible pour cette région.</string>
+<string name="admin_no_subdivisions">Aucune donnée de limites administratives de niveau inférieur n\\'est actuellement disponible pour ce pays.</string>
+<string name="admin_no_children">Aucune donnée de niveau administratif inférieur n\\'est actuellement disponible pour cette région.</string>
 </resources>
