@@ -38,6 +38,12 @@ private data class AdminFeature(
     val parentId: String
 )
 
+private fun localizedCountryName(iso3: String, fallback: String, locale: Locale): String {
+    val iso2 = Locale.getISOCountries().firstOrNull { code ->
+        runCatching { Locale("", code).isO3Country.equals(iso3, true) }.getOrDefault(false)
+    } ?: return fallback
+    return Locale("", iso2).getDisplayCountry(locale).ifBlank { fallback }
+}
 private fun getJson(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
@@ -137,6 +143,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val currentLocale = LocalConfiguration.current.locale ?: Locale.getDefault()
 
     fun loadCountries() {
         scope.launch {
@@ -265,7 +272,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     fitBounds = false,
                     modifier = Modifier.fillMaxWidth().height(235.dp)
                 ) { shapeId, _ ->
-                    countries.firstOrNull { it.iso3.equals(shapeId, true) }?.let { openCountry(it) }
+                    countries.firstOrNull { it.iso3.equals(shapeId, true) || it.name.equals(shapeName, true) }?.let { openCountry(it) }
                 }
                 Text(
                     stringResource(R.string.admin_global_composite_note),
@@ -313,11 +320,15 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
             if (selectedCountry == null) {
-                items(countries.filter { it.name.contains(query.trim(), true) || it.iso3.contains(query.trim(), true) }) { country ->
+                items(countries.filter {
+                    it.name.contains(query.trim(), true) ||
+                        localizedCountryName(it.iso3, it.name, currentLocale).contains(query.trim(), true) ||
+                        it.iso3.contains(query.trim(), true)
+                }) { country ->
                     Card(Modifier.fillMaxWidth().clickable { openCountry(country) }, colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(country.name, color = Color(0xFF182A35), fontWeight = FontWeight.Medium)
+                                Text(localizedCountryName(country.iso3, country.name, currentLocale), color = Color(0xFF182A35), fontWeight = FontWeight.Medium)
                                 Text(country.iso3, color = Color.Gray, fontSize = 11.sp)
                             }
                             Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
