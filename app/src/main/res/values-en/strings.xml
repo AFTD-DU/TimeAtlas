@@ -24,7 +24,7 @@
 <string name="admin_search_country">Search country or ISO alpha-3 code</string><string name="admin_loading">Loading boundary data…</string>
 <string name="admin_error">Data temporarily unavailable: %1$s</string><string name="admin_level">Administrative level: ADM%1$d</string>
 <string name="admin_year">Year represented: %1$s</string><string name="admin_source">Source: %1$s</string><string name="admin_license">License: %1$s</string>
-<string name="admin_attribution">Boundary data: geoBoundaries. Refer to each layer\\'s metadata for its source and license.</string>
+<string name="admin_attribution">Boundary data: geoBoundaries. Refer to each layer\'s metadata for its source and license.</string>
 <string name="admin_no_subdivisions">No lower-level administrative boundary data is currently available for this country.</string>
 <string name="admin_no_children">No further administrative boundary data is currently available for this area.</string>
 </resources>
