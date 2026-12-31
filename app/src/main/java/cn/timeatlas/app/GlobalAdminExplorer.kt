@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import android.content.Context
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -20,6 +21,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.File
+import java.security.MessageDigest
 import java.util.Locale
 
 private data class AdminBoundary(
@@ -45,7 +48,18 @@ private fun localizedCountryName(iso3: String, fallback: String, locale: Locale)
     } ?: return fallback
     return Locale("", iso2).getDisplayCountry(locale).ifBlank { fallback }
 }
-private fun getJson(url: String): String {
+private const val ADMIN_CACHE_TTL_MS = 24L * 60L * 60L * 1000L
+
+private fun cacheFile(context: Context, key: String): File {
+    val digest = MessageDigest.getInstance("SHA-256")
+        .digest(key.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+    val directory = File(context.cacheDir, "timeatlas-admin-cache")
+    if (!directory.exists()) directory.mkdirs()
+    return File(directory, "$digest.json")
+}
+
+private fun fetchJson(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
@@ -61,12 +75,33 @@ private fun getJson(url: String): String {
     }
 }
 
-private suspend fun loadGlobalBoundaryGeoJson(): String = withContext(Dispatchers.IO) {
+private suspend fun getJson(context: Context, url: String, ttlMs: Long = ADMIN_CACHE_TTL_MS): String =
+    withContext(Dispatchers.IO) {
+        val file = cacheFile(context, url)
+        val cached = runCatching { if (file.isFile) file.readText() else null }.getOrNull()
+        if (cached != null && System.currentTimeMillis() - file.lastModified() < ttlMs) return@withContext cached
+        try {
+            fetchJson(url).also { fresh ->
+                runCatching {
+                    val temp = File(file.parentFile, file.name + ".tmp")
+                    temp.writeText(fresh)
+                    if (!temp.renameTo(file)) {
+                        file.writeText(fresh)
+                        temp.delete()
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            if (cached != null) cached else throw error
+        }
+    }
+
+private suspend fun loadGlobalBoundaryGeoJson(context: Context): String = withContext(Dispatchers.IO) {
     val url = "https://services.arcgis.com/Sf0q24s0oDKgX14j/ArcGIS/rest/services/geoBoundariesCGAZ_ADM0/FeatureServer/0/query?where=1%3D1&outFields=shapeGroup%2CshapeName&returnGeometry=true&outSR=4326&maxAllowableOffset=0.05&geometryPrecision=4&f=geojson"
-    getJson(url)
+    getJson(context, url, 7L * ADMIN_CACHE_TTL_MS)
 }
-private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dispatchers.IO) {
-    val json = JSONArray(getJson("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/"))
+private suspend fun loadGlobalCountries(context: Context): List<AdminBoundary> = withContext(Dispatchers.IO) {
+    val json = JSONArray(getJson(context, "https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/"))
     buildList {
         for (i in 0 until json.length()) {
             val item = json.optJSONObject(i) ?: continue
@@ -86,16 +121,16 @@ private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dis
     }.distinctBy { it.iso3 }.sortedBy { it.name.lowercase(Locale.ROOT) }
 }
 
-private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parentId: String = ""): Triple<AdminBoundary, List<AdminFeature>, String> =
+private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, level: Int, parentId: String = ""): Triple<AdminBoundary, List<AdminFeature>, String> =
     withContext(Dispatchers.IO) {
-        val metadataText = getJson("https://www.geoboundaries.org/api/current/gbOpen/${country.iso3}/ADM$level/")
+        val metadataText = getJson(context, "https://www.geoboundaries.org/api/current/gbOpen/${country.iso3}/ADM$level/")
         val metadata = if (metadataText.trimStart().startsWith("[")) {
             JSONArray(metadataText).optJSONObject(0) ?: throw IllegalStateException("No boundary metadata")
         } else JSONObject(metadataText)
         val geoUrl = metadata.optString("simplifiedGeometryGeoJSON")
             .ifBlank { metadata.optString("gjDownloadURL") }
         if (geoUrl.isBlank()) throw IllegalStateException("No GeoJSON download URL")
-        val geo = JSONObject(getJson(geoUrl))
+        val geo = JSONObject(getJson(context, geoUrl, 7L * ADMIN_CACHE_TTL_MS))
         val features = geo.optJSONArray("features") ?: JSONArray()
         val mapFeatures = JSONArray()
         val parentField = "ADM${level - 1}_ID"
@@ -146,6 +181,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
     val currentLocale = LocalContext.current.resources.configuration.locale ?: Locale.getDefault()
     val localizedNames = remember(countries, currentLocale) {
         countries.associate { it.iso3 to localizedCountryName(it.iso3, it.name, currentLocale) }
@@ -157,7 +193,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             loading = true
             error = ""
             try {
-                countries = loadGlobalCountries()
+                countries = loadGlobalCountries(appContext)
                 rows = emptyList()
                 selectedCountry = null
                 regionPath = emptyList()
@@ -181,9 +217,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             boundaryGeoJson = null
             try {
                 val result = try {
-                    loadAdminFeatures(country, 1)
+                    loadAdminFeatures(appContext, country, 1)
                 } catch (_: Exception) {
-                    loadAdminFeatures(country, 2)
+                    loadAdminFeatures(appContext, country, 2)
                 }
                 activeLayer = result.first
                 rows = result.second
@@ -213,7 +249,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             error = ""
             notice = ""
             try {
-                val result = loadAdminFeatures(country, layer.level, parentId)
+                val result = loadAdminFeatures(appContext, country, layer.level, parentId)
                 activeLayer = result.first
                 rows = result.second
                 boundaryGeoJson = result.third
@@ -244,7 +280,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             rows = emptyList()
             boundaryGeoJson = null
             try {
-                val result = loadAdminFeatures(country, nextLevel, region.shapeId)
+                val result = loadAdminFeatures(appContext, country, nextLevel, region.shapeId)
                 activeLayer = result.first
                 rows = result.second
                 boundaryGeoJson = result.third
@@ -266,7 +302,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     LaunchedEffect(Unit) {
         loadCountries()
         try {
-            globalBoundaryGeoJson = loadGlobalBoundaryGeoJson()
+            globalBoundaryGeoJson = loadGlobalBoundaryGeoJson(appContext)
         } catch (_: Exception) {
             // Keep the searchable country list usable if the composite map service is unavailable.
         }
@@ -293,7 +329,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                             rows = emptyList()
                             boundaryGeoJson = null
                             try {
-                                val result = loadAdminFeatures(country, previousLevel, parentId)
+                                val result = loadAdminFeatures(appContext, country, previousLevel, parentId)
                                 activeLayer = result.first
                                 rows = result.second
                                 boundaryGeoJson = result.third
