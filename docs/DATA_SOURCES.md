@@ -20,7 +20,7 @@
 ### 全球行政区划边界
 - 来源：geoBoundaries Open API。
 - API：`https://www.geoboundaries.org/api/current/gbOpen/{ISO-3}/{ADM}/`。
-- 当前接入范围：全球 ADM0 元数据目录；用户选择国家后按需请求 ADM1，支持时继续请求 ADM2。
+- 当前接入范围：全球 ADM0 元数据目录；用户选择国家后优先请求 ADM1，仅当接口明确返回 404 或无可用元数据时才尝试 ADM2；网络错误、服务器错误和数据解析错误不会被误判为层级缺失。支持时继续下钻 ADM2 及更深层级。
 - 地图交互：全球 ADM0 使用 CGAZ 复合边界总览；进入国家后使用逐国 gbOpen 边界绘制行政区。点击多边形或列表条目会选中要素，独立 GeoJSON 高亮层突出其边界，并在详情卡片展示要素 ID、父级 ID；用户再选择进入下一级。ADM2 及更深几何按当前父级 ID 过滤。
 - 名称标注：行政区 SymbolLayer 读取 GeoJSON `shapeName` 属性；缩放级别低于 3 时不显示，达到该级别后由 MapLibre 符号碰撞检测自动抑制重叠标签。名称沿用数据源原始名称，不宣称已完成全部语言的行政区名称翻译。
 - 几何：优先使用元数据中的 `simplifiedGeometryGeoJSON`，缺失时回退 `gjDownloadURL`。

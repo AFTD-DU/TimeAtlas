@@ -231,8 +231,15 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             try {
                 val result = try {
                     loadAdminFeatures(appContext, country, 1)
-                } catch (_: Exception) {
-                    loadAdminFeatures(appContext, country, 2)
+                } catch (levelOneError: Exception) {
+                    val message = levelOneError.message.orEmpty()
+                    val levelOneUnavailable = message.contains("HTTP 404") ||
+                        message.contains("No boundary metadata")
+                    if (levelOneUnavailable) {
+                        loadAdminFeatures(appContext, country, 2)
+                    } else {
+                        throw levelOneError
+                    }
                 }
                 activeLayer = result.first
                 rows = result.second
