@@ -8,4 +8,12 @@
 <string name="timeline_title">Cronología histórica</string><string name="timeline_subtitle">Explora los cambios de territorios y civilizaciones a través del tiempo</string><string name="year_bce">%1$d a. C.</string><string name="year_ce">%1$d d. C.</string><string name="year_min">3000 a. C.</string><string name="year_max">2026 d. C.</string><string name="history_pending_title">Datos de fronteras históricas en preparación</string><string name="history_pending_desc">La cronología es por ahora una vista previa interactiva; cambiar el año todavía no actualiza las fronteras históricas. Una versión futura mostrará entidades políticas, territorios, evidencias históricas y fuentes de datos.</string>
 <string name="ency_title">Atlas geográfico mundial</string><string name="ency_subtitle">Conoce el mundo a través de sus lugares</string><string name="ency_country">Países y territorios</string><string name="ency_country_desc">Superficie, población, capitales y divisiones administrativas</string><string name="ency_nature">Geografía física</string><string name="ency_nature_desc">Montañas, ríos, lagos, océanos y clima</string><string name="ency_people">Geografía humana</string><string name="ency_people_desc">Grupos étnicos, idiomas, culturas y distribución de la población</string><string name="ency_history">Historia</string><string name="ency_history_desc">Cambios políticos, evolución de fronteras y acontecimientos históricos</string><string name="ency_sources">Fuentes de datos</string><string name="ency_sources_desc">Año de referencia, procedencia, licencia y fiabilidad</string>
 <string name="settings_title">Ajustes</string><string name="settings_language_note">Idioma de la interfaz. La aplicación cambiará inmediatamente y la búsqueda de lugares priorizará los nombres en el idioma seleccionado.</string><string name="language_selected">Seleccionado</string><string name="language_select">Elegir</string><string name="settings_version">Versión de la aplicación: %1$s</string><string name="version_footer">TimeAtlas v%1$s · Actualizaciones continuas</string>
+<string name="category_country">País</string>
+<string name="category_region">Región / división administrativa</string>
+<string name="category_city">Ciudad</string>
+<string name="category_settlement">Pueblo / asentamiento</string>
+<string name="category_water">Río / elemento acuático</string>
+<string name="category_mountain">Montaña / cumbre</string>
+<string name="category_place">Lugar</string>
+<string name="category_other">Otro elemento geográfico</string>
 </resources>
