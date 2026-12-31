@@ -53,6 +53,7 @@
 
 - 数据产品：geoBoundaries CGAZ ADM0 全球复合边界。
 - 当前地图服务：Esri Feature Service 图层 `geoBoundariesCGAZ_ADM0`，查询字段 `shapeGroup`（ISO-3）和 `shapeName`，几何以 EPSG:4326 GeoJSON 返回。
+- 数据时效提示：该托管 Feature Service 元数据所示数据最后编辑时间为 2024-10-23；全球地图目前作为总览/点击入口，不应被描述为 2026 年最新国界快照。国家目录与进入国家后的 gbOpen 边界元数据则从 geoBoundaries current API 实时获取。后续应优先切换到有明确版本号的官方 CGAZ 下载，或在客户端使用当前 gbOpen 国家边界构建缓存总览。
 - 用途：全球国家轮廓总览与点击入口；进入国家后，行政区数据仍通过 geoBoundaries gbOpen 国家级 API 加载。
 - 重要差异：CGAZ 为全球拼接复合边界，争议区域按其发布定义处理；它不等同于每个国家自行主张的 gbOpen ADM0 边界。展示时必须保留该说明和数据归属。
 - 数据说明与来源：https://www.geoboundaries.org/globalDownloads；geoBoundaries 文档说明 CGAZ 是简化、补齐边界的全球复合数据，需注明来源并遵守其 attribution 要求。
