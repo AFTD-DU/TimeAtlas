@@ -92,7 +92,7 @@
 
 - 发布机构：NASA Langley Research Center，POWER 项目。
 - API：`https://power.larc.nasa.gov/api/temporal/climatology/point`。
-- 已接入字段：T2M（2 米气温）、RH2M（2 米相对湿度）、WS10M（10 米风速）、PRECTOTCORR（校正降水）。
+- 已接入字段：T2M（2 米气温）、RH2M（2 米相对湿度）、WS10M（10 米风速）、IMERG_PRECTOT（IMERG 卫星降水）。
 - 查询方式：用户搜索并定位地点后，使用地点经纬度请求点位气候常年值；应用优先读取 API 年值，没有年值时对有效月份值求平均。
 - 数据性质：气候统计值，不是实时天气；应用不自行推断未返回的值。
 - 官方文档：https://power.larc.nasa.gov/docs/services/api/temporal/climatology/

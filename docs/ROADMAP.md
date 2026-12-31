@@ -62,7 +62,7 @@
 
 ## 阶段四：全球人文地理
 - [x] 接入 WorldPop 2025 国家级人口总量与人口密度估算
-- [x] 接入 NASA POWER 点位气候常年值（T2M、RH2M、WS10M、PRECTOTCORR）
+- [x] 接入 NASA POWER 点位气候常年值（T2M、RH2M、WS10M、IMERG_PRECTOT）
 - [ ] 接入 WorldPop 国家/行政单元人口栅格瓦片及年龄性别结构
 - [ ] 接入 GHSL GHS-POP 1975–2030 历史人口栅格
 - [ ] 全球人口栅格热力图与历史年份对比

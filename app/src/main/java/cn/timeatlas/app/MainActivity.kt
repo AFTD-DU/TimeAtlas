@@ -46,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.7.0"
+private const val APP_VERSION = "0.7.1"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -251,7 +251,7 @@ private suspend fun fetchGlottologGeoJson(context: android.content.Context): Str
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
         connection.readTimeout = 30000
-        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.7.0")
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.7.1")
         connection.setRequestProperty("Accept", "text/csv")
         val code = connection.responseCode
         if (code !in 200..299) throw IllegalStateException("Glottolog HTTP $code")
@@ -278,7 +278,7 @@ private data class ClimateSummary(val temperature: Double?, val humidity: Double
 
 private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSummary = withContext(Dispatchers.IO) {
     require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
-    val endpoint = "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M%2CRH2M%2CPRECTOTCORR%2CWS10M&community=RE&longitude=$longitude&latitude=$latitude&format=JSON"
+    val endpoint = "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M%2CRH2M%2CIMERG_PRECTOT%2CWS10M&community=RE&longitude=$longitude&latitude=$latitude&format=JSON"
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
@@ -299,7 +299,7 @@ private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSu
                 .mapNotNull { month -> values.optDouble(month, Double.NaN).takeIf { it.isFinite() && it > -900.0 } }
             return months.takeIf { it.isNotEmpty() }?.average()
         }
-        ClimateSummary(annualMean("T2M"), annualMean("RH2M"), annualMean("WS10M"), annualMean("PRECTOTCORR"))
+        ClimateSummary(annualMean("T2M"), annualMean("RH2M"), annualMean("WS10M"), annualMean("IMERG_PRECTOT"))
     } finally { connection.disconnect() }
 }
 
