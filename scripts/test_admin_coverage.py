@@ -11,9 +11,9 @@ class RowsTests(unittest.TestCase):
         self.assertEqual(audit.rows([{"a": 1}, None]), [{"a": 1}])
         self.assertEqual(audit.rows({"geoBoundaries": [{"b": 2}]}), [{"b": 2}])
 
-    def test_rows_rejects_unexpected_payload(self):
+    def test_rows_accepts_single_object_payload(self):
         self.assertEqual(audit.rows("invalid"), [])
-        self.assertEqual(audit.rows({"unexpected": []}), [])
+        self.assertEqual(audit.rows({"boundaryName": "Test"}), [{"boundaryName": "Test"}])
 
 
 class DeepCheckTests(unittest.TestCase):
