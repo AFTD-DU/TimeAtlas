@@ -1,0 +1,292 @@
+package cn.timeatlas.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+
+private data class AdminBoundary(
+    val name: String,
+    val iso3: String,
+    val level: Int,
+    val shapeId: String = "",
+    val year: String = "",
+    val source: String = "",
+    val license: String = "",
+    val geoJsonUrl: String = ""
+)
+
+private data class AdminFeature(
+    val name: String,
+    val shapeId: String,
+    val parentId: String
+)
+
+private fun getJson(url: String): String {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 15000
+        connection.readTimeout = 30000
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.3.0 (global administrative geography)")
+        connection.setRequestProperty("Accept", "application/json")
+        val code = connection.responseCode
+        if (code !in 200..299) throw IllegalStateException("HTTP $code")
+        return connection.inputStream.bufferedReader().use { it.readText() }
+    } finally {
+        connection.disconnect()
+    }
+}
+
+private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dispatchers.IO) {
+    val json = JSONArray(getJson("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/"))
+    buildList {
+        for (i in 0 until json.length()) {
+            val item = json.optJSONObject(i) ?: continue
+            val name = item.optString("boundaryName")
+            val iso = item.optString("boundaryISO")
+            if (name.isBlank() || iso.isBlank()) continue
+            add(AdminBoundary(
+                name = name,
+                iso3 = iso,
+                level = 0,
+                year = item.optString("boundaryYearRepresented"),
+                source = item.optString("boundarySource"),
+                license = item.optString("boundaryLicense"),
+                geoJsonUrl = item.optString("simplifiedGeometryGeoJSON").ifBlank { item.optString("gjDownloadURL") }
+            ))
+        }
+    }.distinctBy { it.iso3 }.sortedBy { it.name.lowercase(Locale.ROOT) }
+}
+
+private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parentId: String = ""): Pair<AdminBoundary, List<AdminFeature>> =
+    withContext(Dispatchers.IO) {
+        val metadataText = getJson("https://www.geoboundaries.org/api/current/gbOpen/${country.iso3}/ADM$level/")
+        val metadata = if (metadataText.trimStart().startsWith("[")) {
+            JSONArray(metadataText).optJSONObject(0) ?: throw IllegalStateException("No boundary metadata")
+        } else JSONObject(metadataText)
+        val geoUrl = metadata.optString("simplifiedGeometryGeoJSON")
+            .ifBlank { metadata.optString("gjDownloadURL") }
+        if (geoUrl.isBlank()) throw IllegalStateException("No GeoJSON download URL")
+        val geo = JSONObject(getJson(geoUrl))
+        val features = geo.optJSONArray("features") ?: JSONArray()
+        val rows = buildList {
+            for (i in 0 until features.length()) {
+                val feature = features.optJSONObject(i) ?: continue
+                val properties = feature.optJSONObject("properties") ?: continue
+                val shapeName = properties.optString("shapeName")
+                    .ifBlank { properties.optString("NAME_$level") }
+                    .ifBlank { properties.optString("name") }
+                val shapeId = properties.optString("shapeID")
+                val parent = when (level) {
+                    1 -> properties.optString("ADM0_ID")
+                    2 -> properties.optString("ADM1_ID")
+                    else -> ""
+                }
+                if (shapeName.isBlank()) continue
+                if (level == 2 && parentId.isNotBlank() && parent != parentId) continue
+                add(AdminFeature(shapeName, shapeId, parent))
+            }
+        }.distinctBy { it.shapeId.ifBlank { it.name } }.sortedBy { it.name.lowercase(Locale.ROOT) }
+        val layer = AdminBoundary(
+            name = metadata.optString("boundaryName", country.name),
+            iso3 = country.iso3,
+            level = level,
+            year = metadata.optString("boundaryYearRepresented"),
+            source = metadata.optString("boundarySource"),
+            license = metadata.optString("boundaryLicense"),
+            geoJsonUrl = geoUrl
+        )
+        layer to rows
+    }
+
+@Composable
+fun GlobalAdminExplorer(onClose: () -> Unit) {
+    var countries by remember { mutableStateOf<List<AdminBoundary>>(emptyList()) }
+    var rows by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
+    var selectedCountry by remember { mutableStateOf<AdminBoundary?>(null) }
+    var selectedRegion by remember { mutableStateOf<AdminFeature?>(null) }
+    var activeLayer by remember { mutableStateOf<AdminBoundary?>(null) }
+    var query by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    fun loadCountries() {
+        scope.launch {
+            loading = true
+            error = ""
+            try {
+                countries = loadGlobalCountries()
+                rows = emptyList()
+                selectedCountry = null
+                selectedRegion = null
+                activeLayer = null
+            } catch (e: Exception) {
+                error = e.message ?: "Network error"
+            } finally { loading = false }
+        }
+    }
+
+    fun openCountry(country: AdminBoundary) {
+        scope.launch {
+            loading = true
+            error = ""
+            notice = ""
+            selectedCountry = country
+            selectedRegion = null
+            try {
+                val result = try {
+                    loadAdminFeatures(country, 1)
+                } catch (_: Exception) {
+                    loadAdminFeatures(country, 2)
+                }
+                activeLayer = result.first
+                rows = result.second
+                if (rows.isEmpty()) notice = "No subnational polygons are available in this release."
+            } catch (e: Exception) {
+                error = e.message ?: "Boundary data unavailable"
+                rows = emptyList()
+            } finally { loading = false }
+        }
+    }
+
+    fun openRegion(region: AdminFeature) {
+        val country = selectedCountry ?: return
+        val layer = activeLayer ?: return
+        if (layer.level >= 2) {
+            selectedRegion = region
+            return
+        }
+        scope.launch {
+            loading = true
+            error = ""
+            selectedRegion = region
+            try {
+                val result = loadAdminFeatures(country, 2, region.shapeId)
+                activeLayer = result.first
+                rows = result.second
+                if (rows.isEmpty()) notice = "No lower-level boundary records are available for this unit."
+            } catch (e: Exception) {
+                error = e.message ?: "Lower-level data unavailable"
+                rows = emptyList()
+            } finally { loading = false }
+        }
+    }
+
+    LaunchedEffect(Unit) { loadCountries() }
+
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = {
+                when {
+                    selectedRegion != null && activeLayer?.level == 2 -> {
+                        selectedRegion = null
+                        val country = selectedCountry
+                        if (country != null) scope.launch {
+                            loading = true
+                            try {
+                                val result = try { loadAdminFeatures(country, 1) } catch (_: Exception) { loadAdminFeatures(country, 2) }
+                                activeLayer = result.first
+                                rows = result.second
+                            } catch (e: Exception) { error = e.message ?: "Load failed" }
+                            finally { loading = false }
+                        }
+                    }
+                    selectedCountry != null -> {
+                        selectedCountry = null
+                        selectedRegion = null
+                        activeLayer = null
+                        rows = emptyList()
+                    }
+                    else -> onClose()
+                }
+            }) { Text(stringResource(R.string.admin_back)) }
+            Text(stringResource(R.string.admin_title), fontWeight = FontWeight.Bold, color = Color(0xFF1F6670))
+            TextButton(onClick = { loadCountries() }) { Text(stringResource(R.string.admin_refresh)) }
+        }
+
+        Text(
+            when {
+                selectedCountry == null -> stringResource(R.string.admin_global)
+                selectedRegion != null -> "${selectedCountry?.name}  ›  ${selectedRegion?.name}"
+                else -> selectedCountry?.name.orEmpty()
+            },
+            fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF182A35)
+        )
+        Text(stringResource(R.string.admin_coverage_note), fontSize = 11.sp, color = Color.Gray)
+        Spacer(Modifier.height(8.dp))
+
+        if (selectedCountry == null) {
+            OutlinedTextField(
+                value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+                singleLine = true, placeholder = { Text(stringResource(R.string.admin_search_country)) }
+            )
+        }
+
+        if (loading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(stringResource(R.string.admin_loading), fontSize = 12.sp, color = Color.Gray)
+        }
+        if (error.isNotBlank()) {
+            Text(stringResource(R.string.admin_error, error), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        }
+        if (notice.isNotBlank()) {
+            Text(notice, color = Color.Gray, fontSize = 12.sp)
+        }
+
+        activeLayer?.let { layer ->
+            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(10.dp)) {
+                    Text(stringResource(R.string.admin_level, layer.level), fontWeight = FontWeight.Bold, color = Color(0xFF1F6670))
+                    if (layer.year.isNotBlank()) Text(stringResource(R.string.admin_year, layer.year), fontSize = 11.sp, color = Color.Gray)
+                    if (layer.source.isNotBlank()) Text(stringResource(R.string.admin_source, layer.source), fontSize = 11.sp, color = Color.Gray)
+                    if (layer.license.isNotBlank()) Text(stringResource(R.string.admin_license, layer.license), fontSize = 11.sp, color = Color.Gray)
+                }
+            }
+        }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+            if (selectedCountry == null) {
+                items(countries.filter { it.name.contains(query.trim(), true) || it.iso3.contains(query.trim(), true) }) { country ->
+                    Card(Modifier.fillMaxWidth().clickable { openCountry(country) }, colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text(country.name, color = Color(0xFF182A35), fontWeight = FontWeight.Medium)
+                                Text(country.iso3, color = Color.Gray, fontSize = 11.sp)
+                            }
+                            Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
+                        }
+                    }
+                }
+            } else {
+                items(rows) { feature ->
+                    Card(Modifier.fillMaxWidth().clickable { openRegion(feature) }, colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(feature.name, color = Color(0xFF182A35), modifier = Modifier.weight(1f))
+                            if (activeLayer?.level == 1) Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.admin_attribution), color = Color.Gray, fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
