@@ -262,6 +262,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 AdminBoundaryMap(
                     geoJson = globalBoundaryGeoJson!!,
                     idProperty = "shapeGroup",
+                    fitBounds = false,
                     modifier = Modifier.fillMaxWidth().height(235.dp)
                 ) { shapeId, _ ->
                     countries.firstOrNull { it.iso3.equals(shapeId, true) }?.let { openCountry(it) }
