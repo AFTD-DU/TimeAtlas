@@ -16,4 +16,15 @@
 <string name="category_mountain">山・山頂</string>
 <string name="category_place">場所</string>
 <string name="category_other">その他の地理要素</string>
+
+<string name="admin_entry_title">世界の行政区画を探索</string>
+<string name="admin_entry_desc">各国とその第1・第2レベルの行政区画を閲覧できます。階層は国ごとのデータ提供状況に従います。</string>
+<string name="admin_title">行政区画エクスプローラー</string><string name="admin_back">戻る</string><string name="admin_refresh">更新</string>
+<string name="admin_global">世界の国と地域</string><string name="admin_coverage_note">境界データと行政階層は国によって異なります。欠落データを推測で補完しません。</string>
+<string name="admin_search_country">国名またはISO 3文字コードで検索</string><string name="admin_loading">境界データを読み込み中…</string>
+<string name="admin_error">データを一時的に利用できません：%1$s</string><string name="admin_level">行政レベル：ADM%1$d</string>
+<string name="admin_year">対象年：%1$s</string><string name="admin_source">出典：%1$s</string><string name="admin_license">ライセンス：%1$s</string>
+<string name="admin_attribution">境界データ：geoBoundaries。各レイヤーの出典とライセンスはメタデータを参照してください。</string>
+<string name="admin_no_subdivisions">この国では現在、下位行政区画の境界データを利用できません。</string>
+<string name="admin_no_children">この地域では現在、さらに下位の境界データを利用できません。</string>
 </resources>
