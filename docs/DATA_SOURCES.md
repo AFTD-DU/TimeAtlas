@@ -21,11 +21,12 @@
 - 来源：geoBoundaries Open API。
 - API：`https://www.geoboundaries.org/api/current/gbOpen/{ISO-3}/{ADM}/`。
 - 当前接入范围：全球 ADM0 元数据目录；用户选择国家后按需请求 ADM1，支持时继续请求 ADM2。
+- 地图交互：全球 ADM0 使用 CGAZ 复合边界总览；进入国家后使用逐国 gbOpen 边界绘制 ADM1/ADM2，ADM2 几何按所选 ADM1 父级 ID 过滤。
 - 几何：优先使用元数据中的 `simplifiedGeometryGeoJSON`，缺失时回退 `gjDownloadURL`。
 - 展示属性：国家 ISO-3、行政层级、数据代表年份、来源和原始许可字段。
 - 层级说明：各国行政制度不同，ADM1/ADM2 是数据集的层级标记，不等同于各国统一的“省/市/县”。部分国家可能缺少某一层级。
 - 许可：geoBoundaries Open 的边界可能适用 CC-BY 4.0 或 ODbL 兼容许可；必须逐图层核对 `boundaryLicense`、`licenseDetail` 和来源说明，不能把所有边界概括成同一种许可。
-- 说明：当前版本提供国家目录和行政区列表浏览，边界几何尚未绘制为地图多边形；地图点击下钻仍在路线图中。
+- 说明：全球 ADM0、选定国家的 ADM1/ADM2 已绘制为地图多边形；点击全球国家进入逐国数据，点击 ADM1 进入对应 ADM2 列表。ADM2 及更深层级的地图点击下钻仍在路线图中。
 
 ## 后续候选数据源
 
