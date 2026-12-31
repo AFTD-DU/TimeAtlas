@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Audit geoBoundaries gbOpen ADM3-ADM5 coverage and optional parent-ID integrity."""
+import argparse
+import concurrent.futures
+import json
+import sys
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+BASE = "https://www.geoboundaries.org/api/current/gbOpen"
+UA = "TimeAtlas-AdminCoverageAudit/1.0 (https://github.com/AFTD-DU/TimeAtlas)"
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def rows(payload):
+    if isinstance(payload, list):
+        return [x for x in payload if isinstance(x, dict)]
+    if isinstance(payload, dict):
+        value = payload.get("geoBoundaries")
+        return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else [payload]
+    return []
+
+
+def metadata(iso, level):
+    found = rows(fetch_json(f"{BASE}/{iso}/ADM{level}/"))
+    return found[0] if found else None
+
+
+def geo_url(item):
+    return str(item.get("simplifiedGeometryGeoJSON") or item.get("gjDownloadURL") or "").strip()
+
+
+def deep_check(record):
+    level, iso = record["level"], record["iso3"]
+    field = f"ADM{level - 1}_ID"
+    result = {"parent_field": field, "parent_field_present": False,
+              "child_features": 0, "features_with_parent_id": 0,
+              "unique_parent_ids": 0, "parent_ids_matching_parent_layer": None,
+              "unmatched_parent_ids": None, "deep_status": "not_checked", "deep_error": ""}
+    try:
+        child_url = record.get("geojson_url")
+        if not child_url:
+            raise ValueError("child GeoJSON URL missing")
+        child = fetch_json(child_url)
+        features = child.get("features", []) if isinstance(child, dict) else []
+        if not isinstance(features, list):
+            raise ValueError("child GeoJSON has no features array")
+        result["child_features"] = len(features)
+        parent_meta = metadata(iso, level - 1)
+        if not parent_meta or not geo_url(parent_meta):
+            result["deep_status"] = "parent_layer_unavailable"
+            return result
+        parent = fetch_json(geo_url(parent_meta))
+        parent_features = parent.get("features", []) if isinstance(parent, dict) else []
+        parent_ids = set()
+        for feature in parent_features if isinstance(parent_features, list) else []:
+            props = feature.get("properties") if isinstance(feature, dict) else None
+            if isinstance(props, dict) and props.get("shapeID"):
+                parent_ids.add(str(props["shapeID"]).strip())
+        child_parent_ids = []
+        for feature in features:
+            props = feature.get("properties") if isinstance(feature, dict) else None
+            if isinstance(props, dict) and field in props:
+                result["parent_field_present"] = True
+                value = str(props.get(field) or "").strip()
+                if value:
+                    child_parent_ids.append(value)
+        unique_ids = set(child_parent_ids)
+        matched = unique_ids & parent_ids
+        unmatched = unique_ids - parent_ids
+        result.update({
+            "features_with_parent_id": len(child_parent_ids),
+            "unique_parent_ids": len(unique_ids),
+            "parent_ids_matching_parent_layer": len(matched),
+            "unmatched_parent_ids": len(unmatched),
+        })
+        if not result["parent_field_present"]:
+            result["deep_status"] = "parent_field_missing"
+        elif not unique_ids:
+            result["deep_status"] = "parent_ids_empty"
+        elif unmatched:
+            result["deep_status"] = "partial_or_no_match"
+        else:
+            result["deep_status"] = "parent_ids_match"
+    except Exception as exc:
+        result["deep_status"] = "error"
+        result["deep_error"] = f"{type(exc).__name__}: {exc}"
+    return result
+
+
+def render(report):
+    lines = [
+        "# geoBoundaries ADM3-ADM5 覆盖率审计", "",
+        f"- 审计时间（UTC）：{report['generated_at']}",
+        f"- 数据接口：{BASE}/ALL/ADM{{level}}/",
+        f"- 模式：{'深度检查（含 GeoJSON 父级关联）' if report['deep_audit'] else '元数据检查'}",
+        "- 口径：按 gbOpen 当前 API 的边界记录统计；同一 ISO 可能对应特殊地区或多个来源记录，记录数不等于主权国家数。",
+        "", "## 各层级概览", "",
+        "| 层级 | 边界记录 | ISO 代码数 | 行政单元估计总数 | 缺少 GeoJSON URL | 缺少许可字段 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for level in (3, 4, 5):
+        group = [r for r in report["records"] if r["level"] == level]
+        lines.append(f"| ADM{level} | {len(group)} | {len({r['iso3'] for r in group})} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
+    if report["deep_audit"]:
+        lines += ["", "## 父级关联质量（深度检查）", "",
+                  "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 部分/无匹配 | 字段缺失 | 错误 |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
+        for level in (3, 4, 5):
+            group = [r for r in report["records"] if r["level"] == level]
+            lines.append(f"| ADM{level} | {len(group)} | {sum(bool(r.get('parent_field_present')) for r in group)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in group)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in group)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in group)} | {sum(r.get('deep_status') == 'error' for r in group)} |")
+    lines += ["", "## 国家/地区明细", "",
+              "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
+              "|---|---|---:|---:|---:|---|---|"]
+    for r in sorted(report["records"], key=lambda x: (x["level"], x["name"], x["iso3"])):
+        lines.append(f"| {r['iso3']} | {r['name']} | ADM{r['level']} | {r['adm_unit_count']:,} | {r['year'] or '—'} | {(r['license'] or '未提供').replace('|', '/')} | {r.get('deep_status', 'not_checked')} |")
+    lines += ["", "## 使用限制", "",
+              "- 元数据存在只代表接口登记了该层级，不代表 GeoJSON 一定可下载、可绘制或能按父级正确过滤。",
+              "- 深度检查下载简化 GeoJSON，并比较子级 ADM{n-1}_ID 与父级 shapeID；这是结构检查，不等同于边界准确性或时效性的人工验证。",
+              "- 行政单元数来自 admUnitCount，不能当作人口、官方行政区总数或全球统一口径。",
+              "- 每个数据集的年份、来源和许可不同，集成前仍须逐条核对。", ""]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", default="reports")
+    parser.add_argument("--deep", action="store_true")
+    parser.add_argument("--limit", type=int, default=0, help="Maximum records per level; 0 means all")
+    args = parser.parse_args()
+    records, errors = [], []
+    for level in (3, 4, 5):
+        try:
+            items = rows(fetch_json(f"{BASE}/ALL/ADM{level}/"))
+            if args.limit > 0:
+                items = items[:args.limit]
+            for item in items:
+                iso = str(item.get("boundaryISO") or "").strip()
+                if not iso:
+                    continue
+                try:
+                    count = int(float(item.get("admUnitCount") or 0))
+                except (TypeError, ValueError):
+                    count = 0
+                records.append({
+                    "iso3": iso, "name": str(item.get("boundaryName") or iso),
+                    "level": level, "adm_unit_count": count,
+                    "year": str(item.get("boundaryYearRepresented") or item.get("boundaryYear") or ""),
+                    "license": str(item.get("boundaryLicense") or item.get("licenseDetail") or ""),
+                    "source": str(item.get("boundarySource") or ""),
+                    "boundary_id": str(item.get("boundaryID") or ""),
+                    "geojson_url": geo_url(item),
+                    "source_update_date": str(item.get("sourceDataUpdateDate") or ""),
+                    "build_date": str(item.get("buildDate") or ""),
+                })
+        except Exception as exc:
+            errors.append({"level": level, "error": f"{type(exc).__name__}: {exc}"})
+    if args.deep:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(deep_check, records))
+        for record, result in zip(records, results):
+            record.update(result)
+    else:
+        for record in records:
+            record["deep_status"] = "not_checked"
+    report = {"generated_at": datetime.now(timezone.utc).isoformat(),
+              "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit,
+              "errors": errors, "records": records}
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "admin-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "admin-coverage.md").write_text(render(report), encoding="utf-8")
+    print(f"Records: {len(records)}")
+    for level in (3, 4, 5):
+        group = [r for r in records if r["level"] == level]
+        print(f"ADM{level}: {len(group)} records / {len({r['iso3'] for r in group})} ISO codes")
+    if errors:
+        print(f"Metadata endpoint errors: {len(errors)}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

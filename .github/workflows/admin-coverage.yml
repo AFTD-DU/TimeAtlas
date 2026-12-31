@@ -1,0 +1,46 @@
+name: 审计全球 ADM3-ADM5 覆盖率
+
+on:
+  workflow_dispatch:
+    inputs:
+      deep:
+        description: 下载简化 GeoJSON 并核查父级 ID 关联（耗时更长）
+        required: true
+        type: boolean
+        default: false
+      limit:
+        description: 每个层级最多检查多少条记录；0 表示全部
+        required: true
+        type: string
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: 生成行政区覆盖率报告
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: 检查审计脚本语法
+        run: python -m py_compile scripts/audit_admin_coverage.py
+      - name: 审计元数据覆盖率
+        if: ${{ inputs.deep == false }}
+        run: python scripts/audit_admin_coverage.py --limit "${{ inputs.limit }}"
+      - name: 深度审计父级关联
+        if: ${{ inputs.deep == true }}
+        run: python scripts/audit_admin_coverage.py --deep --limit "${{ inputs.limit }}"
+      - name: 上传覆盖率报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-admin-coverage-report
+          path: reports/
+          if-no-files-found: error
+          retention-days: 30

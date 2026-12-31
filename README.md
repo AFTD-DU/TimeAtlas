@@ -43,7 +43,7 @@
 
 ### 尚未实现 / 仍在规划
 
-- ADM3–ADM5 全球覆盖率和父级关联质量报告。
+- ADM3–ADM5 全球覆盖率和父级关联质量报告（已加入手动审计工作流，报告仍待实际运行）。
 - 国家/地区完整详情页、边界差异对照和争议区域专题说明。
 - 人口、民族、语言、经济等专题数据及统计图表。
 - 河流、湖泊、山脉、气候等专题数据层。
@@ -64,7 +64,7 @@
 
 ## 获取 APK
 
-打开仓库的 **Actions** 页面，进入最新一次成功的“构建时空地图 APK”任务，在 Artifacts 中下载 `TimeAtlas-debug-apk` 并解压安装。该文件是 Debug 构建，不是正式签名 Release；Artifacts 有保存期限。
+打开仓库的 **Actions** 页面，进入最新一次成功的“构建时空地图 APK”任务，在 Artifacts 中下载 `TimeAtlas-debug-apk` 并解压安装。该文件是 Debug 构建，不是正式签名 Release；Artifacts 有保存期限。全球 ADM3–ADM5 覆盖率可通过“审计全球 ADM3-ADM5 覆盖率”工作流生成报告。
 
 - [查看自动构建](https://github.com/AFTD-DU/TimeAtlas/actions)
 - [查看正式版本](https://github.com/AFTD-DU/TimeAtlas/releases)
