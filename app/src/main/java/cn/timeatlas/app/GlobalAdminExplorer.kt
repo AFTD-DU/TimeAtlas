@@ -144,6 +144,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val currentLocale = LocalConfiguration.current.locale ?: Locale.getDefault()
+    val localizedNames = remember(countries, currentLocale) {
+        countries.associate { it.iso3 to localizedCountryName(it.iso3, it.name, currentLocale) }
+    }
 
     fun loadCountries() {
         scope.launch {
@@ -322,13 +325,13 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             if (selectedCountry == null) {
                 items(countries.filter {
                     it.name.contains(query.trim(), true) ||
-                        localizedCountryName(it.iso3, it.name, currentLocale).contains(query.trim(), true) ||
+                        (localizedNames[it.iso3] ?: it.name).contains(query.trim(), true) ||
                         it.iso3.contains(query.trim(), true)
                 }) { country ->
                     Card(Modifier.fillMaxWidth().clickable { openCountry(country) }, colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(localizedCountryName(country.iso3, country.name, currentLocale), color = Color(0xFF182A35), fontWeight = FontWeight.Medium)
+                                Text(localizedNames[country.iso3] ?: country.name, color = Color(0xFF182A35), fontWeight = FontWeight.Medium)
                                 Text(country.iso3, color = Color.Gray, fontSize = 11.sp)
                             }
                             Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
