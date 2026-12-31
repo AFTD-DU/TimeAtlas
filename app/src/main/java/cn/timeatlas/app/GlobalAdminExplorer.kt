@@ -172,6 +172,7 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
 fun GlobalAdminExplorer(onClose: () -> Unit) {
     var countries by remember { mutableStateOf<List<AdminBoundary>>(emptyList()) }
     var rows by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
+    var selectedFeature by remember { mutableStateOf<AdminFeature?>(null) }
     var selectedCountry by remember { mutableStateOf<AdminBoundary?>(null) }
     var regionPath by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
     var activeLayer by remember { mutableStateOf<AdminBoundary?>(null) }
@@ -212,6 +213,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             error = ""
             notice = ""
             selectedCountry = country
+            selectedFeature = null
             regionPath = emptyList()
             activeLayer = null
             rows = emptyList()
@@ -272,6 +274,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             loading = true
             error = ""
             notice = ""
+            selectedFeature = null
             val previousPath = regionPath
             val previousRows = rows
             val previousGeoJson = boundaryGeoJson
@@ -346,6 +349,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     }
                     selectedCountry != null -> {
                         selectedCountry = null
+                        selectedFeature = null
                         regionPath = emptyList()
                         activeLayer = null
                         boundaryGeoJson = null
@@ -415,10 +419,27 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         if (selectedCountry != null && boundaryGeoJson != null) {
             AdminBoundaryMap(
                 geoJson = boundaryGeoJson!!,
-                modifier = Modifier.fillMaxWidth().height(220.dp)
+                modifier = Modifier.fillMaxWidth().height(220.dp),
+                selectedFeatureId = selectedFeature?.shapeId
             ) { shapeId, shapeName ->
-                if ((activeLayer?.level ?: 5) < 5) {
-                    rows.firstOrNull { it.shapeId == shapeId || it.name == shapeName }?.let { openRegion(it) }
+                selectedFeature = rows.firstOrNull { it.shapeId == shapeId || it.name == shapeName }
+            }
+        }
+
+        selectedFeature?.let { feature ->
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3DC))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(stringResource(R.string.admin_selected_region, feature.name), fontWeight = FontWeight.Bold, color = Color(0xFF70470E))
+                    Text(stringResource(R.string.admin_feature_ids, feature.shapeId.ifBlank { "—" }, feature.parentId.ifBlank { "—" }), fontSize = 10.sp, color = Color.Gray)
+                    if ((activeLayer?.level ?: 5) < 5) {
+                        Button(
+                            onClick = { openRegion(feature) },
+                            modifier = Modifier.padding(top = 6.dp)
+                        ) { Text(stringResource(R.string.admin_open_selected)) }
+                    }
                 }
             }
         }
@@ -442,7 +463,10 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
             } else {
                 items(rows) { feature ->
-                    Card(Modifier.fillMaxWidth().then(if ((activeLayer?.level ?: 5) < 5) Modifier.clickable { openRegion(feature) } else Modifier), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(
+                        Modifier.fillMaxWidth().clickable { selectedFeature = feature },
+                        colors = CardDefaults.cardColors(containerColor = if (selectedFeature?.shapeId == feature.shapeId) Color(0xFFFFF3DC) else Color.White)
+                    ) {
                         Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(feature.name, color = Color(0xFF182A35), modifier = Modifier.weight(1f))
                             if ((activeLayer?.level ?: 5) < 5) Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
