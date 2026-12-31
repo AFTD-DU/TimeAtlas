@@ -264,7 +264,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     countries.firstOrNull { it.iso3.equals(shapeId, true) }?.let { openCountry(it) }
                 }
                 Text(
-                    "全球边界概览 · geoBoundaries CGAZ（争议区域采用其复合数据定义）",
+                    stringResource(R.string.admin_global_composite_note),
                     fontSize = 10.sp, color = Color.Gray
                 )
             }
