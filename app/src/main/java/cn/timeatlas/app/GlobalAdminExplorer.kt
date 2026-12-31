@@ -54,6 +54,10 @@ private fun getJson(url: String): String {
     }
 }
 
+private suspend fun loadGlobalBoundaryGeoJson(): String = withContext(Dispatchers.IO) {
+    val url = "https://services.arcgis.com/Sf0q24s0oDKgX14j/ArcGIS/rest/services/geoBoundariesCGAZ_ADM0/FeatureServer/0/query?where=1%3D1&outFields=shapeGroup%2CshapeName&returnGeometry=true&outSR=4326&f=geojson"
+    getJson(url)
+}
 private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dispatchers.IO) {
     val json = JSONArray(getJson("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM0/"))
     buildList {
@@ -124,6 +128,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var selectedRegion by remember { mutableStateOf<AdminFeature?>(null) }
     var activeLayer by remember { mutableStateOf<AdminBoundary?>(null) }
     var boundaryGeoJson by remember { mutableStateOf<String?>(null) }
+    var globalBoundaryGeoJson by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
@@ -197,7 +202,14 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { loadCountries() }
+    LaunchedEffect(Unit) {
+        loadCountries()
+        try {
+            globalBoundaryGeoJson = loadGlobalBoundaryGeoJson()
+        } catch (_: Exception) {
+            // Keep the searchable country list usable if the composite map service is unavailable.
+        }
+    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -243,6 +255,19 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         if (selectedCountry == null) {
+            if (globalBoundaryGeoJson != null) {
+                AdminBoundaryMap(
+                    geoJson = globalBoundaryGeoJson!!,
+                    idProperty = "shapeGroup",
+                    modifier = Modifier.fillMaxWidth().height(235.dp)
+                ) { shapeId, _ ->
+                    countries.firstOrNull { it.iso3.equals(shapeId, true) }?.let { openCountry(it) }
+                }
+                Text(
+                    "全球边界概览 · geoBoundaries CGAZ（争议区域采用其复合数据定义）",
+                    fontSize = 10.sp, color = Color.Gray
+                )
+            }
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
                 singleLine = true, placeholder = { Text(stringResource(R.string.admin_search_country)) }
