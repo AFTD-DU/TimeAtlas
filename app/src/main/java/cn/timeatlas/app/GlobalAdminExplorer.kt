@@ -150,6 +150,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     val localizedNames = remember(countries, currentLocale) {
         countries.associate { it.iso3 to localizedCountryName(it.iso3, it.name, currentLocale) }
     }
+    val selectedCountryLabel = selectedCountry?.let { localizedNames[it.iso3] ?: it.name }.orEmpty()
 
     fun loadCountries() {
         scope.launch {
@@ -206,6 +207,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         scope.launch {
             loading = true
             error = ""
+            notice = ""
             val previousPath = regionPath
             val previousRows = rows
             val previousGeoJson = boundaryGeoJson
@@ -245,7 +247,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = {
+            TextButton(enabled = !loading, onClick = {
                 when {
                     regionPath.isNotEmpty() && (activeLayer?.level ?: 1) > 1 -> {
                         val country = selectedCountry
@@ -287,14 +289,14 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
             }) { Text(stringResource(R.string.admin_back)) }
             Text(stringResource(R.string.admin_title), fontWeight = FontWeight.Bold, color = Color(0xFF1F6670))
-            TextButton(onClick = { loadCountries() }) { Text(stringResource(R.string.admin_refresh)) }
+            TextButton(enabled = !loading, onClick = { loadCountries() }) { Text(stringResource(R.string.admin_refresh)) }
         }
 
         Text(
             when {
                 selectedCountry == null -> stringResource(R.string.admin_global)
-                regionPath.isNotEmpty() -> "${selectedCountry?.name}  ›  ${regionPath.joinToString("  ›  ") { it.name }}"
-                else -> selectedCountry?.name.orEmpty()
+                regionPath.isNotEmpty() -> "$selectedCountryLabel  ›  ${regionPath.joinToString("  ›  ") { it.name }}"
+                else -> selectedCountryLabel
             },
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF182A35)
         )
