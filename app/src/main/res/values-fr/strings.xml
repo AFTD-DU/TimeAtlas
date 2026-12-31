@@ -27,4 +27,7 @@
 <string name="admin_attribution">Données des limites : geoBoundaries. Consulter les métadonnées de chaque couche pour sa source et sa licence.</string>
 <string name="admin_no_subdivisions">Aucune donnée de limites administratives de niveau inférieur n\'est actuellement disponible pour ce pays.</string>
 <string name="admin_no_children">Aucune donnée de niveau administratif inférieur n\'est actuellement disponible pour cette région.</string>
+    <string name="admin_selected_region">Zone sélectionnée : %1$s</string>
+    <string name="admin_feature_ids">ID de l’entité : %1$s · ID parent : %2$s</string>
+    <string name="admin_open_selected">Ouvrir le niveau inférieur</string>
 </resources>
