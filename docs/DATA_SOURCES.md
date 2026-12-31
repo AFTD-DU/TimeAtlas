@@ -15,6 +15,7 @@
 - 瓦片地址：`https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}`
 - 用途：可开关的全球地形阴影叠加层，用于辅助识别山地、丘陵和地形起伏。
 - 注意：这是预渲染阴影图，不是可查询高程的 DEM，也不提供 3D 地形高程分析。使用时遵守 Esri 服务条款并保留归属信息。
+
 ### 地点检索
 - 来源：OpenStreetMap Nominatim
 - 用途：将用户输入的地点关键词转换为候选地点与坐标。
@@ -44,6 +45,7 @@
 - 当前接入范围：国家级 2025 人口总量、面积/人口密度（仅展示接口实际返回字段中的人口总量、人口密度、数据年份和数据来源）。
 - 使用方式：用户进入国家行政区浏览器后，按 ISO-3 请求统计摘要；本地缓存 24 小时；接口异常或字段缺失时显示不可用，不将缺失值当作 0。
 - 重要限制：目前没有把 WorldPop GeoTIFF 转成地图瓦片，因此尚未接入全球人口栅格热力图；国家级统计摘要也不代表县市级人口已接入。
+- 数据版本与许可：WorldPop Global2 R2025A，100 m 人口栅格汇总；API catalog 标示许可为 CC BY 4.0，正式分发时保留 WorldPop 数据集引用与署名。API 目录：https://api.worldpop.org/v3/catalog
 - 数据范围与方法：https://api.worldpop.org/v3/documentation；数据年份、模型及来源以 API 响应为准。
 
 ## 后续候选数据源
