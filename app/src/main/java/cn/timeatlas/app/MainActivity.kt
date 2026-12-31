@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.maplibre.android.MapLibre
@@ -62,6 +63,7 @@ private fun TimeAtlasApp() {
     var searchMessage by remember { mutableStateOf("") }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var selectedPlace by remember { mutableStateOf<PlaceResult?>(null) }
+    var lastSearchAt by remember { mutableLongStateOf(0L) }
     val scope = rememberCoroutineScope()
 
     fun focus(place: PlaceResult) {
