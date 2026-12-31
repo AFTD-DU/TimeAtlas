@@ -16,4 +16,15 @@
 <string name="category_mountain">Berg / Gipfel</string>
 <string name="category_place">Ort</string>
 <string name="category_other">Sonstiges geografisches Objekt</string>
+
+<string name="admin_entry_title">Globale Verwaltungsgliederung erkunden</string>
+<string name="admin_entry_desc">Länder sowie ihre Verwaltungsgebiete der ersten und zweiten Ebene durchsuchen. Die Ebenen richten sich nach den verfügbaren Daten des jeweiligen Landes.</string>
+<string name="admin_title">Verwaltungsatlas</string><string name="admin_back">Zurück</string><string name="admin_refresh">Aktualisieren</string>
+<string name="admin_global">Länder und Gebiete weltweit</string><string name="admin_coverage_note">Grenzdaten und Verwaltungsebenen unterscheiden sich je nach Land. Fehlende Daten werden nicht ergänzt oder erraten.</string>
+<string name="admin_search_country">Land oder ISO-Alpha-3-Code suchen</string><string name="admin_loading">Grenzdaten werden geladen…</string>
+<string name="admin_error">Daten vorübergehend nicht verfügbar: %1$s</string><string name="admin_level">Verwaltungsebene: ADM%1$d</string>
+<string name="admin_year">Datenstand (repräsentiertes Jahr): %1$s</string><string name="admin_source">Quelle: %1$s</string><string name="admin_license">Lizenz: %1$s</string>
+<string name="admin_attribution">Grenzdaten: geoBoundaries. Quelle und Lizenz sind den Metadaten jeder Ebene zu entnehmen.</string>
+<string name="admin_no_subdivisions">Für dieses Land sind derzeit keine Daten zu untergeordneten Verwaltungsgrenzen verfügbar.</string>
+<string name="admin_no_children">Für dieses Gebiet sind derzeit keine weiteren Verwaltungsgrenzen verfügbar.</string>
 </resources>
