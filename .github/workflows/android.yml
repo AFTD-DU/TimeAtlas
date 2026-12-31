@@ -8,10 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: 编译 Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: 获取源码
         uses: actions/checkout@v4
