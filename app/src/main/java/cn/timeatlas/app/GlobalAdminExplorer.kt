@@ -106,13 +106,10 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
                     .ifBlank { properties.optString("NAME_$level") }
                     .ifBlank { properties.optString("name") }
                 val shapeId = properties.optString("shapeID")
-                val parent = when (level) {
-                    1 -> properties.optString("ADM0_ID")
-                    2 -> properties.optString("ADM1_ID")
-                    else -> ""
-                }
+                val parentField = "ADM${level - 1}_ID"
+                val parent = properties.optString(parentField)
                 if (shapeName.isBlank()) continue
-                if (level == 2 && parentId.isNotBlank() && parent != parentId) continue
+                if (parentId.isNotBlank() && parent != parentId) continue
                 mapFeatures.put(feature)
                 add(AdminFeature(shapeName, shapeId, parent))
             }
@@ -135,7 +132,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var countries by remember { mutableStateOf<List<AdminBoundary>>(emptyList()) }
     var rows by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
     var selectedCountry by remember { mutableStateOf<AdminBoundary?>(null) }
-    var selectedRegion by remember { mutableStateOf<AdminFeature?>(null) }
+    var regionPath by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
     var activeLayer by remember { mutableStateOf<AdminBoundary?>(null) }
     var boundaryGeoJson by remember { mutableStateOf<String?>(null) }
     var globalBoundaryGeoJson by remember { mutableStateOf<String?>(null) }
@@ -157,7 +154,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 countries = loadGlobalCountries()
                 rows = emptyList()
                 selectedCountry = null
-                selectedRegion = null
+                regionPath = emptyList()
                 activeLayer = null
                 boundaryGeoJson = null
             } catch (e: Exception) {
@@ -193,25 +190,34 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     fun openRegion(region: AdminFeature) {
         val country = selectedCountry ?: return
         val layer = activeLayer ?: return
-        if (layer.level >= 2) return
+        if (layer.level >= 5) return
         if (region.shapeId.isBlank()) {
-            selectedRegion = region
             notice = "empty_region"
             return
         }
         scope.launch {
             loading = true
             error = ""
-            selectedRegion = region
+            val previousPath = regionPath
+            regionPath = previousPath + region
+            val nextLevel = layer.level + 1
+            rows = emptyList()
+            boundaryGeoJson = null
             try {
-                val result = loadAdminFeatures(country, 2, region.shapeId)
+                val result = loadAdminFeatures(country, nextLevel, region.shapeId)
                 activeLayer = result.first
                 rows = result.second
                 boundaryGeoJson = result.third
                 if (rows.isEmpty()) notice = "empty_region"
             } catch (e: Exception) {
-                error = e.message ?: "Lower-level data unavailable"
+                regionPath = previousPath
+                if (e.message?.contains("HTTP 404") == true) {
+                    notice = "empty_region"
+                } else {
+                    error = e.message ?: "Lower-level data unavailable"
+                }
                 rows = emptyList()
+                boundaryGeoJson = null
             } finally { loading = false }
         }
     }
@@ -260,7 +266,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         Text(
             when {
                 selectedCountry == null -> stringResource(R.string.admin_global)
-                selectedRegion != null -> "${selectedCountry?.name}  ›  ${selectedRegion?.name}"
+                regionPath.isNotEmpty() -> "${selectedCountry?.name}  ›  ${regionPath.joinToString("  ›  ") { it.name }}"
                 else -> selectedCountry?.name.orEmpty()
             },
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF182A35)
@@ -316,7 +322,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 geoJson = boundaryGeoJson!!,
                 modifier = Modifier.fillMaxWidth().height(220.dp)
             ) { shapeId, shapeName ->
-                if (activeLayer?.level == 1) {
+                if ((activeLayer?.level ?: 5) < 5) {
                     rows.firstOrNull { it.shapeId == shapeId || it.name == shapeName }?.let { openRegion(it) }
                 }
             }
@@ -341,10 +347,10 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
             } else {
                 items(rows) { feature ->
-                    Card(Modifier.fillMaxWidth().then(if (activeLayer?.level == 1) Modifier.clickable { openRegion(feature) } else Modifier), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(Modifier.fillMaxWidth().then(if ((activeLayer?.level ?: 5) < 5) Modifier.clickable { openRegion(feature) } else Modifier), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(feature.name, color = Color(0xFF182A35), modifier = Modifier.weight(1f))
-                            if (activeLayer?.level == 1) Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
+                            if ((activeLayer?.level ?: 5) < 5) Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
                         }
                     }
                 }
