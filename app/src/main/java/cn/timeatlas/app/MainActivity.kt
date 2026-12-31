@@ -46,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.7.1"
+private const val APP_VERSION = "0.8.1"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -79,6 +79,10 @@ private fun TimeAtlasApp() {
     var waterEnabled by remember { mutableStateOf(true) }
     var climateText by remember { mutableStateOf("") }
     var climateLoading by remember { mutableStateOf(false) }
+    var populationText by remember { mutableStateOf("") }
+    var populationLoading by remember { mutableStateOf(false) }
+    var populationYear by remember { mutableIntStateOf(2025) }
+    var populationYearMenu by remember { mutableStateOf(false) }
     var hydroEnabled by remember { mutableStateOf(false) }
     var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -180,6 +184,38 @@ private fun TimeAtlasApp() {
                                     if (languageEnabled) Text(stringResource(R.string.language_attribution), color = Color.Gray, fontSize = 10.sp)
                                     if (selected != null) {
                                         Spacer(Modifier.height(7.dp))
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(stringResource(R.string.population_point_title), color = Sea, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(stringResource(R.string.population_point_year), color = Ink, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                                Box {
+                                                    OutlinedButton(onClick = { populationYearMenu = true }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) { Text(populationYear.toString(), fontSize = 11.sp) }
+                                                    DropdownMenu(expanded = populationYearMenu, onDismissRequest = { populationYearMenu = false }) {
+                                                        (2015..2030).forEach { year -> DropdownMenuItem(text = { Text(year.toString()) }, onClick = { populationYear = year; populationText = ""; populationYearMenu = false }) }
+                                                    }
+                                                }
+                                            }
+                                            Button(modifier = Modifier.fillMaxWidth(), enabled = !populationLoading, onClick = {
+                                                val place = selected ?: return@Button
+                                                scope.launch {
+                                                    populationLoading = true
+                                                    populationText = ""
+                                                    try {
+                                                        val cell = fetchPopulationAtPoint(place.latitude, place.longitude, populationYear)
+                                                        val people = String.format(Locale.getDefault(), "%,.2f", cell.population)
+                                                        val area = String.format(Locale.getDefault(), "%.4f", cell.areaKm2)
+                                                        val region = listOfNotNull(cell.country, cell.unit).distinct().joinToString(" · ").ifBlank { "WorldPop" }
+                                                        populationText = context.getString(R.string.population_point_result, cell.year, people, area, region)
+                                                    } catch (_: Exception) { populationText = context.getString(R.string.population_point_error) }
+                                                    finally { populationLoading = false }
+                                                }
+                                            }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)) {
+                                                Text(if (populationLoading) stringResource(R.string.population_point_loading) else stringResource(R.string.population_point_button), fontSize = 11.sp)
+                                            }
+                                            if (populationText.isNotBlank()) Text(populationText, color = Ink, fontSize = 11.sp)
+                                            Text(stringResource(R.string.population_point_disclaimer), color = Color.Gray, fontSize = 10.sp)
+                                        }
+                                        Spacer(Modifier.height(5.dp))
                                         Button(enabled = !climateLoading, onClick = {
                                             val place = selected ?: return@Button
                                             scope.launch {
@@ -303,6 +339,29 @@ private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSu
     } finally { connection.disconnect() }
 }
 
+private data class PopulationCell(val population: Double, val areaKm2: Double, val year: Int, val country: String?, val unit: String?)
+
+private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, year: Int): PopulationCell = withContext(Dispatchers.IO) {
+    require(latitude in -60.0..84.0 && longitude in -180.0..180.0)
+    require(year in 2015..2030)
+    val endpoint = "https://api.worldpop.org/v3/point?lon=$longitude&lat=$latitude&year=$year"
+    val connection = URL(endpoint).openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 12000
+        connection.readTimeout = 20000
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/$APP_VERSION")
+        connection.setRequestProperty("Accept", "application/json")
+        val code = connection.responseCode
+        if (code !in 200..299) throw IllegalStateException("WorldPop HTTP $code")
+        val root = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        if (root.isNull("population")) throw IllegalStateException("No population value for this coordinate")
+        val population = root.optDouble("population", Double.NaN)
+        val area = root.optDouble("cell_area_km2", Double.NaN)
+        if (!population.isFinite() || !area.isFinite()) throw IllegalStateException("Invalid WorldPop point response")
+        PopulationCell(population, area, root.optInt("data_year", year), root.optString("country").takeIf { it.isNotBlank() && it != "null" }, root.optString("unit").takeIf { it.isNotBlank() && it != "null" })
+    } finally { connection.disconnect() }
+}
 private suspend fun searchPlaces(keyword: String, languageTag: String): List<PlaceResult> = withContext(Dispatchers.IO) {
     val q = URLEncoder.encode(keyword, "UTF-8")
     val lang = URLEncoder.encode(languageTag, "UTF-8")

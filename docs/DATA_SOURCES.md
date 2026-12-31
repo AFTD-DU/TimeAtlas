@@ -145,3 +145,50 @@
 - 应用支持简体中文、英语、德语、法语、西班牙语、日语、韩语及马来语（Bahasa Melayu，`ms`）。
 - 地图标签按界面语言优先匹配对应本地化字段，例如 `name:ms` / `name_ms`；底图未提供目标语言名称时回退数据源名称，不自动生成译名。
 - 语言切换仅改变界面与名称字段优先级，不改变底层地理数据的覆盖范围、统计口径或准确度。
+
+## 人口栅格点位查询与历史人口（0.8.1）
+
+### WorldPop Global2 R2025A 点位查询
+- API：`GET https://api.worldpop.org/v3/point?lon={longitude}&lat={latitude}&year={year}`。
+- 客户端功能：在地图搜索并定位地点后，可选择 2015—2030 年，查询坐标所在的 100 m 栅格单元人口估算；结果显示数据年份、栅格面积、国家/行政单元（接口实际返回时）。
+- 数据解释：返回的是包含该坐标的栅格单元人口，不是该地点、建筑或个人的精确人口；海上或未覆盖区域可能无值。接口纬度有效范围为 -60° 至 84°。
+- 许可：WorldPop Global2 R2025A，CC BY 4.0；数据集 DOI：10.5258/SOTON/WP00839。API 文档：https://api.worldpop.org/v3/documentation。
+- 状态：0.8.1 起已接入点位查询；全球人口栅格渲染瓦片仍未完成，不能将点位查询描述为全球人口热力图。
+
+### GHSL GHS-POP R2023A 历史人口栅格
+- 数据：European Commission Joint Research Centre 的 GHS-POP R2023A，全球人口栅格，1975—2030 年、五年间隔；提供 100 m、1 km、3 arc-second、30 arc-second 等分辨率/坐标系统组合。
+- 数据值：每个栅格单元的人口数；2025 与 2030 属于短期空间显式预测，不应与历史估算混为实测人口。
+- 许可：JRC 标注可在注明来源的条件下复用；GHSL 数据目录及数据包需保留具体产品版本和引用。产品 DOI：10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE。
+- 官方产品页：https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php；下载向导：https://human-settlement.emergency.copernicus.eu/downloadWizard.php。
+- 状态：数据产品和年份范围已核验；应用尚未完成全球栅格切片、瓦片服务、时间滑块联动与历史年份地图渲染。全球 100 m 文件体量较大，实施时优先评估 1 km/低分辨率全球瓦片与局部高分辨率按需加载。
+
+## 独立水文专题数据（已核验，尚未完成应用级矢量瓦片）
+- HydroRIVERS v1：全球约 850 万河段，纳入条件为集水面积至少 10 km² 或平均流量至少 0.1 m³/s；包含河段长度、河流级别、上游距离及估算流量等属性。不是所有季节性小溪的完整清单。官方页：https://www.hydrosheds.org/products/hydrorivers。
+- HydroLAKES v1：全球约 140 万湖泊/水库，最小面积约 10 ha，含面积、岸线长度及估算水深/蓄水量等属性；CC BY 4.0。官方页：https://www.hydrosheds.org/products/hydrolakes。
+- HydroBASINS：全球分级嵌套流域多边形，编码支持上下游拓扑关系。官方页：https://www.hydrosheds.org/products/hydrobasins。
+- HydroSHEDS 不同产品的许可条件并非完全相同，必须按各产品页和随数据附带的许可文件分别核验；不得把某一子产品的 CC BY 许可套用于全部产品。官方 FAQ：https://www.hydrosheds.org/faq。
+- 状态：当前应用仍只有 OSM 底图水体和 Esri 全球水文参考栅格；HydroRIVERS/HydroLAKES/HydroBASINS 原始矢量的地图切片、属性查询、流域上下游检索均未完成。
+
+## 语言空间分布与民族数据的边界
+- Glottolog 5.4 `languages_and_dialects_geo.csv` 提供有坐标的语言/方言参考点，CC BY 4.0；点位不代表连续语言领土、实际使用人口或语言活力。官方页：https://glottolog.org/download。
+- Glottography 的 Asher & Moseley 2007 世界语言区域数据提供当代和传统语言使用区域集合，CC BY 4.0；数据是学术地图数字化和整理成果，传统区域在部分宏区使用当代区域作代理，必须在界面标注其推定/代理性质。来源：https://github.com/Glottography/asher2007world。
+- 语言区域、语言位置点、民族自我认同分类、人口普查统计是不同数据对象。不得以语言分布面替代民族分布，也不得将行政区人口总量冒充族群人口。
+- 状态：当前已接入 Glottolog 语言位置点；全球语言区域多边形与民族统计人口尚未集成。民族数据需逐国采用可追溯普查/学术来源并显示分类年份与统计口径。
+
+## 历史疆域数据的时间与许可
+- CShapes 2.0：独立国家和属地边界，主体覆盖 1886—2019；CShapes-Europe 扩展可追溯至 1816。它不是古代王朝、帝国或所有历史政治实体的完整疆域库。
+- 许可：CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）；如果 TimeAtlas 未来采用商业分发、收费功能或不兼容的再分发方式，必须先获得许可兼容性审查或选择替代数据。
+- 官方项目与许可：https://icr.ethz.ch/data/cshapes/；CRAN 包说明：https://cran.r-project.org/web/packages/cshapes/index.html。
+- 状态：数据范围和许可已核验；尚未下载并转成应用可用的历史边界瓦片，也尚未与时间轴联动。每个年份应显示数据有效期、边界编码体系及缺失/争议说明。
+
+## Copernicus DEM 与环境数据
+- Copernicus DEM GLO-30 / GLO-90：全球 30 m / 90 m 数字表面模型（DSM），包含建筑、基础设施和植被，不等同于去除地物后的裸地 DTM；数据主要采集于 2011—2015 年，存在部分区域访问/公开覆盖差异。
+- 官方入口：https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM；GLO-30 公众许可：https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf。
+- 状态：当前应用仅有 Esri World Hillshade 阴影图像，不提供真实高程值查询；Copernicus DEM 的 COG/瓦片接入、点位高程查询、坡度/坡向派生专题尚未完成。
+- NASA POWER 气候常年值已支持点位查询；其指标代表时期、空间分辨率与适用范围因参数而异，不能当作实时天气或地面气象站实测。
+
+## 数据瓦片化实施规范
+- 人口栅格：先处理数据投影、NoData、像元统计单位与色带，再生成 Web Mercator XYZ/PMTiles 或支持范围请求的 COG 服务；瓦片元数据必须携带数据年份、版本、分辨率、单位、色带和许可署名。
+- 水文矢量：按 zoom 层级简化几何并生成 MVT/PMTiles；属性查询必须返回原始产品 ID、字段、版本和许可；河段上下游与 HydroBASINS 的共享 ID 关联应保留。
+- 历史边界：以有效时间区间而不是单一年份标签表达，处理边界变更日期、争议区和缺失年份；时间轴只显示数据源实际支持的年份。
+- Android 客户端不得一次下载全球原始 GeoTIFF/GeoDatabase；采用视野内瓦片、缓存上限、网络失败提示和图层关闭后停止请求。
