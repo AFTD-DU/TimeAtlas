@@ -218,6 +218,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     }
 
     fun openCountry(country: AdminBoundary) {
+        if (loading) return
         scope.launch {
             loading = true
             error = ""
@@ -280,6 +281,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         }
     }
     fun openRegion(region: AdminFeature) {
+        if (loading) return
         val country = selectedCountry ?: return
         val layer = activeLayer ?: return
         if (layer.level >= 5) return
