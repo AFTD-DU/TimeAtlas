@@ -54,7 +54,7 @@ private const val ADMIN_SELECTED_LINE_ID = "timeatlas-admin-selected-line"
 private const val ADMIN_LABEL_LAYER_ID = "timeatlas-admin-labels"
 
 private data class AdminGeoJsonDocument(
-    val features: List<JSONObject>,
+    val featuresById: Map<String, JSONObject>,
     val bounds: LatLngBounds?
 )
 
@@ -72,38 +72,39 @@ private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count
     for (index in 0 until value.length()) collectAdminBounds(value.opt(index), builder, count)
 }
 
-private fun parseAdminGeoJson(geoJson: String): AdminGeoJsonDocument = try {
+private fun parseAdminGeoJson(geoJson: String, idProperty: String): AdminGeoJsonDocument = try {
     val root = JSONObject(geoJson)
     val sourceFeatures = root.optJSONArray("features") ?: JSONArray()
-    val features = ArrayList<JSONObject>(sourceFeatures.length())
+    val featuresById = LinkedHashMap<String, JSONObject>(sourceFeatures.length())
     val builder = LatLngBounds.Builder()
     val count = intArrayOf(0)
     for (index in 0 until sourceFeatures.length()) {
         val feature = sourceFeatures.optJSONObject(index) ?: continue
-        features.add(feature)
+        val properties = feature.optJSONObject("properties")
+        val featureId = properties?.optString(idProperty).orEmpty()
+        if (featureId.isNotBlank() && !featuresById.containsKey(featureId)) {
+            featuresById[featureId] = feature
+        }
         val geometry = feature.optJSONObject("geometry") ?: continue
         collectAdminBounds(geometry.opt("coordinates"), builder, count)
     }
-    AdminGeoJsonDocument(features, if (count[0] == 0) null else builder.build())
+    AdminGeoJsonDocument(featuresById, if (count[0] == 0) null else builder.build())
 } catch (_: Exception) {
-    AdminGeoJsonDocument(emptyList(), null)
+    AdminGeoJsonDocument(emptyMap(), null)
 }
 
 private const val EMPTY_FEATURE_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
 
 private fun selectedFeatureCollection(
     document: AdminGeoJsonDocument,
-    idProperty: String,
     selectedId: String?
 ): String {
     if (selectedId.isNullOrBlank()) return EMPTY_FEATURE_COLLECTION
+    val feature = document.featuresById[selectedId] ?: return EMPTY_FEATURE_COLLECTION
     return try {
-        val selected = JSONArray()
-        for (feature in document.features) {
-            val properties = feature.optJSONObject("properties") ?: continue
-            if (properties.optString(idProperty) == selectedId) selected.put(feature)
-        }
-        JSONObject().put("type", "FeatureCollection").put("features", selected).toString()
+        JSONObject().put("type", "FeatureCollection")
+            .put("features", JSONArray().put(feature))
+            .toString()
     } catch (_: Exception) {
         EMPTY_FEATURE_COLLECTION
     }
@@ -211,25 +212,29 @@ fun AdminBoundaryMap(
 
     // Parse the full GeoJSON only once per map/data change. Bounds and selection
     // highlighting reuse this immutable parsed feature list on a background dispatcher.
-    LaunchedEffect(mapLibreMap, geoJson, fitBounds) {
+    LaunchedEffect(mapLibreMap, geoJson, idProperty) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        val document = withContext(Dispatchers.Default) { parseAdminGeoJson(geoJson) }
+        val document = withContext(Dispatchers.Default) { parseAdminGeoJson(geoJson, idProperty) }
         geoJsonDocument = document
         val style = map.style ?: return@LaunchedEffect
         val source = style.getSource(ADMIN_SOURCE_ID) as? GeoJsonSource ?: return@LaunchedEffect
         source.setGeoJson(geoJson)
-        if (fitBounds) {
-            document.bounds?.let { bounds ->
-                map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
-            }
+    }
+
+    LaunchedEffect(mapLibreMap, geoJsonDocument, fitBounds) {
+        if (!fitBounds) return@LaunchedEffect
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val document = geoJsonDocument ?: return@LaunchedEffect
+        document.bounds?.let { bounds ->
+            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
         }
     }
 
-    LaunchedEffect(mapLibreMap, geoJsonDocument, selectedFeatureId, idProperty) {
+    LaunchedEffect(mapLibreMap, geoJsonDocument, selectedFeatureId) {
         val map = mapLibreMap ?: return@LaunchedEffect
         val document = geoJsonDocument ?: return@LaunchedEffect
         val selectedGeoJson = withContext(Dispatchers.Default) {
-            selectedFeatureCollection(document, idProperty, selectedFeatureId)
+            selectedFeatureCollection(document, selectedFeatureId)
         }
         val style = map.style ?: return@LaunchedEffect
         (style.getSource(ADMIN_SELECTED_SOURCE_ID) as? GeoJsonSource)

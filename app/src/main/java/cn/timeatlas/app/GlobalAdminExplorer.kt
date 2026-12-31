@@ -199,6 +199,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         countries.associate { it.iso3 to localizedCountryName(it.iso3, it.name, currentLocale) }
     }
     val selectedCountryLabel = selectedCountry?.let { localizedNames[it.iso3] ?: it.name }.orEmpty()
+    val rowsByShapeId = remember(rows) {
+        rows.filter { it.shapeId.isNotBlank() }.associateBy { it.shapeId }
+    }
 
     fun loadCountries() {
         scope.launch {
@@ -442,7 +445,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(220.dp),
                 selectedFeatureId = selectedFeature?.shapeId
             ) { shapeId, shapeName ->
-                selectedFeature = rows.firstOrNull { it.shapeId == shapeId || it.name == shapeName }
+                selectedFeature = rowsByShapeId[shapeId] ?: rows.firstOrNull { it.name == shapeName }
             }
         }
 
