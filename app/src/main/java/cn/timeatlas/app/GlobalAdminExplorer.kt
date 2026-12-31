@@ -135,16 +135,22 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
         val features = geo.optJSONArray("features") ?: JSONArray()
         val mapFeatures = JSONArray()
         val parentField = "ADM${level - 1}_ID"
-        var parentFieldFound = false
+        var parentFieldCount = 0
+        var nonEmptyParentIdCount = 0
+        var featurePropertiesCount = 0
         val rows = buildList {
             for (i in 0 until features.length()) {
                 val feature = features.optJSONObject(i) ?: continue
                 val properties = feature.optJSONObject("properties") ?: continue
+                featurePropertiesCount++
                 val shapeName = properties.optString("shapeName")
                     .ifBlank { properties.optString("NAME_$level") }
                     .ifBlank { properties.optString("name") }
                 val shapeId = properties.optString("shapeID")
-                if (properties.has(parentField)) parentFieldFound = true
+                if (properties.has(parentField)) {
+                    parentFieldCount++
+                    if (properties.optString(parentField).isNotBlank()) nonEmptyParentIdCount++
+                }
                 val parent = properties.optString(parentField)
                 if (shapeName.isBlank()) continue
                 if (parentId.isNotBlank() && parent != parentId) continue
@@ -152,8 +158,12 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
                 add(AdminFeature(shapeName, shapeId, parent))
             }
         }.distinctBy { it.shapeId.ifBlank { it.name } }.sortedBy { it.name.lowercase(Locale.ROOT) }
-        if (parentId.isNotBlank() && !parentFieldFound) {
-            throw IllegalStateException("ADM$level data does not expose $parentField parent IDs; safe filtering is unavailable")
+        if (parentId.isNotBlank() &&
+            (featurePropertiesCount != features.length() ||
+                parentFieldCount != features.length() ||
+                nonEmptyParentIdCount != features.length())
+        ) {
+            throw IllegalStateException("ADM$level data has incomplete $parentField parent IDs; safe filtering is unavailable")
         }
         val layer = AdminBoundary(
             name = metadata.optString("boundaryName", country.name),

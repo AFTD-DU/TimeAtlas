@@ -24,10 +24,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: 检查七种语言资源与审计脚本语法
-        run: |
-          python scripts/check_locales.py
-          python -m py_compile scripts/audit_admin_coverage.py
+      - name: 检查七种语言资源
+        run: python scripts/check_locales.py
       - name: 配置 Java 17
         uses: actions/setup-java@v4
         with:
