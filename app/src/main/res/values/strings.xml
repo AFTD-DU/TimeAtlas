@@ -20,7 +20,7 @@
 <string name="admin_entry_title">全球行政区划探索</string>
 <string name="admin_entry_desc">浏览全球国家及其一级、二级行政区。各国层级按数据源实际情况展示。</string>
 <string name="admin_title">行政区划探索</string><string name="admin_back">返回</string><string name="admin_refresh">刷新</string>
-<string name="admin_global">全球国家与地区</string><string name="admin_coverage_note">边界覆盖和行政层级因国家而异；未提供的数据不会被推测补齐。</string><string name="admin_global_composite_note">全球总览采用 geoBoundaries CGAZ 复合边界；争议区域按该数据集定义展示。</string>
+<string name="admin_global_composite_note">全球总览采用 geoBoundaries CGAZ 复合边界；争议区域按该数据集定义展示。总览地图快照可能滞后；进入国家后会加载当前国家边界数据。</string>
 <string name="admin_search_country">搜索国家或 ISO 三位代码</string><string name="admin_loading">正在加载边界数据…</string>
 <string name="admin_error">数据暂不可用：%1$s</string><string name="admin_level">行政层级：ADM%1$d</string>
 <string name="admin_year">数据代表年份：%1$s</string><string name="admin_source">原始来源：%1$s</string><string name="admin_license">许可：%1$s</string>
