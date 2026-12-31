@@ -8,4 +8,12 @@
 <string name="timeline_title">Historische Zeitleiste</string><string name="timeline_subtitle">Wandel von Territorien und Zivilisationen im Zeitverlauf</string><string name="year_bce">%1$d v. Chr.</string><string name="year_ce">%1$d n. Chr.</string><string name="year_min">3000 v. Chr.</string><string name="year_max">2026 n. Chr.</string><string name="history_pending_title">Historische Grenzdaten in Arbeit</string><string name="history_pending_desc">Die Zeitleiste ist derzeit eine interaktive Vorschau; eine Jahresänderung aktualisiert noch keine historischen Grenzen. Künftige Versionen zeigen Herrschaftsgebiete, historische Belege und Datenquellen.</string>
 <string name="ency_title">Weltatlas</string><string name="ency_subtitle">Die Welt anhand einzelner Orte entdecken</string><string name="ency_country">Staaten und Gebiete</string><string name="ency_country_desc">Fläche, Bevölkerung, Hauptstädte und Verwaltungsgliederung</string><string name="ency_nature">Physische Geografie</string><string name="ency_nature_desc">Gebirge, Flüsse, Seen, Meere und Klima</string><string name="ency_people">Humangeografie</string><string name="ency_people_desc">Ethnische Gruppen, Sprachen, Kulturen und Bevölkerungsverteilung</string><string name="ency_history">Historischer Überblick</string><string name="ency_history_desc">Herrschaftswechsel, Grenzveränderungen und historische Ereignisse</string><string name="ency_sources">Datenquellen</string><string name="ency_sources_desc">Bezugsjahr, Herkunft, Lizenz und Zuverlässigkeit</string>
 <string name="settings_title">Einstellungen</string><string name="settings_language_note">Sprache der Benutzeroberfläche. Die App wechselt sofort; die Ortssuche bevorzugt anschließend Namen in der gewählten Sprache.</string><string name="language_selected">Ausgewählt</string><string name="language_select">Auswählen</string><string name="settings_version">App-Version: %1$s</string><string name="version_footer">TimeAtlas v%1$s · Wird laufend aktualisiert</string>
+<string name="category_country">Staat</string>
+<string name="category_region">Region / Verwaltungseinheit</string>
+<string name="category_city">Stadt</string>
+<string name="category_settlement">Kleinstadt / Siedlung</string>
+<string name="category_water">Fluss / Gewässer</string>
+<string name="category_mountain">Berg / Gipfel</string>
+<string name="category_place">Ort</string>
+<string name="category_other">Sonstiges geografisches Objekt</string>
 </resources>
