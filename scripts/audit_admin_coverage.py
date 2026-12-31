@@ -109,15 +109,20 @@ def render(report):
     ]
     for level in (3, 4, 5):
         group = [r for r in report["records"] if r["level"] == level]
-        covered = {r["iso3"] for r in group} & set(report["country_codes"])
         total = len(report["country_codes"])
-        rate = f"{len(covered) / total * 100:.1f}%" if total else "N/A"
-        lines.append(f"| ADM{level} | {len(group)} | {len(covered)} | {total} | {rate} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
+        level_ok = report["endpoint_status"].get(str(level), False)
+        covered = {r["iso3"] for r in group} & set(report["country_codes"])
+        rate = f"{len(covered) / total * 100:.1f}%" if total and level_ok else "N/A"
+        covered_text = str(len(covered)) if level_ok and total else "N/A"
+        lines.append(f"| ADM{level} | {len(group)} | {covered_text} | {total or 'N/A'} | {rate} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
     lines += ["", "## 当前无该层级记录的国家/地区", ""]
     for level in (3, 4, 5):
-        missing = report["missing_by_level"].get(str(level), [])
-        names = [f"{code}（{report['country_names'].get(code, code)}）" for code in missing]
-        lines.append(f"- ADM{level}：{len(missing)} 个；" + ("、".join(names) if names else "无"))
+        missing = report["missing_by_level"].get(str(level))
+        if missing is None:
+            lines.append(f"- ADM{level}：本次接口请求失败，缺失名单无法判定")
+        else:
+            names = [f"{code}（{report['country_names'].get(code, code)}）" for code in missing]
+            lines.append(f"- ADM{level}：{len(missing)} 个；" + ("、".join(names) if names else "无"))
     if report["deep_audit"]:
         lines += ["", "## 父级关联质量（深度检查）", "",
                   "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 错误 |",
@@ -128,6 +133,15 @@ def render(report):
             known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing"}
             other = sum(r.get("deep_status") not in known for r in checked)
             lines.append(f"| ADM{level} | {len(checked)} | {sum(bool(r.get('parent_field_present')) for r in checked)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in checked)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in checked)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in checked)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in checked)} | {other} |")
+    lines += ["", "## 审计状态", "",
+              f"- 总体状态：{'完整' if report['audit_status'] == 'complete' else '不完整（部分接口请求失败）'}",
+              f"- ADM0 国家目录：{'成功' if report['endpoint_status'].get('0') else '失败'}"]
+    for level in (3, 4, 5):
+        lines.append(f"- ADM{level} 元数据接口：{'成功' if report['endpoint_status'].get(str(level)) else '失败'}")
+    if report["errors"]:
+        lines += ["", "### 接口错误", ""]
+        for error in report["errors"]:
+            lines.append(f"- ADM{error['level']}：{error['error']}")
     lines += ["", "## 国家/地区明细", "",
               "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
               "|---|---|---:|---:|---:|---|---|"]
@@ -150,6 +164,7 @@ def main():
     records, errors = [], []
     country_names = {}
     country_codes = []
+    endpoint_status = {"0": False, "3": False, "4": False, "5": False}
     try:
         country_rows = rows(fetch_json(f"{BASE}/ALL/ADM0/"))
         country_names = {
@@ -157,11 +172,15 @@ def main():
             for item in country_rows if str(item.get("boundaryISO") or "").strip()
         }
         country_codes = sorted(country_names)
+        endpoint_status["0"] = bool(country_codes)
+        if not country_codes:
+            errors.append({"level": 0, "error": "ADM0 endpoint returned no usable ISO-3 country codes"})
     except Exception as exc:
         errors.append({"level": 0, "error": f"{type(exc).__name__}: {exc}"})
     for level in (3, 4, 5):
         try:
             items = rows(fetch_json(f"{BASE}/ALL/ADM{level}/"))
+            endpoint_status[str(level)] = True
             for item in items:
                 iso = str(item.get("boundaryISO") or "").strip()
                 if not iso:
@@ -201,10 +220,15 @@ def main():
             record["deep_status"] = "not_checked"
     missing_by_level = {}
     for level in (3, 4, 5):
-        present = {r["iso3"] for r in records if r["level"] == level}
-        missing_by_level[str(level)] = sorted(set(country_codes) - present)
+        if not endpoint_status[str(level)] or not endpoint_status["0"]:
+            missing_by_level[str(level)] = None
+        else:
+            present = {r["iso3"] for r in records if r["level"] == level}
+            missing_by_level[str(level)] = sorted(set(country_codes) - present)
     report = {"generated_at": datetime.now(timezone.utc).isoformat(),
               "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit,
+              "audit_status": "complete" if all(endpoint_status.values()) and not errors else "partial",
+              "endpoint_status": endpoint_status,
               "country_codes": country_codes, "country_names": country_names,
               "missing_by_level": missing_by_level, "errors": errors, "records": records}
     out = Path(args.output_dir)
@@ -215,11 +239,16 @@ def main():
     for level in (3, 4, 5):
         group = [r for r in records if r["level"] == level]
         covered = {r["iso3"] for r in group} & set(country_codes)
-        rate = len(covered) / len(country_codes) * 100 if country_codes else 0
-        print(f"ADM{level}: {len(group)} records / {len(covered)} of {len(country_codes)} ISO codes ({rate:.1f}%)")
+        if endpoint_status[str(level)] and country_codes:
+            rate = len(covered) / len(country_codes) * 100
+            print(f"ADM{level}: {len(group)} records / {len(covered)} of {len(country_codes)} ISO codes ({rate:.1f}%)")
+        else:
+            print(f"ADM{level}: coverage unavailable (endpoint or denominator unavailable)")
     if errors:
         print(f"Metadata endpoint errors: {len(errors)}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
