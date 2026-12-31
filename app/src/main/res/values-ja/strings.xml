@@ -8,4 +8,12 @@
 <string name="timeline_title">歴史年表</string><string name="timeline_subtitle">時代に沿って領域と文明の変化をたどる</string><string name="year_bce">紀元前 %1$d 年</string><string name="year_ce">西暦 %1$d 年</string><string name="year_min">紀元前3000年</string><string name="year_max">西暦2026年</string><string name="history_pending_title">歴史的領域データを準備中</string><string name="history_pending_desc">現在の年表は操作プレビューです。年を変更しても歴史的境界はまだ更新されません。今後の版では政権名、領域、史料根拠、データ出典を表示します。</string>
 <string name="ency_title">世界地理百科</string><string name="ency_subtitle">場所から、その場所を取り巻く世界を知る</string><string name="ency_country">国と地域</string><string name="ency_country_desc">面積・人口・首都・行政区画</string><string name="ency_nature">自然地理</string><string name="ency_nature_desc">山脈・河川・湖沼・海洋・気候</string><string name="ency_people">人文地理</string><string name="ency_people_desc">民族・言語・文化・人口分布</string><string name="ency_history">歴史</string><string name="ency_history_desc">政権交代・領域の変化・歴史的事件</string><string name="ency_sources">データ出典</string><string name="ency_sources_desc">対象年・出典・ライセンス・信頼性</string>
 <string name="settings_title">設定</string><string name="settings_language_note">アプリの表示言語です。選択するとすぐに切り替わり、地名検索も選択した言語の名称を優先します。</string><string name="language_selected">選択中</string><string name="language_select">選択</string><string name="settings_version">アプリのバージョン：%1$s</string><string name="version_footer">時空地図 v%1$s · 継続的に更新</string>
+<string name="category_country">国</string>
+<string name="category_region">地域・行政区画</string>
+<string name="category_city">都市</string>
+<string name="category_settlement">町・集落</string>
+<string name="category_water">河川・水域</string>
+<string name="category_mountain">山・山頂</string>
+<string name="category_place">場所</string>
+<string name="category_other">その他の地理要素</string>
 </resources>
