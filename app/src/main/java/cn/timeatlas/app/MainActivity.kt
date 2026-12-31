@@ -45,7 +45,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.3.0"
+private const val APP_VERSION = "0.4.0"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -310,6 +310,11 @@ private fun TimelinePage() {
 
 @Composable
 private fun EncyclopediaPage() {
+    var showAdminExplorer by remember { mutableStateOf(false) }
+    if (showAdminExplorer) {
+        GlobalAdminExplorer(onClose = { showAdminExplorer = false })
+        return
+    }
     val entries = listOf(
         R.string.ency_country to R.string.ency_country_desc, R.string.ency_nature to R.string.ency_nature_desc,
         R.string.ency_people to R.string.ency_people_desc, R.string.ency_history to R.string.ency_history_desc,
@@ -318,7 +323,14 @@ private fun EncyclopediaPage() {
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Text(stringResource(R.string.ency_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(stringResource(R.string.ency_subtitle), color = Color.Gray)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth().clickable { showAdminExplorer = true }, colors = CardDefaults.cardColors(containerColor = Color(0xFFE1ECE8))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(stringResource(R.string.admin_entry_title), fontWeight = FontWeight.Bold, color = Sea)
+                Text(stringResource(R.string.admin_entry_desc), color = Ink, fontSize = 12.sp)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
         entries.forEach { item ->
             Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(16.dp)) {
