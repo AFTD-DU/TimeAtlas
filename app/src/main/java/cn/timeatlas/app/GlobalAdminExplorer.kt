@@ -174,7 +174,7 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
             license = metadata.optString("boundaryLicense"),
             geoJsonUrl = geoUrl
         )
-        val mapGeo = JSONObject(geo.toString()).put("features", mapFeatures)
+        val mapGeo = geo.put("features", mapFeatures)
         Triple(layer, rows, mapGeo.toString())
     }
 
