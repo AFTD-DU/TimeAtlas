@@ -27,4 +27,7 @@
 <string name="admin_attribution">边界数据：geoBoundaries。各图层许可及来源以原始元数据为准。</string>
 <string name="admin_no_subdivisions">该国家当前没有可用的下级行政区边界数据。</string>
 <string name="admin_no_children">该地区当前没有可用的更低一级边界数据。</string>
+    <string name="admin_selected_region">已选行政区：%1$s</string>
+    <string name="admin_feature_ids">要素 ID：%1$s · 上级 ID：%2$s</string>
+    <string name="admin_open_selected">进入下一级</string>
 </resources>
