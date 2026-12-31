@@ -207,6 +207,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             loading = true
             error = ""
             val previousPath = regionPath
+            val previousRows = rows
+            val previousGeoJson = boundaryGeoJson
+            val previousLayer = activeLayer
             regionPath = previousPath + region
             val nextLevel = layer.level + 1
             rows = emptyList()
@@ -224,8 +227,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 } else {
                     error = e.message ?: "Lower-level data unavailable"
                 }
-                rows = emptyList()
-                boundaryGeoJson = null
+                rows = previousRows
+                boundaryGeoJson = previousGeoJson
+                activeLayer = previousLayer
             } finally { loading = false }
         }
     }
@@ -245,6 +249,10 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 when {
                     regionPath.isNotEmpty() && (activeLayer?.level ?: 1) > 1 -> {
                         val country = selectedCountry
+                        val oldPath = regionPath
+                        val oldRows = rows
+                        val oldGeoJson = boundaryGeoJson
+                        val oldLayer = activeLayer
                         val previousPath = regionPath.dropLast(1)
                         val previousLevel = (activeLayer?.level ?: 2) - 1
                         val parentId = previousPath.lastOrNull()?.shapeId.orEmpty()
@@ -258,7 +266,13 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                                 activeLayer = result.first
                                 rows = result.second
                                 boundaryGeoJson = result.third
-                            } catch (e: Exception) { error = e.message ?: "Load failed" }
+                            } catch (e: Exception) {
+                                regionPath = oldPath
+                                rows = oldRows
+                                boundaryGeoJson = oldGeoJson
+                                activeLayer = oldLayer
+                                error = e.message ?: "Load failed"
+                            }
                             finally { loading = false }
                         }
                     }
