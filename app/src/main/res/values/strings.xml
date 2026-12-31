@@ -8,4 +8,12 @@
 <string name="timeline_title">历史时间轴</string><string name="timeline_subtitle">沿时间观察疆域与文明的变迁</string><string name="year_bce">公元前 %1$d 年</string><string name="year_ce">公元 %1$d 年</string><string name="year_min">公元前 3000 年</string><string name="year_max">公元 2026 年</string><string name="history_pending_title">历史疆域数据接入中</string><string name="history_pending_desc">当前时间轴为交互预览，年份变化尚未驱动历史边界。正式上线后将展示政权名称、疆域范围、史料依据与数据来源。</string>
 <string name="ency_title">世界地理百科</string><string name="ency_subtitle">从一处地点，认识它所在的世界</string><string name="ency_country">国家与地区</string><string name="ency_country_desc">面积、人口、首府与行政区划</string><string name="ency_nature">自然地理</string><string name="ency_nature_desc">山脉、河流、湖泊、海洋与气候</string><string name="ency_people">人文地理</string><string name="ency_people_desc">民族、语言、文化与人口分布</string><string name="ency_history">历史沿革</string><string name="ency_history_desc">政权更替、疆域变化与历史事件</string><string name="ency_sources">数据来源</string><string name="ency_sources_desc">数据年份、出处、许可与可信度</string>
 <string name="settings_title">设置</string><string name="settings_language_note">界面语言。选择后应用将立即切换；地点搜索结果也会优先采用对应语言。</string><string name="language_selected">当前语言</string><string name="language_select">切换</string><string name="settings_version">应用版本：%1$s</string><string name="version_footer">时空地图 v%1$s · 持续更新</string>
+<string name="category_country">国家</string>
+<string name="category_region">地区 / 行政区</string>
+<string name="category_city">城市</string>
+<string name="category_settlement">城镇 / 聚落</string>
+<string name="category_water">河流 / 水域</string>
+<string name="category_mountain">山峰 / 山地</string>
+<string name="category_place">地点</string>
+<string name="category_other">其他地理要素</string>
 </resources>
