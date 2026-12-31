@@ -27,4 +27,7 @@
 <string name="admin_attribution">Boundary data: geoBoundaries. Refer to each layer\'s metadata for its source and license.</string>
 <string name="admin_no_subdivisions">No lower-level administrative boundary data is currently available for this country.</string>
 <string name="admin_no_children">No further administrative boundary data is currently available for this area.</string>
+    <string name="admin_selected_region">Selected area: %1$s</string>
+    <string name="admin_feature_ids">Feature ID: %1$s · Parent ID: %2$s</string>
+    <string name="admin_open_selected">Open next level</string>
 </resources>
