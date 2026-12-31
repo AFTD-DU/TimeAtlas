@@ -20,7 +20,7 @@
 <string name="admin_entry_title">전 세계 행정구역 탐색</string>
 <string name="admin_entry_desc">각 국가와 1단계·2단계 하위 행정구역을 살펴봅니다. 단계는 국가별 데이터 제공 범위에 따릅니다.</string>
 <string name="admin_title">행정구역 탐색기</string><string name="admin_back">뒤로</string><string name="admin_refresh">새로고침</string>
-<string name="admin_global">전 세계 국가 및 지역</string><string name="admin_coverage_note">경계 데이터와 행정 단계는 국가마다 다릅니다. 누락된 데이터는 추측해 채우지 않습니다.</string><string name="admin_global_composite_note">전 세계 개요는 geoBoundaries CGAZ 복합 경계를 사용하며, 분쟁 지역은 해당 데이터 세트의 정의를 따릅니다.</string>
+<string name="admin_global_composite_note">전 세계 개요는 geoBoundaries CGAZ 복합 경계를 사용하며 분쟁 지역은 해당 데이터 세트의 정의를 따릅니다. 세계 지도 데이터는 오래되었을 수 있으며 국가를 선택하면 최신 국가 경계 데이터를 불러옵니다.</string>
 <string name="admin_search_country">국가 또는 ISO 3자리 코드 검색</string><string name="admin_loading">경계 데이터 불러오는 중…</string>
 <string name="admin_error">데이터를 일시적으로 사용할 수 없습니다: %1$s</string><string name="admin_level">행정 단계: ADM%1$d</string>
 <string name="admin_year">데이터 기준 연도: %1$s</string><string name="admin_source">출처: %1$s</string><string name="admin_license">라이선스: %1$s</string>
