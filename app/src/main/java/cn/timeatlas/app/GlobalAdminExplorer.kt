@@ -55,7 +55,7 @@ private fun getJson(url: String): String {
 }
 
 private suspend fun loadGlobalBoundaryGeoJson(): String = withContext(Dispatchers.IO) {
-    val url = "https://services.arcgis.com/Sf0q24s0oDKgX14j/ArcGIS/rest/services/geoBoundariesCGAZ_ADM0/FeatureServer/0/query?where=1%3D1&outFields=shapeGroup%2CshapeName&returnGeometry=true&outSR=4326&f=geojson"
+    val url = "https://services.arcgis.com/Sf0q24s0oDKgX14j/ArcGIS/rest/services/geoBoundariesCGAZ_ADM0/FeatureServer/0/query?where=1%3D1&outFields=shapeGroup%2CshapeName&returnGeometry=true&outSR=4326&maxAllowableOffset=0.05&geometryPrecision=4&f=geojson"
     getJson(url)
 }
 private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dispatchers.IO) {
@@ -255,7 +255,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         if (selectedCountry == null) {
-            if (globalBoundaryGeoJson != null) {
+            if (globalBoundaryGeoJson != null && countries.isNotEmpty()) {
                 AdminBoundaryMap(
                     geoJson = globalBoundaryGeoJson!!,
                     idProperty = "shapeGroup",
