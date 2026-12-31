@@ -26,10 +26,19 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
 import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
 import org.maplibre.android.style.layers.PropertyFactory.lineWidth
+import org.maplibre.android.style.layers.PropertyFactory.textAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.textColor
+import org.maplibre.android.style.layers.PropertyFactory.textField
+import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
+import org.maplibre.android.style.layers.PropertyFactory.textHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.textIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.textSize
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.json.JSONArray
 import org.json.JSONObject
@@ -40,6 +49,7 @@ private const val ADMIN_LINE_LAYER_ID = "timeatlas-admin-line"
 private const val ADMIN_SELECTED_SOURCE_ID = "timeatlas-admin-selected-source"
 private const val ADMIN_SELECTED_FILL_ID = "timeatlas-admin-selected-fill"
 private const val ADMIN_SELECTED_LINE_ID = "timeatlas-admin-selected-line"
+private const val ADMIN_LABEL_LAYER_ID = "timeatlas-admin-labels"
 private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count: IntArray) {
     if (value !is JSONArray) return
     if (value.length() >= 2 && value.opt(0) is Number && value.opt(1) is Number) {
@@ -151,6 +161,19 @@ fun AdminBoundaryMap(
                         lineWidth(2.8f)
                     )
                 )
+                // Polygon labels use the feature's own shapeName property.
+                // A minimum zoom and collision detection keep dense global views legible.
+                val labels = SymbolLayer(ADMIN_LABEL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
+                    textField(get("shapeName")),
+                    textSize(11f),
+                    textColor(android.graphics.Color.parseColor("#17383B")),
+                    textHaloColor(android.graphics.Color.WHITE),
+                    textHaloWidth(1.4f),
+                    textAllowOverlap(false),
+                    textIgnorePlacement(false)
+                )
+                labels.setMinZoom(3.0f)
+                style.addLayer(labels)
                 map.cameraPosition = CameraPosition.Builder()
                     .target(LatLng(25.0, 0.0))
                     .zoom(1.8)
