@@ -27,4 +27,7 @@
 <string name="admin_attribution">Grenzdaten: geoBoundaries. Quelle und Lizenz sind den Metadaten jeder Ebene zu entnehmen.</string>
 <string name="admin_no_subdivisions">Für dieses Land sind derzeit keine Daten zu untergeordneten Verwaltungsgrenzen verfügbar.</string>
 <string name="admin_no_children">Für dieses Gebiet sind derzeit keine weiteren Verwaltungsgrenzen verfügbar.</string>
+    <string name="admin_selected_region">Ausgewähltes Gebiet: %1$s</string>
+    <string name="admin_feature_ids">Objekt-ID: %1$s · Übergeordnete ID: %2$s</string>
+    <string name="admin_open_selected">Nächste Ebene öffnen</string>
 </resources>
