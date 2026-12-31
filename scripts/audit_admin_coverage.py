@@ -86,6 +86,8 @@ def deep_check(record):
             result["deep_status"] = "parent_ids_empty"
         elif unmatched:
             result["deep_status"] = "partial_or_no_match"
+        elif len(child_parent_ids) != len(features):
+            result["deep_status"] = "partial_parent_id_coverage"
         else:
             result["deep_status"] = "parent_ids_match"
     except Exception as exc:
@@ -110,11 +112,11 @@ def render(report):
         lines.append(f"| ADM{level} | {len(group)} | {len({r['iso3'] for r in group})} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
     if report["deep_audit"]:
         lines += ["", "## 父级关联质量（深度检查）", "",
-                  "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 部分/无匹配 | 字段缺失 | 错误 |",
+                  "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 错误 |",
                   "|---|---:|---:|---:|---:|---:|---:|"]
         for level in (3, 4, 5):
             group = [r for r in report["records"] if r["level"] == level]
-            lines.append(f"| ADM{level} | {len(group)} | {sum(bool(r.get('parent_field_present')) for r in group)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in group)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in group)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in group)} | {sum(r.get('deep_status') == 'error' for r in group)} |")
+            lines.append(f"| ADM{level} | {len(group)} | {sum(bool(r.get('parent_field_present')) for r in group)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in group)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in group)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in group)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in group)} | {sum(r.get('deep_status') == 'error' for r in group)} |")
     lines += ["", "## 国家/地区明细", "",
               "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
               "|---|---|---:|---:|---:|---|---|"]
