@@ -40,8 +40,10 @@ private suspend fun fetchCountryPopulation(context: Context, iso3: String): Popu
         24L * 60L * 60L * 1000L
     ))
     val data = root.optJSONObject("result") ?: root
-    val total = data.optDouble("total_population", Double.NaN)
-    val density = data.optDouble("population_density", Double.NaN)
+    val total = sequenceOf("total_population", "population", "totalPopulation")
+        .map { data.optDouble(it, Double.NaN) }.firstOrNull { it.isFinite() && it >= 0.0 } ?: Double.NaN
+    val density = sequenceOf("population_density", "density", "populationDensity")
+        .map { data.optDouble(it, Double.NaN) }.firstOrNull { it.isFinite() && it >= 0.0 } ?: Double.NaN
     if (!total.isFinite() || !density.isFinite()) {
         throw IllegalStateException("Population estimate fields are unavailable")
     }
@@ -49,7 +51,7 @@ private suspend fun fetchCountryPopulation(context: Context, iso3: String): Popu
         totalPopulation = total,
         density = density,
         year = data.optInt("data_year", 2025),
-        source = data.optString("data_source", "WorldPop")
+        source = data.optString("data_source").ifBlank { "WorldPop Global2 R2025A · 100 m" }
     )
 }
 

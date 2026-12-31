@@ -46,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.8.1"
+private const val APP_VERSION = "0.8.2"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -158,6 +158,7 @@ private fun TimeAtlasApp() {
                                 SmallFloatingActionButton(onClick = {
                                     map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(20.0, 0.0), 1.5))
                                 }, containerColor = Color.White, contentColor = Sea) { Text("◎") }
+                                SmallFloatingActionButton(onClick = { page = "admin" }, containerColor = Color.White, contentColor = Sea) { Text(stringResource(R.string.admin_shortcut), fontSize = 10.sp) }
                             }
                             if (results.isNotEmpty()) {
                                 Card(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(8.dp),
@@ -250,7 +251,8 @@ private fun TimeAtlasApp() {
                         onHydroChanged = { hydroEnabled = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
-                    "timeline" -> TimelinePage()
+                    "timeline" -> HistoricalTimelinePage()
+                    "admin" -> GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { page = "map" })
                     "encyclopedia" -> EncyclopediaPage(selectedLanguage)
                     else -> SettingsPage(selectedLanguage) { tag ->
                         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
@@ -365,7 +367,7 @@ private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, 
 private suspend fun searchPlaces(keyword: String, languageTag: String): List<PlaceResult> = withContext(Dispatchers.IO) {
     val q = URLEncoder.encode(keyword, "UTF-8")
     val lang = URLEncoder.encode(languageTag, "UTF-8")
-    val connection = URL("https://nominatim.openstreetmap.org/search?q=$q&format=jsonv2&limit=6&accept-language=$lang").openConnection() as HttpURLConnection
+    val connection = URL("https://nominatim.openstreetmap.org/search?q=$q&format=jsonv2&limit=10&addressdetails=1&namedetails=1&accept-language=$lang").openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
         connection.connectTimeout = 10000
@@ -377,11 +379,12 @@ private suspend fun searchPlaces(keyword: String, languageTag: String): List<Pla
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val lat = item.optString("lat").toDoubleOrNull() ?: return@mapNotNull null
             val lon = item.optString("lon").toDoubleOrNull() ?: return@mapNotNull null
-            val category = when (item.optString("type")) {
+            val placeType = item.optString("addresstype").ifBlank { item.optString("type") }
+            val category = when (placeType) {
                 "country" -> R.string.category_country
-                "state", "county", "administrative" -> R.string.category_region
-                "city" -> R.string.category_city
-                "town", "village", "hamlet", "suburb" -> R.string.category_settlement
+                "state", "county", "administrative", "province", "region", "district" -> R.string.category_region
+                "city", "municipality", "borough" -> R.string.category_city
+                "town", "village", "hamlet", "suburb", "isolated_dwelling" -> R.string.category_settlement
                 "river", "lake", "water" -> R.string.category_water
                 "peak", "mountain" -> R.string.category_mountain
                 "place" -> R.string.category_place
@@ -544,30 +547,6 @@ private fun LayerSwitchCard(
 }
 
 @Composable
-private fun TimelinePage() {
-    var year by remember { mutableFloatStateOf(2026f) }
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Text(stringResource(R.string.timeline_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(stringResource(R.string.timeline_subtitle), color = Color.Gray)
-        Spacer(Modifier.height(26.dp))
-        Text(if (year < 0) stringResource(R.string.year_bce, -year.toInt()) else stringResource(R.string.year_ce, year.toInt()),
-            fontSize = 34.sp, color = Sea, fontWeight = FontWeight.Bold)
-        Slider(value = year, onValueChange = { year = it }, valueRange = -3000f..2026f)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.year_min), fontSize = 11.sp)
-            Text(stringResource(R.string.year_max), fontSize = 11.sp)
-        }
-        Spacer(Modifier.height(20.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.history_pending_title), fontWeight = FontWeight.Bold, color = Ink)
-                Text(stringResource(R.string.history_pending_desc), color = Color.Gray, fontSize = 13.sp)
-            }
-        }
-    }
-}
-
-@Composable
 private fun EncyclopediaPage(languageTag: String) {
     var showAdminExplorer by remember { mutableStateOf(false) }
     if (showAdminExplorer) {
@@ -605,7 +584,7 @@ private fun EncyclopediaPage(languageTag: String) {
 
 @Composable
 private fun SettingsPage(selectedLanguage: String, onSelect: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
+    Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.settings_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(stringResource(R.string.settings_language_note), color = Color.Gray, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))

@@ -116,6 +116,7 @@ fun AdminBoundaryMap(
     geoJson: String,
     modifier: Modifier = Modifier,
     idProperty: String = "shapeID",
+    labelProperty: String = "shapeName",
     fitBounds: Boolean = true,
     selectedFeatureId: String? = null,
     languageTag: String = "zh-CN",
@@ -184,6 +185,7 @@ fun AdminBoundaryMap(
                 )
                 val language = languageTag.substringBefore('-').substringBefore('_').lowercase()
                 val nameFields = buildList {
+                    add(labelProperty)
                     if (language == "zh") {
                         add("shapeName:zh-Hans")
                         add("shapeName:zh")
@@ -195,7 +197,7 @@ fun AdminBoundaryMap(
                     add("shapeName")
                     add("shapeNameEN")
                     add("name")
-                }.distinct()
+                }.filter { it.isNotBlank() }.distinct()
                 val adminNameExpressionJson = "[\"coalesce\"," + nameFields.joinToString(",") { field -> "[\"get\",\"$field\"]" } + "]"
                 val localizedAdminName = Expression.raw(adminNameExpressionJson)
                 val labels = SymbolLayer(ADMIN_LABEL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
@@ -221,7 +223,7 @@ fun AdminBoundaryMap(
                     } else {
                         latestSelection(
                             feature.getStringProperty(idProperty).orEmpty(),
-                            feature.getStringProperty("shapeName").orEmpty()
+                            feature.getStringProperty(labelProperty).orEmpty()
                         )
                         true
                     }
