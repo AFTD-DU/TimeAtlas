@@ -147,7 +147,7 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
                     .ifBlank { properties.optString("NAME_$level") }
                     .ifBlank { properties.optString("name") }
                 val shapeId = properties.optString("shapeID")
-                if (properties.has(parentField)) {
+                if (properties.has(parentField) && !properties.isNull(parentField)) {
                     parentFieldCount++
                     if (properties.optString(parentField).isNotBlank()) nonEmptyParentIdCount++
                 }
