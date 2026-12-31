@@ -53,4 +53,11 @@
 <string name="layer_hydro">Globale Gewässerreferenz</string>
 <string name="layer_hydro_desc">Globale Gewässerreferenz von Esri; bei kleinen Maßstäben generalisiert, mit begrenzter Detailtiefe und Abdeckung.</string>
 <string name="language_attribution">Sprachstandorte: Glottolog 5.4 · CC BY 4.0.</string>
+<string name="population_point_title">Bevölkerungsraster-Zellenabfrage</string>
+<string name="population_point_year">Datenjahr</string>
+<string name="population_point_button">Bevölkerung an dieser Koordinate abfragen</string>
+<string name="population_point_loading">100-m-Bevölkerungsraster wird abgefragt…</string>
+<string name="population_point_result">%1$d: geschätzte Bevölkerung dieser 100-m-Zelle: %2$s Personen (Zellfläche %3$s km²) · %4$s</string>
+<string name="population_point_error">Für diese Koordinate sind keine Bevölkerungsdaten verfügbar oder der Dienst ist vorübergehend nicht erreichbar.</string>
+<string name="population_point_disclaimer">Dies ist eine modellierte Schätzung für die Rasterzelle an dieser Koordinate, keine Zählung für ein bestimmtes Gebäude oder eine Person.</string>
 </resources>

@@ -53,4 +53,11 @@
 <string name="layer_hydro">全球水文参照</string>
 <string name="layer_hydro_desc">Esri の全球水文参照レイヤー。小縮尺向けの概略表示で、詳細度と範囲に制限があります。</string>
 <string name="language_attribution">言語位置データ：Glottolog 5.4 · CC BY 4.0。</string>
+<string name="population_point_title">人口グリッドセルの照会</string>
+<string name="population_point_year">データ年</string>
+<string name="population_point_button">この座標の人口を照会</string>
+<string name="population_point_loading">100 m人口グリッドを照会中…</string>
+<string name="population_point_result">%1$d年：この100 mグリッドセルの推定人口は%2$s人（セル面積%3$s km²）· %4$s</string>
+<string name="population_point_error">この座標の人口データがないか、サービスが一時的に利用できません。</string>
+<string name="population_point_disclaimer">これは座標を含むグリッドセルのモデル推計であり、特定の建物や個人の人口を示すものではありません。</string>
 </resources>

@@ -53,4 +53,11 @@
 <string name="layer_hydro">全球水文参考</string>
 <string name="layer_hydro_desc">Esri 全球水文参考图层；全球小比例尺综合展示，细节和覆盖范围有限。</string>
 <string name="language_attribution">语言位置数据：Glottolog 5.4 · CC BY 4.0。</string>
+<string name="population_point_title">人口栅格点查询</string>
+<string name="population_point_year">数据年份</string>
+<string name="population_point_button">查询此坐标的人口</string>
+<string name="population_point_loading">正在查询 100 米人口栅格…</string>
+<string name="population_point_result">%1$d 年：该 100 米栅格单元估算人口 %2$s 人（单元面积 %3$s km²）· %4$s</string>
+<string name="population_point_error">该坐标暂无可用人口数据，或服务暂不可用。</string>
+<string name="population_point_disclaimer">这是坐标所在栅格单元的模型估算，不是精确到某建筑或个人的人口。</string>
 </resources>

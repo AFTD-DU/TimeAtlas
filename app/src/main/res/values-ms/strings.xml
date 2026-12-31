@@ -103,4 +103,11 @@
     <string name="layer_hydro">Rujukan hidrografi global</string>
     <string name="layer_hydro_desc">Rujukan hidrografi global Esri; digeneralisasikan pada skala kecil dengan perincian dan liputan terhad.</string>
     <string name="language_attribution">Lokasi bahasa: Glottolog 5.4 · CC BY 4.0.</string>
+<string name="population_point_title">Pertanyaan sel grid penduduk</string>
+<string name="population_point_year">Tahun data</string>
+<string name="population_point_button">Semak penduduk pada koordinat ini</string>
+<string name="population_point_loading">Sedang menyemak grid penduduk 100 m…</string>
+<string name="population_point_result">%1$d: anggaran penduduk bagi sel grid 100 m ini ialah %2$s orang (luas sel %3$s km²) · %4$s</string>
+<string name="population_point_error">Data penduduk untuk koordinat ini tiada atau perkhidmatan tidak tersedia buat sementara waktu.</string>
+<string name="population_point_disclaimer">Ini ialah anggaran model bagi sel grid yang mengandungi koordinat tersebut, bukan bilangan bagi bangunan atau individu tertentu.</string>
 </resources>

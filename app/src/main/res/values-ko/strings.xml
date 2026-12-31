@@ -53,4 +53,11 @@
 <string name="layer_hydro">전 세계 수문 참조</string>
 <string name="layer_hydro_desc">Esri 전 세계 수문 참조 레이어입니다. 소축척 일반화 데이터로 세부 정보와 범위에 제한이 있습니다.</string>
 <string name="language_attribution">언어 위치 데이터: Glottolog 5.4 · CC BY 4.0.</string>
+<string name="population_point_title">인구 격자 셀 조회</string>
+<string name="population_point_year">데이터 연도</string>
+<string name="population_point_button">이 좌표의 인구 조회</string>
+<string name="population_point_loading">100m 인구 격자 조회 중…</string>
+<string name="population_point_result">%1$d년: 이 100m 격자 셀의 추정 인구 %2$s명 (셀 면적 %3$s km²) · %4$s</string>
+<string name="population_point_error">이 좌표의 인구 데이터가 없거나 서비스에 일시적으로 연결할 수 없습니다.</string>
+<string name="population_point_disclaimer">이는 좌표가 포함된 격자 셀의 모델 추정치이며 특정 건물이나 개인의 인구수가 아닙니다.</string>
 </resources>

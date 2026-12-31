@@ -53,4 +53,11 @@
 <string name="layer_hydro">Global hydrography reference</string>
 <string name="layer_hydro_desc">Esri global hydrography reference; generalized at small scales with limited detail and coverage.</string>
 <string name="language_attribution">Language locations: Glottolog 5.4 · CC BY 4.0.</string>
+<string name="population_point_title">Population grid cell query</string>
+<string name="population_point_year">Data year</string>
+<string name="population_point_button">Query population at this coordinate</string>
+<string name="population_point_loading">Querying the 100 m population grid…</string>
+<string name="population_point_result">%1$d: estimated population in this 100 m cell: %2$s people (cell area %3$s km²) · %4$s</string>
+<string name="population_point_error">No population value is available for this coordinate, or the service is temporarily unavailable.</string>
+<string name="population_point_disclaimer">This is a modelled estimate for the grid cell containing the coordinate, not a count for a specific building or person.</string>
 </resources>

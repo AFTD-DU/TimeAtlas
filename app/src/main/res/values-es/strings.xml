@@ -53,4 +53,11 @@
 <string name="layer_hydro">Referencia hidrográfica mundial</string>
 <string name="layer_hydro_desc">Referencia hidrográfica mundial de Esri; generalizada a pequeña escala, con detalle y cobertura limitados.</string>
 <string name="language_attribution">Ubicaciones lingüísticas: Glottolog 5.4 · CC BY 4.0.</string>
+<string name="population_point_title">Consulta de celda de población</string>
+<string name="population_point_year">Año de los datos</string>
+<string name="population_point_button">Consultar población en estas coordenadas</string>
+<string name="population_point_loading">Consultando la cuadrícula de población de 100 m…</string>
+<string name="population_point_result">%1$d: población estimada de esta celda de 100 m: %2$s personas (área de celda %3$s km²) · %4$s</string>
+<string name="population_point_error">No hay datos de población disponibles para estas coordenadas o el servicio no está disponible temporalmente.</string>
+<string name="population_point_disclaimer">Es una estimación modelizada para la celda que contiene las coordenadas, no un recuento de un edificio o una persona.</string>
 </resources>
