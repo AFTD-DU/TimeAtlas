@@ -1,0 +1,82 @@
+package cn.timeatlas.app
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+private suspend fun fetchCShapesAtYear(context: android.content.Context, year: Int): String = withContext(Dispatchers.IO) {
+    require(year in 1886..2019)
+    val cache = File(context.cacheDir, "timeatlas-cshapes-$year.geojson")
+    if (cache.isFile && System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L) return@withContext cache.readText()
+    val url = "https://demo.ldproxy.net/cshapes/collections/boundary/items?datetime=$year-01-01&limit=1000&f=json"
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 15000
+        connection.readTimeout = 45000
+        connection.setRequestProperty("User-Agent", "TimeAtlas/0.8.2 (Android; https://github.com/AFTD-DU/TimeAtlas)")
+        connection.setRequestProperty("Accept", "application/geo+json, application/json")
+        val code = connection.responseCode
+        if (code !in 200..299) throw IllegalStateException("CShapes HTTP $code")
+        val result = connection.inputStream.bufferedReader().use { it.readText() }
+        val features = JSONObject(result).optJSONArray("features") ?: throw IllegalStateException("CShapes response has no features array")
+        if (features.length() == 0) throw IllegalStateException("No CShapes boundaries returned for $year")
+        cache.parentFile?.mkdirs()
+        runCatching { cache.writeText(result) }
+        result
+    } finally { connection.disconnect() }
+}
+
+@Composable
+internal fun HistoricalTimelinePage() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var year by remember { mutableFloatStateOf(2019f) }
+    var geoJson by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var selectedCountry by remember { mutableStateOf("") }
+    var featureCount by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.timeline_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Color(0xFF182A35))
+        Text(stringResource(R.string.timeline_subtitle), color = Color.Gray, fontSize = 13.sp)
+        Text(stringResource(R.string.history_data_range), color = Color.Gray, fontSize = 12.sp)
+        Text(year.toInt().toString(), fontSize = 34.sp, color = Color(0xFF1F6670), fontWeight = FontWeight.Bold)
+        Slider(value = year, onValueChange = { year = it; selectedCountry = "" }, valueRange = 1886f..2019f, steps = 132)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("1886", fontSize = 11.sp); Text("2019", fontSize = 11.sp) }
+        Button(enabled = !loading, onClick = {
+            scope.launch {
+                loading = true; error = ""; selectedCountry = ""
+                try {
+                    val data = fetchCShapesAtYear(context, year.toInt())
+                    geoJson = data
+                    featureCount = JSONObject(data).optJSONArray("features")?.length() ?: 0
+                } catch (e: Exception) { geoJson = null; featureCount = 0; error = e.message ?: context.getString(R.string.history_no_data) }
+                finally { loading = false }
+            }
+        }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) stringResource(R.string.history_loading) else stringResource(R.string.history_load_button)) }
+        if (error.isNotBlank()) Text(stringResource(R.string.history_error, error), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        if (featureCount > 0) {
+            Text("$featureCount · ${year.toInt()}", color = Color(0xFF1F6670), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            if (selectedCountry.isNotBlank()) Text(stringResource(R.string.history_selected, selectedCountry), color = Color(0xFF182A35), fontSize = 12.sp)
+            AdminBoundaryMap(geoJson = geoJson!!, modifier = Modifier.fillMaxWidth().height(420.dp), idProperty = "fid", labelProperty = "name", fitBounds = false, languageTag = "en") { _, name -> selectedCountry = name }
+        }
+        Text(stringResource(R.string.history_attribution), color = Color.Gray, fontSize = 10.sp)
+    }
+}
