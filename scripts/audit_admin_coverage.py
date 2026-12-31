@@ -124,7 +124,10 @@ def render(report):
                   "|---|---:|---:|---:|---:|---:|---:|---:|"]
         for level in (3, 4, 5):
             group = [r for r in report["records"] if r["level"] == level]
-            lines.append(f"| ADM{level} | {len(group)} | {sum(bool(r.get('parent_field_present')) for r in group)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in group)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in group)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in group)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in group)} | {sum(r.get('deep_status') == 'error' for r in group)} |")
+            checked = [r for r in group if r.get("deep_status") not in ("not_checked", "not_checked_limit")]
+            known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing"}
+            other = sum(r.get("deep_status") not in known for r in checked)
+            lines.append(f"| ADM{level} | {len(checked)} | {sum(bool(r.get('parent_field_present')) for r in checked)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in checked)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in checked)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in checked)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in checked)} | {other} |")
     lines += ["", "## 国家/地区明细", "",
               "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
               "|---|---|---:|---:|---:|---|---|"]
@@ -142,7 +145,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="reports")
     parser.add_argument("--deep", action="store_true")
-    parser.add_argument("--limit", type=int, default=0, help="Maximum records per level; 0 means all")
+    parser.add_argument("--limit", type=int, default=0, help="Maximum deep-download checks per level; metadata coverage always includes all records")
     args = parser.parse_args()
     records, errors = [], []
     country_names = {}
@@ -185,7 +188,6 @@ def main():
         for level in (3, 4, 5):
             group = [r for r in records if r["level"] == level]
             selected.extend(group[:args.limit] if args.limit > 0 else group)
-        selected_keys = {(r["iso3"], r["level"], r["boundary_id"]) for r in selected}
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(deep_check, selected))
         result_by_key = {}

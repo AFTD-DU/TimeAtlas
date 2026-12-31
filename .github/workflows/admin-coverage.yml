@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       limit:
-        description: 每个层级最多检查多少条记录；0 表示全部
+        description: 深度检查每个层级最多下载多少条记录；0 表示全部（元数据覆盖率始终完整统计）
         required: true
         type: string
         default: "0"
