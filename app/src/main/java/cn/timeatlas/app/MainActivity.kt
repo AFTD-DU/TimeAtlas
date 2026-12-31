@@ -46,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.6.0"
+private const val APP_VERSION = "0.7.0"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -79,6 +79,8 @@ private fun TimeAtlasApp() {
     var waterEnabled by remember { mutableStateOf(true) }
     var climateText by remember { mutableStateOf("") }
     var climateLoading by remember { mutableStateOf(false) }
+    var hydroEnabled by remember { mutableStateOf(false) }
+    var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
@@ -141,7 +143,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -175,6 +177,7 @@ private fun TimeAtlasApp() {
                                     Text(selected?.name ?: stringResource(R.string.world_map), color = Sea, fontWeight = FontWeight.Bold)
                                     Text(message.ifBlank { stringResource(R.string.map_help) }, color = Ink, fontSize = 12.sp)
                                     Text(stringResource(R.string.map_attribution), color = Color.Gray, fontSize = 10.sp)
+                                    if (languageEnabled) Text(stringResource(R.string.language_attribution), color = Color.Gray, fontSize = 10.sp)
                                     if (selected != null) {
                                         Spacer(Modifier.height(7.dp))
                                         Button(enabled = !climateLoading, onClick = {
@@ -204,8 +207,12 @@ private fun TimeAtlasApp() {
                     "layers" -> LayerPage(
                         terrainEnabled = terrainEnabled,
                         waterEnabled = waterEnabled,
+                        hydroEnabled = hydroEnabled,
+                        languageEnabled = languageEnabled,
                         onTerrainChanged = { terrainEnabled = it },
-                        onWaterChanged = { waterEnabled = it }
+                        onWaterChanged = { waterEnabled = it },
+                        onHydroChanged = { hydroEnabled = it },
+                        onLanguageChanged = { languageEnabled = it }
                     )
                     "timeline" -> TimelinePage()
                     "encyclopedia" -> EncyclopediaPage(selectedLanguage)
@@ -216,6 +223,55 @@ private fun TimeAtlasApp() {
             }
         }
     }
+}
+
+private fun parseCsvRecord(line: String): List<String> {
+    val result = mutableListOf<String>()
+    val field = StringBuilder()
+    var quoted = false
+    var index = 0
+    while (index < line.length) {
+        val char = line[index]
+        when {
+            char == '"' && quoted && index + 1 < line.length && line[index + 1] == '"' -> { field.append('"'); index++ }
+            char == '"' -> quoted = !quoted
+            char == ',' && !quoted -> { result.add(field.toString()); field.setLength(0) }
+            else -> field.append(char)
+        }
+        index++
+    }
+    result.add(field.toString())
+    return result
+}
+private suspend fun fetchGlottologGeoJson(context: android.content.Context): String = withContext(Dispatchers.IO) {
+    val cache = java.io.File(context.cacheDir, "timeatlas-glottolog-5.4.geojson")
+    if (cache.isFile && System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L) return@withContext cache.readText()
+    val connection = URL("https://zenodo.org/records/24104033/files/languages_and_dialects_geo.csv?download=1").openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 15000
+        connection.readTimeout = 30000
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.7.0")
+        connection.setRequestProperty("Accept", "text/csv")
+        val code = connection.responseCode
+        if (code !in 200..299) throw IllegalStateException("Glottolog HTTP $code")
+        val csv = connection.inputStream.bufferedReader().use { it.readText() }
+        val features = JSONArray()
+        csv.lineSequence().drop(1).forEach { line ->
+            if (line.isBlank()) return@forEach
+            val row = parseCsvRecord(line)
+            if (row.size < 7 || row[3] != "language") return@forEach
+            val lat = row[5].toDoubleOrNull() ?: return@forEach
+            val lon = row[6].toDoubleOrNull() ?: return@forEach
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@forEach
+            val properties = org.json.JSONObject().put("name", row[1]).put("glottocode", row[0]).put("iso", row[2]).put("macroarea", row[4])
+            val geometry = org.json.JSONObject().put("type", "Point").put("coordinates", JSONArray().put(lon).put(lat))
+            features.put(org.json.JSONObject().put("type", "Feature").put("geometry", geometry).put("properties", properties))
+        }
+        val result = org.json.JSONObject().put("type", "FeatureCollection").put("features", features).toString()
+        runCatching { cache.writeText(result) }
+        result
+    } finally { connection.disconnect() }
 }
 
 private data class ClimateSummary(val temperature: Double?, val humidity: Double?, val windSpeed: Double?, val precipitation: Double?)
@@ -296,6 +352,8 @@ private fun MapPanel(
     languageTag: String,
     terrainEnabled: Boolean,
     waterEnabled: Boolean,
+    hydroEnabled: Boolean,
+    languageEnabled: Boolean,
     onMapReady: (MapLibreMap) -> Unit
 ) {
     val context = LocalContext.current
@@ -325,7 +383,7 @@ private fun MapPanel(
             mapLibreMap = map
             map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                     .target(LatLng(20.0, 0.0)).zoom(1.5).build()
                 styleReady = true
@@ -333,11 +391,16 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, languageEnabled) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
-        applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled)
+        if (languageEnabled) runCatching {
+            val geoJson = fetchGlottologGeoJson(context.applicationContext)
+            applyGlottologLanguagePoints(style, true, geoJson)
+        }.onFailure { applyGlottologLanguagePoints(style, false) }
+        else applyGlottologLanguagePoints(style, false)
     }
 }
 
@@ -345,8 +408,12 @@ private fun MapPanel(
 private fun LayerPage(
     terrainEnabled: Boolean,
     waterEnabled: Boolean,
+    hydroEnabled: Boolean,
+    languageEnabled: Boolean,
     onTerrainChanged: (Boolean) -> Unit,
-    onWaterChanged: (Boolean) -> Unit
+    onWaterChanged: (Boolean) -> Unit,
+    onHydroChanged: (Boolean) -> Unit,
+    onLanguageChanged: (Boolean) -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -373,10 +440,13 @@ private fun LayerPage(
             onCheckedChange = onWaterChanged
         )
         Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(title = stringResource(R.string.layer_hydro), description = stringResource(R.string.layer_hydro_desc), checked = hydroEnabled, onCheckedChange = onHydroChanged)
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(title = stringResource(R.string.layer_language), description = stringResource(R.string.layer_language_desc), checked = languageEnabled, onCheckedChange = onLanguageChanged)
+        Spacer(Modifier.height(10.dp))
         val informationalLayers = listOf(
             R.string.layer_population to R.string.layer_population_desc,
             R.string.layer_ethnic to R.string.layer_ethnic_desc,
-            R.string.layer_language to R.string.layer_language_desc,
             R.string.layer_history to R.string.layer_history_desc
         )
         informationalLayers.forEach { item ->

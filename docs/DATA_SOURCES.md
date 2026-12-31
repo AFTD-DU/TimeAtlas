@@ -120,3 +120,22 @@
 - HydroRIVERS 有河流规模筛选阈值，不代表全球所有季节性溪流；HydroLAKES 的面积阈值意味着小于 10 ha 的水体可能缺失。
 - Copernicus DEM GLO-30 是 DSM，建筑与植被可能影响高程；当前 hillshade 不能替代可查询高程 DEM。
 - WorldPop 与 GHSL 是模型化/栅格化人口估算，不应称为逐户普查或官方实时人口。
+
+
+## 已接入的全球语言与水文参考图层（0.7.0）
+
+### Glottolog 语言位置点
+- 来源：Glottolog 5.4 官方下载页所链接的 `languages_and_dialects_geo.csv`。
+- 下载地址：https://zenodo.org/records/24104033/files/languages_and_dialects_geo.csv?download=1
+- 数据字段：glottocode、name、ISO 639 代码、level、macroarea、latitude、longitude。
+- 接入方式：仅选择 `level=language` 且经纬度有效的条目，转换为 GeoJSON Point 后交由 MapLibre 渲染；客户端缓存 30 天。
+- 许可：CC BY 4.0。引用 Glottolog 5.4 并保留署名。
+- 限制：这是语言位置点，不是语言领土多边形；不代表语言使用人口、语言活力、官方地位或边界。缺失坐标的语言不会显示。
+- 官方下载说明：https://glottolog.org/download
+
+### Esri Hydro Reference Overlay
+- 服务：https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer
+- 类型：全球水文参考栅格瓦片图层，已加入图层开关。
+- 来源说明：全球小比例尺综合内容参考 HydroSHEDS 等来源；中等比例尺到大比例尺范围存在仅美国 NHDPlusV2 数据的情况。
+- 许可与归属：Esri 服务；地图显示时须保留 Esri 归属，使用前应遵守服务条款。
+- 限制：不是 HydroRIVERS 全量全球河网矢量数据库，不提供完整可查询河段属性；不能据此宣称已接入全球所有河流。
