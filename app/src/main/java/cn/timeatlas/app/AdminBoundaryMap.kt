@@ -13,8 +13,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -91,7 +89,7 @@ fun AdminBoundaryMap(
                     .build()
                 map.addOnMapClickListener { point ->
                     val screenPoint = map.projection.toScreenLocation(point)
-                    val feature = map.queryRenderedFeatures(screenPoint, arrayOf(ADMIN_FILL_LAYER_ID)).firstOrNull()
+                    val feature = map.queryRenderedFeatures(screenPoint, ADMIN_FILL_LAYER_ID).firstOrNull()
                     if (feature == null) {
                         false
                     } else {
