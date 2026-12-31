@@ -39,6 +39,7 @@ private const val EMPTY_FEATURE_COLLECTION = """{"type":"FeatureCollection","fea
 fun AdminBoundaryMap(
     geoJson: String,
     modifier: Modifier = Modifier,
+    idProperty: String = "shapeID",
     onFeatureSelected: (shapeId: String, shapeName: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -94,7 +95,7 @@ fun AdminBoundaryMap(
                         false
                     } else {
                         latestSelection(
-                            feature.getStringProperty("shapeID").orEmpty(),
+                            feature.getStringProperty(idProperty).orEmpty(),
                             feature.getStringProperty("shapeName").orEmpty()
                         )
                         true
