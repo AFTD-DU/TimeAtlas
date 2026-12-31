@@ -28,7 +28,7 @@ internal fun applyLocalizedMapLabels(style: Style, languageTag: String) {
         add("name_en")
         add("ref")
     }.distinct()
-    val expression = Expression.coalesce(fields.map { Expression.get(it) }.toTypedArray())
+    val expression = Expression("coalesce", fields.map { Expression.get(it) }.toTypedArray())
     style.layers.filterIsInstance<SymbolLayer>().forEach { layer ->
         val id = layer.id.lowercase()
         val isNameLabel = listOf("label", "place", "poi", "road", "transportation", "water").any { token -> id.contains(token) }
