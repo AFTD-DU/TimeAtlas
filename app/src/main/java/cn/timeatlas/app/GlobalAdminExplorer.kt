@@ -24,6 +24,34 @@ import java.net.URL
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
+import java.text.NumberFormat
+
+private data class PopulationSummary(
+    val totalPopulation: Double,
+    val density: Double,
+    val year: Int,
+    val source: String
+)
+
+private suspend fun fetchCountryPopulation(context: Context, iso3: String): PopulationSummary = withContext(Dispatchers.IO) {
+    val root = JSONObject(getJson(
+        context,
+        "https://api.worldpop.org/v3/countries/$iso3?year=2025",
+        24L * 60L * 60L * 1000L
+    ))
+    val data = root.optJSONObject("result") ?: root
+    val total = data.optDouble("total_population", Double.NaN)
+    val density = data.optDouble("population_density", Double.NaN)
+    if (!total.isFinite() || !density.isFinite()) {
+        throw IllegalStateException("Population estimate fields are unavailable")
+    }
+    PopulationSummary(
+        totalPopulation = total,
+        density = density,
+        year = data.optInt("data_year", 2025),
+        source = data.optString("data_source", "WorldPop")
+    )
+}
 
 private data class AdminBoundary(
     val name: String,
@@ -65,7 +93,7 @@ private fun fetchJson(url: String): String {
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
         connection.readTimeout = 30000
-        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.4.0 (global administrative geography)")
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.5.0 (global administrative geography)")
         connection.setRequestProperty("Accept", "application/json")
         val code = connection.responseCode
         if (code !in 200..299) throw IllegalStateException("HTTP $code")
@@ -179,7 +207,7 @@ private suspend fun loadAdminFeatures(context: Context, country: AdminBoundary, 
     }
 
 @Composable
-fun GlobalAdminExplorer(onClose: () -> Unit) {
+fun GlobalAdminExplorer(languageTag: String = "zh-CN", onClose: () -> Unit) {
     var countries by remember { mutableStateOf<List<AdminBoundary>>(emptyList()) }
     var rows by remember { mutableStateOf<List<AdminFeature>>(emptyList()) }
     var selectedFeature by remember { mutableStateOf<AdminFeature?>(null) }
@@ -192,6 +220,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
+    var population by remember { mutableStateOf<PopulationSummary?>(null) }
+    var populationLoading by remember { mutableStateOf(false) }
+    var populationFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
     val currentLocale = LocalContext.current.resources.configuration.locale ?: Locale.getDefault()
@@ -220,8 +251,25 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         }
     }
 
+    fun loadPopulation(country: AdminBoundary) {
+        population = null
+        populationFailed = false
+        populationLoading = true
+        scope.launch {
+            try {
+                val summary = fetchCountryPopulation(appContext, country.iso3)
+                if (selectedCountry?.iso3 == country.iso3) population = summary
+            } catch (_: Exception) {
+                if (selectedCountry?.iso3 == country.iso3) populationFailed = true
+            } finally {
+                if (selectedCountry?.iso3 == country.iso3) populationLoading = false
+            }
+        }
+    }
+
     fun openCountry(country: AdminBoundary) {
         if (loading) return
+        loadPopulation(country)
         scope.launch {
             loading = true
             error = ""
@@ -372,6 +420,9 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     }
                     selectedCountry != null -> {
                         selectedCountry = null
+                        population = null
+                        populationLoading = false
+                        populationFailed = false
                         selectedFeature = null
                         regionPath = emptyList()
                         activeLayer = null
@@ -402,7 +453,8 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     geoJson = globalBoundaryGeoJson!!,
                     idProperty = "shapeGroup",
                     fitBounds = false,
-                    modifier = Modifier.fillMaxWidth().height(235.dp)
+                    modifier = Modifier.fillMaxWidth().height(235.dp),
+                    languageTag = languageTag
                 ) { shapeId, shapeName ->
                     countries.firstOrNull { it.iso3.equals(shapeId, true) || it.name.equals(shapeName, true) }?.let { openCountry(it) }
                 }
@@ -439,11 +491,36 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             }
         }
 
+        if (selectedCountry != null) {
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(11.dp)) {
+                    Text(stringResource(R.string.population_title), fontWeight = FontWeight.Bold, color = Color(0xFF1F6670))
+                    when {
+                        populationLoading -> Text(stringResource(R.string.population_loading), fontSize = 12.sp, color = Color.Gray)
+                        population != null -> {
+                            val summary = population!!
+                            val integerFormat = NumberFormat.getIntegerInstance(currentLocale)
+                            val densityFormat = NumberFormat.getNumberInstance(currentLocale).apply { maximumFractionDigits = 1 }
+                            Text(stringResource(R.string.population_total, integerFormat.format(summary.totalPopulation)), fontSize = 12.sp, color = Color(0xFF182A35))
+                            Text(stringResource(R.string.population_density, densityFormat.format(summary.density)), fontSize = 12.sp, color = Color(0xFF182A35))
+                            Text(stringResource(R.string.population_year, summary.year), fontSize = 11.sp, color = Color.Gray)
+                            Text(stringResource(R.string.population_source, summary.source), fontSize = 10.sp, color = Color.Gray)
+                        }
+                        populationFailed -> Text(stringResource(R.string.population_unavailable), fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
+            }
+        }
+
         if (selectedCountry != null && boundaryGeoJson != null) {
             AdminBoundaryMap(
                 geoJson = boundaryGeoJson!!,
                 modifier = Modifier.fillMaxWidth().height(220.dp),
-                selectedFeatureId = selectedFeature?.shapeId
+                selectedFeatureId = selectedFeature?.shapeId,
+                languageTag = languageTag
             ) { shapeId, shapeName ->
                 selectedFeature = rowsByShapeId[shapeId] ?: rows.firstOrNull { it.name == shapeName }
             }

@@ -2,12 +2,19 @@
 
 ## 当前实际使用
 
-### 地图底图样式
-- 来源：MapLibre Demo Tiles
-- 地址：https://demotiles.maplibre.org/style.json
-- 用途：当前版本的在线地图演示样式。
-- 注意：演示服务不构成生产级 SLA；正式版本应迁移到稳定、许可清晰且可持续的瓦片服务，并遵守其使用条款。
+### 全球矢量底图
+- 来源：OpenFreeMap Liberty，基于 OpenMapTiles / OpenStreetMap 数据。
+- 样式地址：https://tiles.openfreemap.org/styles/liberty
+- 用途：全球道路、聚落、地名、水系、土地覆盖等矢量底图。
+- 许可与归属：底层 OpenStreetMap 数据遵守 ODbL 并须署名；OpenFreeMap 服务及样式使用须遵守其服务条款。地图界面显示 OpenFreeMap / OpenMapTiles / © OpenStreetMap 归属信息。
+- 多语言标签：按当前应用语言优先读取 `name:xx`、`name_xx` 等字段；缺少译名时回退数据源原名或可用英文名称。不能保证每个地名都有目标语言翻译。
+- 服务说明：https://openfreemap.org/quick_start/；OpenStreetMap 归属：https://www.openstreetmap.org/copyright
 
+### 全球地形阴影
+- 来源：Esri World Hillshade。
+- 瓦片地址：`https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}`
+- 用途：可开关的全球地形阴影叠加层，用于辅助识别山地、丘陵和地形起伏。
+- 注意：这是预渲染阴影图，不是可查询高程的 DEM，也不提供 3D 地形高程分析。使用时遵守 Esri 服务条款并保留归属信息。
 ### 地点检索
 - 来源：OpenStreetMap Nominatim
 - 用途：将用户输入的地点关键词转换为候选地点与坐标。
@@ -31,13 +38,21 @@
 - 许可：geoBoundaries Open 的边界可能适用 CC-BY 4.0 或 ODbL 兼容许可；必须逐图层核对 `boundaryLicense`、`licenseDetail` 和来源说明，不能把所有边界概括成同一种许可。
 - 说明：全球 ADM0、选定国家的 ADM1/ADM2 已绘制为地图多边形；点击全球国家进入逐国数据，点击 ADM1 进入对应 ADM2 列表。ADM2–ADM5 可按数据情况逐级尝试；更深层级若缺少父级 ID 字段则停止下钻。
 
+### 国家级人口统计
+- 来源：WorldPop API v3，University of Southampton / WorldPop。
+- API：`https://api.worldpop.org/v3/countries/{ISO-3}?year=2025`。
+- 当前接入范围：国家级 2025 人口总量、面积/人口密度（仅展示接口实际返回字段中的人口总量、人口密度、数据年份和数据来源）。
+- 使用方式：用户进入国家行政区浏览器后，按 ISO-3 请求统计摘要；本地缓存 24 小时；接口异常或字段缺失时显示不可用，不将缺失值当作 0。
+- 重要限制：目前没有把 WorldPop GeoTIFF 转成地图瓦片，因此尚未接入全球人口栅格热力图；国家级统计摘要也不代表县市级人口已接入。
+- 数据范围与方法：https://api.worldpop.org/v3/documentation；数据年份、模型及来源以 API 响应为准。
+
 ## 后续候选数据源
 
 | 数据主题 | 候选来源 | 接入要求 |
 |---|---|---|
 | 全球国界与海岸线 | Natural Earth | 标注比例尺、版本、公共领域声明及适用精度 |
 | 道路、地名、水系 | OpenStreetMap | 遵守 ODbL、归属要求与服务政策 |
-| 人口与经济 | 联合国、世界银行、各国统计机构 | 标注年份、统计口径、缺失值与修订情况 |
+| 人口与经济 | WorldPop、联合国、世界银行、各国统计机构 | 已接入 WorldPop 国家级人口估算；栅格热力图、历史序列和各国官方统计仍需单独接入并标注口径 |
 | 民族与语言 | 学术研究、官方统计与公开数据集 | 避免将复杂身份与分布简化成无争议边界 |
 | 历史疆域 | 学术历史地图集、公开历史 GIS 数据 | 标注时代、史料依据、边界不确定性与研究者解释 |
 

@@ -27,6 +27,7 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
 import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
@@ -117,6 +118,7 @@ fun AdminBoundaryMap(
     idProperty: String = "shapeID",
     fitBounds: Boolean = true,
     selectedFeatureId: String? = null,
+    languageTag: String = "zh-CN",
     onFeatureSelected: (shapeId: String, shapeName: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -124,6 +126,7 @@ fun AdminBoundaryMap(
     val latestSelection by rememberUpdatedState(onFeatureSelected)
     val mapView = remember(context) { MapView(context).also { it.onCreate(Bundle()) } }
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var styleReady by remember { mutableStateOf(false) }
     var geoJsonDocument by remember(mapLibreMap, geoJson) {
         mutableStateOf<AdminGeoJsonDocument?>(null)
     }
@@ -150,7 +153,9 @@ fun AdminBoundaryMap(
 
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
-            map.setStyle(Style.Builder().fromUri("https://demotiles.maplibre.org/style.json")) { style ->
+            map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
+                applyLocalizedMapLabels(style, languageTag)
+                applyMapLayerVisibility(style, terrainEnabled = false, waterEnabled = true)
                 style.addSource(GeoJsonSource(ADMIN_SOURCE_ID, EMPTY_FEATURE_COLLECTION))
                 style.addLayer(
                     FillLayer(ADMIN_FILL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
@@ -177,8 +182,23 @@ fun AdminBoundaryMap(
                         lineWidth(2.8f)
                     )
                 )
+                val language = languageTag.substringBefore('-').substringBefore('_').lowercase()
+                val nameFields = buildList {
+                    if (language == "zh") {
+                        add("shapeName:zh-Hans")
+                        add("shapeName:zh")
+                        add("name:zh")
+                    } else {
+                        add("shapeName:$language")
+                        add("name:$language")
+                    }
+                    add("shapeName")
+                    add("shapeNameEN")
+                    add("name")
+                }.distinct()
+                val localizedAdminName = Expression.coalesce(nameFields.map { get(it) }.toTypedArray())
                 val labels = SymbolLayer(ADMIN_LABEL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
-                    textField(get("shapeName")),
+                    textField(localizedAdminName),
                     textSize(11f),
                     textColor(android.graphics.Color.parseColor("#17383B")),
                     textHaloColor(android.graphics.Color.WHITE),
@@ -206,7 +226,15 @@ fun AdminBoundaryMap(
                     }
                 }
                 mapLibreMap = map
+                styleReady = true
             }
+        }
+    }
+
+    LaunchedEffect(mapLibreMap, styleReady, languageTag) {
+        if (!styleReady) return@LaunchedEffect
+        mapLibreMap?.style?.let { style ->
+            applyLocalizedMapLabels(style, languageTag)
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -45,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.4.0"
+private const val APP_VERSION = "0.5.0"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -74,6 +75,8 @@ private fun TimeAtlasApp() {
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var selected by remember { mutableStateOf<PlaceResult?>(null) }
     var lastSearch by remember { mutableLongStateOf(0L) }
+    var terrainEnabled by remember { mutableStateOf(false) }
+    var waterEnabled by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
@@ -136,15 +139,15 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel { ready ->
+                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
                             Column(Modifier.align(Alignment.TopEnd).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FloatingActionButton(onClick = { page = "layers" }, containerColor = Color.White, contentColor = Sea) {
+                                SmallFloatingActionButton(onClick = { page = "layers" }, containerColor = Color.White, contentColor = Sea) {
                                     Text(stringResource(R.string.layers_button))
                                 }
-                                FloatingActionButton(onClick = {
+                                SmallFloatingActionButton(onClick = {
                                     map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(20.0, 0.0), 1.5))
                                 }, containerColor = Color.White, contentColor = Sea) { Text("◎") }
                             }
@@ -174,7 +177,12 @@ private fun TimeAtlasApp() {
                             }
                         }
                     }
-                    "layers" -> LayerPage()
+                    "layers" -> LayerPage(
+                        terrainEnabled = terrainEnabled,
+                        waterEnabled = waterEnabled,
+                        onTerrainChanged = { terrainEnabled = it },
+                        onWaterChanged = { waterEnabled = it }
+                    )
                     "timeline" -> TimelinePage()
                     "encyclopedia" -> EncyclopediaPage()
                     else -> SettingsPage(selectedLanguage) { tag ->
@@ -218,7 +226,7 @@ private suspend fun searchPlaces(keyword: String, languageTag: String): List<Pla
 
 @Composable
 private fun Header() {
-    Row(Modifier.fillMaxWidth().background(Ink).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(Ink).padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("◉", color = Gold, fontSize = 27.sp)
         Spacer(Modifier.width(10.dp))
         Column {
@@ -231,10 +239,19 @@ private fun Header() {
 }
 
 @Composable
-private fun MapPanel(onMapReady: (MapLibreMap) -> Unit) {
+private fun MapPanel(
+    languageTag: String,
+    terrainEnabled: Boolean,
+    waterEnabled: Boolean,
+    onMapReady: (MapLibreMap) -> Unit
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val latestOnMapReady by rememberUpdatedState(onMapReady)
     val mapView = remember { MapView(context).also { it.onCreate(Bundle()) } }
+    var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var styleReady by remember { mutableStateOf(false) }
+
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -248,38 +265,97 @@ private fun MapPanel(onMapReady: (MapLibreMap) -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); mapView.onDestroy() }
     }
-    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)))
+
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
-            map.setStyle(Style.Builder().fromUri("https://demotiles.maplibre.org/style.json")) {
-                map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(20.0, 0.0)).zoom(1.5).build()
-                onMapReady(map)
+            mapLibreMap = map
+            map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
+                applyLocalizedMapLabels(style, languageTag)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+                map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
+                    .target(LatLng(20.0, 0.0)).zoom(1.5).build()
+                styleReady = true
+                latestOnMapReady(map)
+            }
+        }
+    }
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled) {
+        if (!styleReady) return@LaunchedEffect
+        val style = mapLibreMap?.style ?: return@LaunchedEffect
+        applyLocalizedMapLabels(style, languageTag)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+    }
+}
+
+@Composable
+private fun LayerPage(
+    terrainEnabled: Boolean,
+    waterEnabled: Boolean,
+    onTerrainChanged: (Boolean) -> Unit,
+    onWaterChanged: (Boolean) -> Unit
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(stringResource(R.string.layers_note), color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(stringResource(R.string.layer_modern), fontWeight = FontWeight.Bold, color = Ink)
+                Text(stringResource(R.string.layer_modern_desc), fontSize = 12.sp, color = Color.Gray)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(
+            title = stringResource(R.string.layer_terrain),
+            description = stringResource(R.string.layer_terrain_desc),
+            checked = terrainEnabled,
+            onCheckedChange = onTerrainChanged
+        )
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(
+            title = stringResource(R.string.layer_water),
+            description = stringResource(R.string.layer_water_desc),
+            checked = waterEnabled,
+            onCheckedChange = onWaterChanged
+        )
+        Spacer(Modifier.height(10.dp))
+        val informationalLayers = listOf(
+            R.string.layer_population to R.string.layer_population_desc,
+            R.string.layer_ethnic to R.string.layer_ethnic_desc,
+            R.string.layer_language to R.string.layer_language_desc,
+            R.string.layer_history to R.string.layer_history_desc
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            items(informationalLayers) { item ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                        Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
+                        Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun LayerPage() {
-    val items = listOf(
-        R.string.layer_modern to R.string.layer_modern_desc, R.string.layer_terrain to R.string.layer_terrain_desc,
-        R.string.layer_water to R.string.layer_water_desc, R.string.layer_population to R.string.layer_population_desc,
-        R.string.layer_ethnic to R.string.layer_ethnic_desc, R.string.layer_language to R.string.layer_language_desc,
-        R.string.layer_history to R.string.layer_history_desc
-    )
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(stringResource(R.string.layers_note), color = Color.Gray, fontSize = 12.sp)
-        Spacer(Modifier.height(12.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(items) { item ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
-                        Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
-                    }
-                }
+private fun LayerSwitchCard(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = if (checked) Color(0xFFE7F0EC) else Color.White)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, color = Ink)
+                Text(description, fontSize = 12.sp, color = Color.Gray)
             }
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
 }
@@ -312,7 +388,7 @@ private fun TimelinePage() {
 private fun EncyclopediaPage() {
     var showAdminExplorer by remember { mutableStateOf(false) }
     if (showAdminExplorer) {
-        GlobalAdminExplorer(onClose = { showAdminExplorer = false })
+        GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { showAdminExplorer = false })
         return
     }
     val entries = listOf(
@@ -366,4 +442,125 @@ private fun SettingsPage(selectedLanguage: String, onSelect: (String) -> Unit) {
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.settings_version, APP_VERSION), color = Color.Gray, fontSize = 12.sp)
     }
+}@Composable
+private fun MapPanel(
+    languageTag: String,
+    terrainEnabled: Boolean,
+    waterEnabled: Boolean,
+    onMapReady: (MapLibreMap) -> Unit
+) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val latestOnMapReady by rememberUpdatedState(onMapReady)
+    val mapView = remember { MapView(context).also { it.onCreate(Bundle()) } }
+    var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var styleReady by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycle, mapView) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> mapView.onStart()
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                Lifecycle.Event.ON_STOP -> mapView.onStop()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); mapView.onDestroy() }
+    }
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)))
+
+    LaunchedEffect(mapView) {
+        mapView.getMapAsync { map ->
+            mapLibreMap = map
+            map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
+                applyLocalizedMapLabels(style, languageTag)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+                map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
+                    .target(LatLng(20.0, 0.0)).zoom(1.5).build()
+                styleReady = true
+                latestOnMapReady(map)
+            }
+        }
+    }
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled) {
+        if (!styleReady) return@LaunchedEffect
+        val style = mapLibreMap?.style ?: return@LaunchedEffect
+        applyLocalizedMapLabels(style, languageTag)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled)
+    }
 }
+
+@Composable
+private fun LayerPage(
+    terrainEnabled: Boolean,
+    waterEnabled: Boolean,
+    onTerrainChanged: (Boolean) -> Unit,
+    onWaterChanged: (Boolean) -> Unit
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(stringResource(R.string.layers_note), color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(stringResource(R.string.layer_modern), fontWeight = FontWeight.Bold, color = Ink)
+                Text(stringResource(R.string.layer_modern_desc), fontSize = 12.sp, color = Color.Gray)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(
+            title = stringResource(R.string.layer_terrain),
+            description = stringResource(R.string.layer_terrain_desc),
+            checked = terrainEnabled,
+            onCheckedChange = onTerrainChanged
+        )
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(
+            title = stringResource(R.string.layer_water),
+            description = stringResource(R.string.layer_water_desc),
+            checked = waterEnabled,
+            onCheckedChange = onWaterChanged
+        )
+        Spacer(Modifier.height(10.dp))
+        val informationalLayers = listOf(
+            R.string.layer_population to R.string.layer_population_desc,
+            R.string.layer_ethnic to R.string.layer_ethnic_desc,
+            R.string.layer_language to R.string.layer_language_desc,
+            R.string.layer_history to R.string.layer_history_desc
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            items(informationalLayers) { item ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                        Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
+                        Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayerSwitchCard(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = if (checked) Color(0xFFE7F0EC) else Color.White)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, color = Ink)
+                Text(description, fontSize = 12.sp, color = Color.Gray)
+            }
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+    }
+}
+
