@@ -42,6 +42,8 @@ import org.maplibre.android.style.layers.PropertyFactory.textSize
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val ADMIN_SOURCE_ID = "timeatlas-admin-source"
 private const val ADMIN_FILL_LAYER_ID = "timeatlas-admin-fill"
@@ -196,17 +198,29 @@ fun AdminBoundaryMap(
         }
     }
 
-    LaunchedEffect(mapLibreMap, geoJson, fitBounds, selectedFeatureId, idProperty) {
-        val style = mapLibreMap?.style ?: return@LaunchedEffect
+    // Large GeoJSON parsing and coordinate traversal must not run on the UI thread.
+    // Keep base geometry updates independent from selection changes so tapping a region
+    // does not reset the full source or recalculate camera bounds.
+    LaunchedEffect(mapLibreMap, geoJson, fitBounds) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val bounds = withContext(Dispatchers.Default) {
+            if (fitBounds) boundsForGeoJson(geoJson) else null
+        }
+        val style = map.style ?: return@LaunchedEffect
         val source = style.getSource(ADMIN_SOURCE_ID) as? GeoJsonSource ?: return@LaunchedEffect
         source.setGeoJson(geoJson)
-        (style.getSource(ADMIN_SELECTED_SOURCE_ID) as? GeoJsonSource)?.setGeoJson(
-            selectedFeatureCollection(geoJson, idProperty, selectedFeatureId)
-        )
-        if (fitBounds) {
-            boundsForGeoJson(geoJson)?.let { bounds ->
-                mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
-            }
+        if (bounds != null) {
+            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
         }
+    }
+
+    LaunchedEffect(mapLibreMap, geoJson, selectedFeatureId, idProperty) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val selectedGeoJson = withContext(Dispatchers.Default) {
+            selectedFeatureCollection(geoJson, idProperty, selectedFeatureId)
+        }
+        val style = map.style ?: return@LaunchedEffect
+        (style.getSource(ADMIN_SELECTED_SOURCE_ID) as? GeoJsonSource)
+            ?.setGeoJson(selectedGeoJson)
     }
 }
