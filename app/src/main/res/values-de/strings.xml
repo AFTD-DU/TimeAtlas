@@ -20,7 +20,7 @@
 <string name="admin_entry_title">Globale Verwaltungsgliederung erkunden</string>
 <string name="admin_entry_desc">Länder sowie ihre Verwaltungsgebiete der ersten und zweiten Ebene durchsuchen. Die Ebenen richten sich nach den verfügbaren Daten des jeweiligen Landes.</string>
 <string name="admin_title">Verwaltungsatlas</string><string name="admin_back">Zurück</string><string name="admin_refresh">Aktualisieren</string>
-<string name="admin_global_composite_note">Die Weltübersicht nutzt geoBoundaries-CGAZ-Grenzen; umstrittene Gebiete folgen den Datensatzdefinitionen. Der Weltkartenstand kann älter sein; nach der Länderauswahl werden aktuelle nationale Grenzdaten geladen.</string>
+<string name="admin_global">Länder und Gebiete weltweit</string><string name="admin_coverage_note">Grenzdaten und Verwaltungsebenen unterscheiden sich je nach Land. Fehlende Daten werden nicht ergänzt oder erraten.</string><string name="admin_global_composite_note">Die Weltübersicht nutzt geoBoundaries-CGAZ-Grenzen; umstrittene Gebiete folgen den Datensatzdefinitionen. Der Weltkartenstand kann älter sein; nach der Länderauswahl werden aktuelle nationale Grenzdaten geladen.</string>
 <string name="admin_search_country">Land oder ISO-Alpha-3-Code suchen</string><string name="admin_loading">Grenzdaten werden geladen…</string>
 <string name="admin_error">Daten vorübergehend nicht verfügbar: %1$s</string><string name="admin_level">Verwaltungsebene: ADM%1$d</string>
 <string name="admin_year">Datenstand (repräsentiertes Jahr): %1$s</string><string name="admin_source">Quelle: %1$s</string><string name="admin_license">Lizenz: %1$s</string>
