@@ -8,4 +8,12 @@
 <string name="timeline_title">Historical timeline</string><string name="timeline_subtitle">Explore changes in territories and civilizations over time</string><string name="year_bce">%1$d BCE</string><string name="year_ce">%1$d CE</string><string name="year_min">3000 BCE</string><string name="year_max">2026 CE</string><string name="history_pending_title">Historical boundary data in progress</string><string name="history_pending_desc">The timeline is currently an interaction preview; changing the year does not yet update historical borders. A future release will include polity names, territorial extents, historical evidence and data sources.</string>
 <string name="ency_title">World geography atlas</string><string name="ency_subtitle">Discover the wider world through individual places</string><string name="ency_country">Countries and territories</string><string name="ency_country_desc">Area, population, capital cities and administrative divisions</string><string name="ency_nature">Physical geography</string><string name="ency_nature_desc">Mountains, rivers, lakes, oceans and climate</string><string name="ency_people">Human geography</string><string name="ency_people_desc">Ethnic groups, languages, cultures and population distribution</string><string name="ency_history">Historical background</string><string name="ency_history_desc">Political changes, shifting borders and historical events</string><string name="ency_sources">Data sources</string><string name="ency_sources_desc">Reference year, provenance, licence and reliability</string>
 <string name="settings_title">Settings</string><string name="settings_language_note">Interface language. The app switches immediately; place search will also prefer names in the selected language.</string><string name="language_selected">Selected</string><string name="language_select">Select</string><string name="settings_version">App version: %1$s</string><string name="version_footer">TimeAtlas v%1$s · Updated continuously</string>
+<string name="category_country">Country</string>
+<string name="category_region">Region / administrative area</string>
+<string name="category_city">City</string>
+<string name="category_settlement">Town / settlement</string>
+<string name="category_water">River / water feature</string>
+<string name="category_mountain">Mountain / peak</string>
+<string name="category_place">Place</string>
+<string name="category_other">Other geographic feature</string>
 </resources>
