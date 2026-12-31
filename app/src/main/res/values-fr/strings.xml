@@ -36,7 +36,7 @@
 <string name="layer_water_desc">Rivières, lacs et plans d’eau OpenStreetMap ; affichage activable.</string>
 <string name="layer_population_desc">Estimations WorldPop 2025 ; population et densité consultables dans la fiche du pays.</string>
 <string name="layer_ethnic_desc">Il n’existe pas de limites ethniques mondiales cohérentes et fiables ; aucune répartition non vérifiée n’est affichée.</string>
-<string name="layer_language_desc">Les jeux de données mondiaux sur les langues et familles sont vérifiés quant à leur source, leur année et leur périmètre.</string>
+<string name="layer_language_desc">Points de localisation linguistique Glottolog 5.4 ; points de référence, pas des frontières linguistiques.</string>
 <string name="layer_history_desc">Les territoires historiques exigent une vérification des sources, limites et licences pour chaque période ; fonctionnalité non disponible.</string>
 <string name="map_attribution">Fond : OpenFreeMap / OpenMapTiles / © OpenStreetMap ; ombrage du relief : Esri.</string>
 <string name="population_title">Population · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">Chargement des données climatiques NASA POWER…</string>
 <string name="climate_summary">Climatologie NASA POWER : température moyenne %1$s °C · humidité %2$s%% · vent %3$s m/s · précipitations %4$s mm/jour</string>
 <string name="climate_error">Données climatiques temporairement indisponibles.</string>
+<string name="layer_hydro">Hydrographie mondiale</string>
+<string name="layer_hydro_desc">Référence hydrographique mondiale Esri ; généralisée à petite échelle, avec des détails et une couverture limités.</string>
+<string name="language_attribution">Localisations linguistiques : Glottolog 5.4 · CC BY 4.0.</string>
 </resources>

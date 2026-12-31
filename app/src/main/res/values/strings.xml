@@ -36,7 +36,7 @@
 <string name="layer_water_desc">OpenStreetMap 河流、湖泊与水体要素，可开关显示。</string>
 <string name="layer_population_desc">WorldPop 2025 人口估算；进入国家后可查询人口总量与密度。</string>
 <string name="layer_ethnic_desc">全球民族分类缺少统一可靠边界，暂不绘制未经核实的分布。</string>
-<string name="layer_language_desc">全球语言与语系专题仍在核验数据来源、年份和地理口径。</string>
+<string name="layer_language_desc">Glottolog 5.4 语言位置点；仅为参考点，不代表语言领土边界。</string>
 <string name="layer_history_desc">历史疆域需逐时期核对史料、边界定义与再利用许可，尚未上线。</string>
 <string name="map_attribution">底图：OpenFreeMap / OpenMapTiles / © OpenStreetMap；地形阴影：Esri。</string>
 <string name="population_title">人口统计 · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">正在查询 NASA POWER 气候数据…</string>
 <string name="climate_summary">NASA POWER 气候常年值：平均气温 %1$s °C · 相对湿度 %2$s%% · 风速 %3$s m/s · 降水 %4$s mm/日</string>
 <string name="climate_error">气候数据暂不可用，请稍后重试。</string>
+<string name="layer_hydro">全球水文参考</string>
+<string name="layer_hydro_desc">Esri 全球水文参考图层；全球小比例尺综合展示，细节和覆盖范围有限。</string>
+<string name="language_attribution">语言位置数据：Glottolog 5.4 · CC BY 4.0。</string>
 </resources>

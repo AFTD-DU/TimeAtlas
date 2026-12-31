@@ -36,7 +36,7 @@
 <string name="layer_water_desc">OpenStreetMap 강·호수·수역 요소이며 표시를 전환할 수 있습니다.</string>
 <string name="layer_population_desc">WorldPop 2025 추정치; 국가 상세에서 인구와 인구밀도를 확인할 수 있습니다.</string>
 <string name="layer_ethnic_desc">일관되고 신뢰할 수 있는 전 세계 민족 경계 데이터가 없어 검증되지 않은 분포는 표시하지 않습니다.</string>
-<string name="layer_language_desc">전 세계 언어 및 어족 데이터의 출처·연도·지리적 기준을 확인하고 있습니다.</string>
+<string name="layer_language_desc">Glottolog 5.4 언어 위치 지점입니다. 참고 지점이며 언어 영토 경계가 아닙니다.</string>
 <string name="layer_history_desc">역사 영토는 시대별 사료·경계 정의·라이선스 검토가 필요하며 아직 제공되지 않습니다.</string>
 <string name="map_attribution">기본 지도: OpenFreeMap / OpenMapTiles / © OpenStreetMap; 음영기복도: Esri.</string>
 <string name="population_title">인구 통계 · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">NASA POWER 기후 데이터를 불러오는 중…</string>
 <string name="climate_summary">NASA POWER 기후 평년값: 평균 기온 %1$s °C · 상대 습도 %2$s%% · 풍속 %3$s m/s · 강수량 %4$s mm/일</string>
 <string name="climate_error">기후 데이터를 일시적으로 사용할 수 없습니다.</string>
+<string name="layer_hydro">전 세계 수문 참조</string>
+<string name="layer_hydro_desc">Esri 전 세계 수문 참조 레이어입니다. 소축척 일반화 데이터로 세부 정보와 범위에 제한이 있습니다.</string>
+<string name="language_attribution">언어 위치 데이터: Glottolog 5.4 · CC BY 4.0.</string>
 </resources>

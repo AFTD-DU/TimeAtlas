@@ -36,7 +36,7 @@
 <string name="layer_water_desc">OpenStreetMap rivers, lakes and water features; toggle visibility.</string>
 <string name="layer_population_desc">WorldPop 2025 estimates; country population and density are available in country details.</string>
 <string name="layer_ethnic_desc">No consistent, reliable global ethnic-boundary dataset; unverified distributions are not drawn.</string>
-<string name="layer_language_desc">Global language and family datasets are being checked for provenance, year and geographic definitions.</string>
+<string name="layer_language_desc">Glottolog 5.4 language location points; reference points, not language territory boundaries.</string>
 <string name="layer_history_desc">Historical territories require period-specific source, boundary and licence review; not yet available.</string>
 <string name="map_attribution">Basemap: OpenFreeMap / OpenMapTiles / © OpenStreetMap; hillshade: Esri.</string>
 <string name="population_title">Population · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">Loading NASA POWER climate data…</string>
 <string name="climate_summary">NASA POWER climatology: mean temperature %1$s °C · relative humidity %2$s%% · wind %3$s m/s · precipitation %4$s mm/day</string>
 <string name="climate_error">Climate data is temporarily unavailable. Try again later.</string>
+<string name="layer_hydro">Global hydrography reference</string>
+<string name="layer_hydro_desc">Esri global hydrography reference; generalized at small scales with limited detail and coverage.</string>
+<string name="language_attribution">Language locations: Glottolog 5.4 · CC BY 4.0.</string>
 </resources>

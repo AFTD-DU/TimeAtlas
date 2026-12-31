@@ -36,7 +36,7 @@
 <string name="layer_water_desc">OpenStreetMap の河川・湖沼・水域。表示を切り替えられます。</string>
 <string name="layer_population_desc">WorldPop 2025 推計。国別詳細で人口総数と人口密度を確認できます。</string>
 <string name="layer_ethnic_desc">信頼できる統一的な全球民族境界データはないため、未検証の分布は表示しません。</string>
-<string name="layer_language_desc">全球の言語・語族データについて、出典・年次・地理的定義を確認中です。</string>
+<string name="layer_language_desc">Glottolog 5.4 の言語位置ポイント。参照地点であり、言語領域の境界ではありません。</string>
 <string name="layer_history_desc">歴史領域は時代ごとの史料・境界定義・ライセンス確認が必要なため、未提供です。</string>
 <string name="map_attribution">ベースマップ：OpenFreeMap / OpenMapTiles / © OpenStreetMap；陰影起伏：Esri。</string>
 <string name="population_title">人口統計 · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">NASA POWER の気候データを取得中…</string>
 <string name="climate_summary">NASA POWER 気候平年値：平均気温 %1$s °C · 相対湿度 %2$s%% · 風速 %3$s m/s · 降水量 %4$s mm/日</string>
 <string name="climate_error">気候データを一時的に取得できません。</string>
+<string name="layer_hydro">全球水文参照</string>
+<string name="layer_hydro_desc">Esri の全球水文参照レイヤー。小縮尺向けの概略表示で、詳細度と範囲に制限があります。</string>
+<string name="language_attribution">言語位置データ：Glottolog 5.4 · CC BY 4.0。</string>
 </resources>

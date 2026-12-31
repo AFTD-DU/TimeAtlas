@@ -36,7 +36,7 @@
 <string name="layer_water_desc">Flüsse, Seen und Gewässer aus OpenStreetMap; ein- und ausschaltbar.</string>
 <string name="layer_population_desc">WorldPop-Schätzungen für 2025; Bevölkerungszahl und -dichte in den Länderinformationen.</string>
 <string name="layer_ethnic_desc">Es gibt keine einheitlichen, verlässlichen globalen Ethnie-Grenzen; ungeprüfte Verteilungen werden nicht dargestellt.</string>
-<string name="layer_language_desc">Globale Sprach- und Sprachfamilien-Datensätze werden hinsichtlich Quelle, Jahr und Raumbezug geprüft.</string>
+<string name="layer_language_desc">Glottolog-5.4-Sprachstandorte; Referenzpunkte, keine Sprachgebietsgrenzen.</string>
 <string name="layer_history_desc">Historische Gebiete erfordern eine Prüfung der Quellen, Grenzdefinitionen und Lizenzen je Zeitraum; noch nicht verfügbar.</string>
 <string name="map_attribution">Grundkarte: OpenFreeMap / OpenMapTiles / © OpenStreetMap; Schummerungsrelief: Esri.</string>
 <string name="population_title">Bevölkerung · WorldPop</string>
@@ -50,4 +50,7 @@
 <string name="climate_loading">NASA-POWER-Klimadaten werden geladen…</string>
 <string name="climate_summary">NASA-POWER-Klimamittel: Temperatur %1$s °C · relative Luftfeuchte %2$s%% · Wind %3$s m/s · Niederschlag %4$s mm/Tag</string>
 <string name="climate_error">Klimadaten sind vorübergehend nicht verfügbar.</string>
+<string name="layer_hydro">Globale Gewässerreferenz</string>
+<string name="layer_hydro_desc">Globale Gewässerreferenz von Esri; bei kleinen Maßstäben generalisiert, mit begrenzter Detailtiefe und Abdeckung.</string>
+<string name="language_attribution">Sprachstandorte: Glottolog 5.4 · CC BY 4.0.</string>
 </resources>
