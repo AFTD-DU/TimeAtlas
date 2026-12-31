@@ -28,7 +28,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - 中文地图首页与地图、图层、时间轴、百科、设置五个入口。
 - MapLibre Native 地图引擎与 OpenFreeMap Liberty 全球矢量底图，包含道路、聚落、水系等 OpenStreetMap / OpenMapTiles 地理要素。
 - OpenStreetMap Nominatim 地点搜索与地图定位；搜索名称按当前界面语言优先请求。
-- 七种界面语言，设置中可切换并保存选择；底图地名标签按所选语言优先匹配 `name:xx` / `name_xx`，缺少译名时回退本地名称、英文或 `ref`。
+- 八种界面语言，设置中可切换并保存选择；底图地名标签按所选语言优先匹配 `name:xx` / `name_xx`，缺少译名时回退本地名称、英文或 `ref`。
 - GitHub Actions 在构建 APK 前检查八种语言的资源键与格式化占位符，并运行行政区覆盖率审计的离线回归测试。
 - 全球行政区划浏览器：通过 geoBoundaries Open API 获取全球 ADM0 国家/地区目录，可按本地化名称或 ISO-3 代码搜索。
 - 全球 ADM0 CGAZ 复合边界总览，可点击国家轮廓进入逐国行政区探索。
