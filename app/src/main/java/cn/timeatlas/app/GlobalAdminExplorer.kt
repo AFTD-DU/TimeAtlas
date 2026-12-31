@@ -40,7 +40,7 @@ private data class AdminFeature(
 
 private fun localizedCountryName(iso3: String, fallback: String, locale: Locale): String {
     val iso2 = Locale.getISOCountries().firstOrNull { code ->
-        runCatching { Locale("", code).isO3Country.equals(iso3, true) }.getOrDefault(false)
+        runCatching { Locale("", code).getISO3Country().equals(iso3, true) }.getOrDefault(false)
     } ?: return fallback
     return Locale("", iso2).getDisplayCountry(locale).ifBlank { fallback }
 }
