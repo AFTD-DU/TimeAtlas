@@ -20,7 +20,7 @@
 <string name="admin_entry_title">Explore global administrative divisions</string>
 <string name="admin_entry_desc">Browse countries and their first- and second-level subdivisions. Levels follow the available data for each country.</string>
 <string name="admin_title">Administrative explorer</string><string name="admin_back">Back</string><string name="admin_refresh">Refresh</string>
-<string name="admin_global">Countries and areas worldwide</string><string name="admin_coverage_note">Boundary coverage and administrative levels vary by country. Missing data is not inferred.</string><string name="admin_global_composite_note">Global overview uses geoBoundaries CGAZ composite boundaries; disputed areas follow that dataset\\'s definitions.</string>
+<string name="admin_global">Countries and areas worldwide</string><string name="admin_coverage_note">Boundary coverage and administrative levels vary by country. Missing data is not inferred.</string><string name="admin_global_composite_note">Global overview uses geoBoundaries CGAZ composite boundaries; disputed areas follow that dataset\'s definitions.</string>
 <string name="admin_search_country">Search country or ISO alpha-3 code</string><string name="admin_loading">Loading boundary data…</string>
 <string name="admin_error">Data temporarily unavailable: %1$s</string><string name="admin_level">Administrative level: ADM%1$d</string>
 <string name="admin_year">Year represented: %1$s</string><string name="admin_source">Source: %1$s</string><string name="admin_license">License: %1$s</string>
