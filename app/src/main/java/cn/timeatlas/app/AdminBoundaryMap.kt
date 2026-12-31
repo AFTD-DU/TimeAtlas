@@ -52,6 +52,12 @@ private const val ADMIN_SELECTED_SOURCE_ID = "timeatlas-admin-selected-source"
 private const val ADMIN_SELECTED_FILL_ID = "timeatlas-admin-selected-fill"
 private const val ADMIN_SELECTED_LINE_ID = "timeatlas-admin-selected-line"
 private const val ADMIN_LABEL_LAYER_ID = "timeatlas-admin-labels"
+
+private data class AdminGeoJsonDocument(
+    val features: List<JSONObject>,
+    val bounds: LatLngBounds?
+)
+
 private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count: IntArray) {
     if (value !is JSONArray) return
     if (value.length() >= 2 && value.opt(0) is Number && value.opt(1) is Number) {
@@ -66,30 +72,34 @@ private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count
     for (index in 0 until value.length()) collectAdminBounds(value.opt(index), builder, count)
 }
 
-private fun boundsForGeoJson(geoJson: String): LatLngBounds? = try {
+private fun parseAdminGeoJson(geoJson: String): AdminGeoJsonDocument = try {
     val root = JSONObject(geoJson)
-    val features = root.optJSONArray("features") ?: JSONArray()
+    val sourceFeatures = root.optJSONArray("features") ?: JSONArray()
+    val features = ArrayList<JSONObject>(sourceFeatures.length())
     val builder = LatLngBounds.Builder()
     val count = intArrayOf(0)
-    for (index in 0 until features.length()) {
-        val geometry = features.optJSONObject(index)?.optJSONObject("geometry") ?: continue
+    for (index in 0 until sourceFeatures.length()) {
+        val feature = sourceFeatures.optJSONObject(index) ?: continue
+        features.add(feature)
+        val geometry = feature.optJSONObject("geometry") ?: continue
         collectAdminBounds(geometry.opt("coordinates"), builder, count)
     }
-    if (count[0] == 0) null else builder.build()
+    AdminGeoJsonDocument(features, if (count[0] == 0) null else builder.build())
 } catch (_: Exception) {
-    null
+    AdminGeoJsonDocument(emptyList(), null)
 }
 
 private const val EMPTY_FEATURE_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
 
-private fun selectedFeatureCollection(geoJson: String, idProperty: String, selectedId: String?): String {
+private fun selectedFeatureCollection(
+    document: AdminGeoJsonDocument,
+    idProperty: String,
+    selectedId: String?
+): String {
     if (selectedId.isNullOrBlank()) return EMPTY_FEATURE_COLLECTION
     return try {
-        val root = JSONObject(geoJson)
-        val features = root.optJSONArray("features") ?: JSONArray()
         val selected = JSONArray()
-        for (index in 0 until features.length()) {
-            val feature = features.optJSONObject(index) ?: continue
+        for (feature in document.features) {
             val properties = feature.optJSONObject("properties") ?: continue
             if (properties.optString(idProperty) == selectedId) selected.put(feature)
         }
@@ -113,6 +123,9 @@ fun AdminBoundaryMap(
     val latestSelection by rememberUpdatedState(onFeatureSelected)
     val mapView = remember(context) { MapView(context).also { it.onCreate(Bundle()) } }
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var geoJsonDocument by remember(mapLibreMap, geoJson) {
+        mutableStateOf<AdminGeoJsonDocument?>(null)
+    }
 
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->
@@ -163,8 +176,6 @@ fun AdminBoundaryMap(
                         lineWidth(2.8f)
                     )
                 )
-                // Polygon labels use the feature's own shapeName property.
-                // A minimum zoom and collision detection keep dense global views legible.
                 val labels = SymbolLayer(ADMIN_LABEL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
                     textField(get("shapeName")),
                     textSize(11f),
@@ -198,26 +209,27 @@ fun AdminBoundaryMap(
         }
     }
 
-    // Large GeoJSON parsing and coordinate traversal must not run on the UI thread.
-    // Keep base geometry updates independent from selection changes so tapping a region
-    // does not reset the full source or recalculate camera bounds.
+    // Parse the full GeoJSON only once per map/data change. Bounds and selection
+    // highlighting reuse this immutable parsed feature list on a background dispatcher.
     LaunchedEffect(mapLibreMap, geoJson, fitBounds) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        val bounds = withContext(Dispatchers.Default) {
-            if (fitBounds) boundsForGeoJson(geoJson) else null
-        }
+        val document = withContext(Dispatchers.Default) { parseAdminGeoJson(geoJson) }
+        geoJsonDocument = document
         val style = map.style ?: return@LaunchedEffect
         val source = style.getSource(ADMIN_SOURCE_ID) as? GeoJsonSource ?: return@LaunchedEffect
         source.setGeoJson(geoJson)
-        if (bounds != null) {
-            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
+        if (fitBounds) {
+            document.bounds?.let { bounds ->
+                map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
+            }
         }
     }
 
-    LaunchedEffect(mapLibreMap, geoJson, selectedFeatureId, idProperty) {
+    LaunchedEffect(mapLibreMap, geoJsonDocument, selectedFeatureId, idProperty) {
         val map = mapLibreMap ?: return@LaunchedEffect
+        val document = geoJsonDocument ?: return@LaunchedEffect
         val selectedGeoJson = withContext(Dispatchers.Default) {
-            selectedFeatureCollection(geoJson, idProperty, selectedFeatureId)
+            selectedFeatureCollection(document, idProperty, selectedFeatureId)
         }
         val style = map.style ?: return@LaunchedEffect
         (style.getSource(ADMIN_SELECTED_SOURCE_ID) as? GeoJsonSource)

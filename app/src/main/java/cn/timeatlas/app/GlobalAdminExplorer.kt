@@ -254,6 +254,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     }
 
     fun refreshCurrent() {
+        if (loading) return
         val country = selectedCountry
         if (country == null) {
             loadCountries()
