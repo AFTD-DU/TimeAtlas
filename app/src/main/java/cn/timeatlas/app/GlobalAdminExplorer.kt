@@ -171,6 +171,12 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     fun openRegion(region: AdminFeature) {
         val country = selectedCountry ?: return
         val layer = activeLayer ?: return
+        if (layer.level >= 2) return
+        if (region.shapeId.isBlank()) {
+            selectedRegion = region
+            notice = "empty_region"
+            return
+        }
         if (layer.level >= 2) {
             selectedRegion = region
             return
@@ -278,7 +284,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
             } else {
                 items(rows) { feature ->
-                    Card(Modifier.fillMaxWidth().clickable { openRegion(feature) }, colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(Modifier.fillMaxWidth().then(if (activeLayer?.level == 1) Modifier.clickable { openRegion(feature) } else Modifier), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(feature.name, color = Color(0xFF182A35), modifier = Modifier.weight(1f))
                             if (activeLayer?.level == 1) Text("›", color = Color(0xFF1F6670), fontSize = 22.sp)
