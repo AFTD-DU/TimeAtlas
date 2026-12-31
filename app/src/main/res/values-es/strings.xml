@@ -20,7 +20,7 @@
 <string name="admin_entry_title">Explorar divisiones administrativas del mundo</string>
 <string name="admin_entry_desc">Consultar países y sus subdivisiones de primer y segundo nivel. Los niveles dependen de los datos disponibles para cada país.</string>
 <string name="admin_title">Explorador administrativo</string><string name="admin_back">Volver</string><string name="admin_refresh">Actualizar</string>
-<string name="admin_global_composite_note">El mapa mundial usa límites compuestos geoBoundaries CGAZ; las zonas disputadas siguen las definiciones del conjunto de datos. La vista mundial puede estar desactualizada; al seleccionar un país se cargan sus límites actuales.</string>
+<string name="admin_global">Países y territorios del mundo</string><string name="admin_coverage_note">La cobertura de límites y los niveles administrativos varían según el país. Los datos ausentes no se inventan.</string><string name="admin_global_composite_note">El mapa mundial usa límites compuestos geoBoundaries CGAZ; las zonas disputadas siguen las definiciones del conjunto de datos. La vista mundial puede estar desactualizada; al seleccionar un país se cargan sus límites actuales.</string>
 <string name="admin_search_country">Buscar país o código ISO alfa-3</string><string name="admin_loading">Cargando datos de límites…</string>
 <string name="admin_error">Datos temporalmente no disponibles: %1$s</string><string name="admin_level">Nivel administrativo: ADM%1$d</string>
 <string name="admin_year">Año representado: %1$s</string><string name="admin_source">Fuente: %1$s</string><string name="admin_license">Licencia: %1$s</string>
