@@ -196,7 +196,8 @@ fun AdminBoundaryMap(
                     add("shapeNameEN")
                     add("name")
                 }.distinct()
-                val localizedAdminName = Expression("coalesce", nameFields.map { get(it) }.toTypedArray())
+                val adminNameExpressionJson = "[\"coalesce\"," + nameFields.joinToString(",") { field -> "[\"get\",\"$field\"]" } + "]"
+                val localizedAdminName = Expression.raw(adminNameExpressionJson)
                 val labels = SymbolLayer(ADMIN_LABEL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(
                     textField(localizedAdminName),
                     textSize(11f),

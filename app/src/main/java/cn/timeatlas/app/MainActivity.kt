@@ -184,7 +184,7 @@ private fun TimeAtlasApp() {
                         onWaterChanged = { waterEnabled = it }
                     )
                     "timeline" -> TimelinePage()
-                    "encyclopedia" -> EncyclopediaPage()
+                    "encyclopedia" -> EncyclopediaPage(selectedLanguage)
                     else -> SettingsPage(selectedLanguage) { tag ->
                         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                     }
@@ -386,10 +386,10 @@ private fun TimelinePage() {
 }
 
 @Composable
-private fun EncyclopediaPage() {
+private fun EncyclopediaPage(languageTag: String) {
     var showAdminExplorer by remember { mutableStateOf(false) }
     if (showAdminExplorer) {
-        GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { showAdminExplorer = false })
+        GlobalAdminExplorer(languageTag = languageTag, onClose = { showAdminExplorer = false })
         return
     }
     val entries = listOf(
