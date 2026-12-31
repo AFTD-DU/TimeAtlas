@@ -192,3 +192,11 @@
 - 水文矢量：按 zoom 层级简化几何并生成 MVT/PMTiles；属性查询必须返回原始产品 ID、字段、版本和许可；河段上下游与 HydroBASINS 的共享 ID 关联应保留。
 - 历史边界：以有效时间区间而不是单一年份标签表达，处理边界变更日期、争议区和缺失年份；时间轴只显示数据源实际支持的年份。
 - Android 客户端不得一次下载全球原始 GeoTIFF/GeoDatabase；采用视野内瓦片、缓存上限、网络失败提示和图层关闭后停止请求。
+
+## 0.8.2 应用可见功能修正
+
+- geoBoundaries 全球行政区探索现可从主地图页直接进入；国家选择后按该国数据覆盖加载 ADM1—ADM5，父子关系以 shapeID / ADM{n}_ID 字段匹配。没有覆盖的层级明确显示无数据，不推测补齐。
+- 城市和城镇通过 Nominatim 地点搜索，搜索结果不是全球统一城市行政区边界数据；返回条目按 addresstype 优先分类。
+- CShapes 2.0 时间轴服务：`https://demo.ldproxy.net/cshapes/collections/boundary/items?datetime={YYYY}-01-01&limit=1000&f=json`，使用 `fid` 唯一 ID、`name` 名称属性；有效年份 1886—2019。数据源页面说明其为国家核心疆域，并标注 CC BY-NC-SA 4.0。仅限非商业用途，并须遵守署名与相同方式共享要求。来源：https://icr.ethz.ch/data/cshapes/；API 说明：https://github.com/ldproxy/demo/blob/main/doc/cshapes.md。
+- 语言设置页使用纵向滚动容器；新增启动器矢量图标。
+- 地图快捷入口让国家目录、国家 ADM 边界和下级行政区探索不再隐藏在百科子页内。
