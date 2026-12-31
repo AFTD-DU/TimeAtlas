@@ -92,6 +92,7 @@ private suspend fun getJson(context: Context, url: String, ttlMs: Long = ADMIN_C
                 }
             }
         } catch (error: Exception) {
+            if (error.message?.contains("HTTP 404") == true) throw error
             if (cached != null) cached else throw error
         }
     }
