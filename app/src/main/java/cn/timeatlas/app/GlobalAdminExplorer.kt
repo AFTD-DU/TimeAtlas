@@ -177,10 +177,6 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             notice = "empty_region"
             return
         }
-        if (layer.level >= 2) {
-            selectedRegion = region
-            return
-        }
         scope.launch {
             loading = true
             error = ""
