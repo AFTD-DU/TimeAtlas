@@ -46,7 +46,7 @@ private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
 private const val APP_VERSION = "0.3.0"
 
-data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val category: String)
+data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
 private val languages = listOf(
     AppLanguage("zh-CN", "简体中文"), AppLanguage("en", "English"),
@@ -156,7 +156,7 @@ private fun TimeAtlasApp() {
                                         results.forEach { place ->
                                             Column(Modifier.fillMaxWidth().clickable { locate(place) }.padding(vertical = 9.dp)) {
                                                 Text(place.name, color = Ink, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                                Text(place.category, color = Color.Gray, fontSize = 11.sp)
+                                                Text(stringResource(place.categoryRes), color = Color.Gray, fontSize = 11.sp)
                                             }
                                             HorizontalDivider(color = Color(0xFFECEBE6))
                                         }
@@ -200,7 +200,17 @@ private suspend fun searchPlaces(keyword: String, languageTag: String): List<Pla
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val lat = item.optString("lat").toDoubleOrNull() ?: return@mapNotNull null
             val lon = item.optString("lon").toDoubleOrNull() ?: return@mapNotNull null
-            PlaceResult(item.optString("display_name", keyword).split(",").take(3).joinToString(" · "), lat, lon, item.optString("type", "place"))
+            val category = when (item.optString("type")) {
+                "country" -> R.string.category_country
+                "state", "county", "administrative" -> R.string.category_region
+                "city" -> R.string.category_city
+                "town", "village", "hamlet", "suburb" -> R.string.category_settlement
+                "river", "lake", "water" -> R.string.category_water
+                "peak", "mountain" -> R.string.category_mountain
+                "place" -> R.string.category_place
+                else -> R.string.category_other
+            }
+            PlaceResult(item.optString("display_name", keyword).split(",").take(3).joinToString(" · "), lat, lon, category)
         }
     } finally { connection.disconnect() }
 }
