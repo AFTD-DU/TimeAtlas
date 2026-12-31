@@ -196,6 +196,33 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         }
     }
 
+    fun refreshCurrent() {
+        val country = selectedCountry
+        if (country == null) {
+            loadCountries()
+            return
+        }
+        val layer = activeLayer
+        if (layer == null) {
+            openCountry(country)
+            return
+        }
+        val parentId = regionPath.lastOrNull()?.shapeId.orEmpty()
+        scope.launch {
+            loading = true
+            error = ""
+            notice = ""
+            try {
+                val result = loadAdminFeatures(country, layer.level, parentId)
+                activeLayer = result.first
+                rows = result.second
+                boundaryGeoJson = result.third
+                if (rows.isEmpty()) notice = "empty_region"
+            } catch (e: Exception) {
+                error = e.message ?: "Refresh failed"
+            } finally { loading = false }
+        }
+    }
     fun openRegion(region: AdminFeature) {
         val country = selectedCountry ?: return
         val layer = activeLayer ?: return
@@ -259,6 +286,8 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                         val previousLevel = (activeLayer?.level ?: 2) - 1
                         val parentId = previousPath.lastOrNull()?.shapeId.orEmpty()
                         regionPath = previousPath
+                        notice = ""
+                        error = ""
                         if (country != null) scope.launch {
                             loading = true
                             rows = emptyList()
@@ -289,7 +318,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
             }) { Text(stringResource(R.string.admin_back)) }
             Text(stringResource(R.string.admin_title), fontWeight = FontWeight.Bold, color = Color(0xFF1F6670))
-            TextButton(enabled = !loading, onClick = { loadCountries() }) { Text(stringResource(R.string.admin_refresh)) }
+            TextButton(enabled = !loading, onClick = { refreshCurrent() }) { Text(stringResource(R.string.admin_refresh)) }
         }
 
         Text(
