@@ -18,7 +18,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -29,10 +31,40 @@ import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
 import org.maplibre.android.style.layers.PropertyFactory.lineWidth
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.json.JSONArray
+import org.json.JSONObject
 
 private const val ADMIN_SOURCE_ID = "timeatlas-admin-source"
 private const val ADMIN_FILL_LAYER_ID = "timeatlas-admin-fill"
 private const val ADMIN_LINE_LAYER_ID = "timeatlas-admin-line"
+private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count: IntArray) {
+    if (value !is JSONArray) return
+    if (value.length() >= 2 && value.opt(0) is Number && value.opt(1) is Number) {
+        val longitude = (value.opt(0) as Number).toDouble()
+        val latitude = (value.opt(1) as Number).toDouble()
+        if (longitude in -180.0..180.0 && latitude in -90.0..90.0) {
+            builder.include(LatLng(latitude, longitude))
+            count[0]++
+        }
+        return
+    }
+    for (index in 0 until value.length()) collectAdminBounds(value.opt(index), builder, count)
+}
+
+private fun boundsForGeoJson(geoJson: String): LatLngBounds? = try {
+    val root = JSONObject(geoJson)
+    val features = root.optJSONArray("features") ?: JSONArray()
+    val builder = LatLngBounds.Builder()
+    val count = intArrayOf(0)
+    for (index in 0 until features.length()) {
+        val geometry = features.optJSONObject(index)?.optJSONObject("geometry") ?: continue
+        collectAdminBounds(geometry.opt("coordinates"), builder, count)
+    }
+    if (count[0] == 0) null else builder.build()
+} catch (_: Exception) {
+    null
+}
+
 private const val EMPTY_FEATURE_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
 
 @Composable
@@ -40,6 +72,7 @@ fun AdminBoundaryMap(
     geoJson: String,
     modifier: Modifier = Modifier,
     idProperty: String = "shapeID",
+    fitBounds: Boolean = true,
     onFeatureSelected: (shapeId: String, shapeName: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -106,9 +139,14 @@ fun AdminBoundaryMap(
         }
     }
 
-    LaunchedEffect(mapLibreMap, geoJson) {
+    LaunchedEffect(mapLibreMap, geoJson, fitBounds) {
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         val source = style.getSource(ADMIN_SOURCE_ID) as? GeoJsonSource ?: return@LaunchedEffect
         source.setGeoJson(geoJson)
+        if (fitBounds) {
+            boundsForGeoJson(geoJson)?.let { bounds ->
+                mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
+            }
+        }
     }
 }
