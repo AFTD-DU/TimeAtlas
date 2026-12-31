@@ -237,7 +237,7 @@ private fun MapPanel(onMapReady: (MapLibreMap) -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); mapView.onDestroy() }
     }
-    AndroidView(Modifier.fillMaxSize(), factory = { mapView })
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
             map.setStyle(Style.Builder().fromUri("https://demotiles.maplibre.org/style.json")) {
