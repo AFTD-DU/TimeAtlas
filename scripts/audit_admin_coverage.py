@@ -113,7 +113,7 @@ def render(report):
     if report["deep_audit"]:
         lines += ["", "## 父级关联质量（深度检查）", "",
                   "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 错误 |",
-                  "|---|---:|---:|---:|---:|---:|---:|"]
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"]
         for level in (3, 4, 5):
             group = [r for r in report["records"] if r["level"] == level]
             lines.append(f"| ADM{level} | {len(group)} | {sum(bool(r.get('parent_field_present')) for r in group)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in group)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in group)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in group)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in group)} | {sum(r.get('deep_status') == 'error' for r in group)} |")
