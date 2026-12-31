@@ -16,7 +16,7 @@ LOCALES = {
     "日本語": "app/src/main/res/values-ja/strings.xml",
     "한국어": "app/src/main/res/values-ko/strings.xml",
 }
-PLACEHOLDER = re.compile(r"%(?:[1-9][0-9]*\\$)?[sdif]")
+PLACEHOLDER = re.compile(r"%(?:[1-9][0-9]*\$)?[sdif]")
 
 def load_resources(label: str, relative_path: str):
     path = ROOT / relative_path
