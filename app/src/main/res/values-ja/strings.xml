@@ -27,4 +27,7 @@
 <string name="admin_attribution">境界データ：geoBoundaries。各レイヤーの出典とライセンスはメタデータを参照してください。</string>
 <string name="admin_no_subdivisions">この国では現在、下位行政区画の境界データを利用できません。</string>
 <string name="admin_no_children">この地域では現在、さらに下位の境界データを利用できません。</string>
+    <string name="admin_selected_region">選択した地域：%1$s</string>
+    <string name="admin_feature_ids">地物 ID：%1$s・親 ID：%2$s</string>
+    <string name="admin_open_selected">下位レベルを開く</string>
 </resources>
