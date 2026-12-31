@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d: estimated population in this 100 m cell: %2$s people (cell area %3$s km²) · %4$s</string>
 <string name="population_point_error">No population value is available for this coordinate, or the service is temporarily unavailable.</string>
 <string name="population_point_disclaimer">This is a modelled estimate for the grid cell containing the coordinate, not a count for a specific building or person.</string>
+<string name="admin_shortcut">Countries / Admin</string>
+<string name="history_load_button">Load boundaries for this year</string>
+<string name="history_loading">Loading historical boundaries…</string>
+<string name="history_data_range">Coverage: 1886–2019; shows country boundaries valid on the selected date.</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · Non-commercial use only; attribution and share-alike required.</string>
+<string name="history_no_data">No historical boundaries were returned for this year. Check your connection or choose another year.</string>
+<string name="history_selected">Selected entity: %1$s</string>
+<string name="history_error">Failed to load historical boundaries: %1$s</string>
 </resources>

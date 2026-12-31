@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d: población estimada de esta celda de 100 m: %2$s personas (área de celda %3$s km²) · %4$s</string>
 <string name="population_point_error">No hay datos de población disponibles para estas coordenadas o el servicio no está disponible temporalmente.</string>
 <string name="population_point_disclaimer">Es una estimación modelizada para la celda que contiene las coordenadas, no un recuento de un edificio o una persona.</string>
+<string name="admin_shortcut">Países / administración</string>
+<string name="history_load_button">Cargar fronteras de este año</string>
+<string name="history_loading">Cargando fronteras históricas…</string>
+<string name="history_data_range">Cobertura: 1886–2019; muestra las fronteras nacionales vigentes en la fecha seleccionada.</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · Solo uso no comercial; se requieren atribución y compartir bajo la misma licencia.</string>
+<string name="history_no_data">No se devolvieron fronteras históricas para este año. Comprueba la conexión o elige otro año.</string>
+<string name="history_selected">Entidad seleccionada: %1$s</string>
+<string name="history_error">No se pudieron cargar las fronteras históricas: %1$s</string>
 </resources>

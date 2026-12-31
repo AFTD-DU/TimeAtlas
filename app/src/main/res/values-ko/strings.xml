@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d년: 이 100m 격자 셀의 추정 인구 %2$s명 (셀 면적 %3$s km²) · %4$s</string>
 <string name="population_point_error">이 좌표의 인구 데이터가 없거나 서비스에 일시적으로 연결할 수 없습니다.</string>
 <string name="population_point_disclaimer">이는 좌표가 포함된 격자 셀의 모델 추정치이며 특정 건물이나 개인의 인구수가 아닙니다.</string>
+<string name="admin_shortcut">국가 / 행정구역</string>
+<string name="history_load_button">해당 연도 경계 불러오기</string>
+<string name="history_loading">역사적 경계 불러오는 중…</string>
+<string name="history_data_range">범위: 1886~2019년. 선택한 날짜에 유효한 국가 경계를 표시합니다.</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · 비상업적 이용만 가능하며 출처 표시와 동일조건 변경허락이 필요합니다.</string>
+<string name="history_no_data">해당 연도의 역사적 경계 데이터가 없습니다. 연결을 확인하거나 다른 연도를 선택하세요.</string>
+<string name="history_selected">선택한 영역: %1$s</string>
+<string name="history_error">역사적 경계를 불러오지 못했습니다: %1$s</string>
 </resources>

@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d: geschätzte Bevölkerung dieser 100-m-Zelle: %2$s Personen (Zellfläche %3$s km²) · %4$s</string>
 <string name="population_point_error">Für diese Koordinate sind keine Bevölkerungsdaten verfügbar oder der Dienst ist vorübergehend nicht erreichbar.</string>
 <string name="population_point_disclaimer">Dies ist eine modellierte Schätzung für die Rasterzelle an dieser Koordinate, keine Zählung für ein bestimmtes Gebäude oder eine Person.</string>
+<string name="admin_shortcut">Länder / Verwaltung</string>
+<string name="history_load_button">Grenzen für dieses Jahr laden</string>
+<string name="history_loading">Historische Grenzen werden geladen…</string>
+<string name="history_data_range">Zeitraum: 1886–2019; angezeigt werden die am gewählten Datum gültigen Staatsgrenzen.</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · Nur nichtkommerzielle Nutzung; Namensnennung und Weitergabe unter gleichen Bedingungen erforderlich.</string>
+<string name="history_no_data">Für dieses Jahr wurden keine historischen Grenzen geliefert. Prüfen Sie die Verbindung oder wählen Sie ein anderes Jahr.</string>
+<string name="history_selected">Ausgewähltes Gebiet: %1$s</string>
+<string name="history_error">Historische Grenzen konnten nicht geladen werden: %1$s</string>
 </resources>

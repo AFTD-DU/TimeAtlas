@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d 年：该 100 米栅格单元估算人口 %2$s 人（单元面积 %3$s km²）· %4$s</string>
 <string name="population_point_error">该坐标暂无可用人口数据，或服务暂不可用。</string>
 <string name="population_point_disclaimer">这是坐标所在栅格单元的模型估算，不是精确到某建筑或个人的人口。</string>
+<string name="admin_shortcut">国家/行政区</string>
+<string name="history_load_button">加载该年份疆域</string>
+<string name="history_loading">正在加载历史边界…</string>
+<string name="history_data_range">数据范围：1886—2019；显示所选日期有效的国家边界。</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · 仅限非商业用途，须署名并遵守相同方式共享。</string>
+<string name="history_no_data">该年份没有返回历史边界数据，请检查网络或选择其他年份。</string>
+<string name="history_selected">选中实体：%1$s</string>
+<string name="history_error">历史边界加载失败：%1$s</string>
 </resources>

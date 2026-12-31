@@ -60,4 +60,12 @@
 <string name="population_point_result">%1$d年：この100 mグリッドセルの推定人口は%2$s人（セル面積%3$s km²）· %4$s</string>
 <string name="population_point_error">この座標の人口データがないか、サービスが一時的に利用できません。</string>
 <string name="population_point_disclaimer">これは座標を含むグリッドセルのモデル推計であり、特定の建物や個人の人口を示すものではありません。</string>
+<string name="admin_shortcut">国・行政区</string>
+<string name="history_load_button">この年の境界を読み込む</string>
+<string name="history_loading">歴史的境界を読み込み中…</string>
+<string name="history_data_range">対象期間：1886～2019年。選択した日に有効な国境を表示します。</string>
+<string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · 非営利利用のみ。帰属表示と同一条件での共有が必要です。</string>
+<string name="history_no_data">この年の歴史的境界データがありません。通信を確認するか別の年を選択してください。</string>
+<string name="history_selected">選択した地域：%1$s</string>
+<string name="history_error">歴史的境界の読み込みに失敗しました：%1$s</string>
 </resources>
