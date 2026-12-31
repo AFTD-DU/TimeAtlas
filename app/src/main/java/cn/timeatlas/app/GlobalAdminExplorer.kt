@@ -98,6 +98,8 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
         val geo = JSONObject(getJson(geoUrl))
         val features = geo.optJSONArray("features") ?: JSONArray()
         val mapFeatures = JSONArray()
+        val parentField = "ADM${level - 1}_ID"
+        var parentFieldFound = false
         val rows = buildList {
             for (i in 0 until features.length()) {
                 val feature = features.optJSONObject(i) ?: continue
@@ -106,7 +108,7 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
                     .ifBlank { properties.optString("NAME_$level") }
                     .ifBlank { properties.optString("name") }
                 val shapeId = properties.optString("shapeID")
-                val parentField = "ADM${level - 1}_ID"
+                if (properties.has(parentField)) parentFieldFound = true
                 val parent = properties.optString(parentField)
                 if (shapeName.isBlank()) continue
                 if (parentId.isNotBlank() && parent != parentId) continue
@@ -114,6 +116,9 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
                 add(AdminFeature(shapeName, shapeId, parent))
             }
         }.distinctBy { it.shapeId.ifBlank { it.name } }.sortedBy { it.name.lowercase(Locale.ROOT) }
+        if (parentId.isNotBlank() && !parentFieldFound) {
+            throw IllegalStateException("ADM$level data does not expose $parentField parent IDs; safe filtering is unavailable")
+        }
         val layer = AdminBoundary(
             name = metadata.optString("boundaryName", country.name),
             iso3 = country.iso3,
