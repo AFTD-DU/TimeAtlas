@@ -15,6 +15,7 @@ LOCALES = {
     "Español": "app/src/main/res/values-es/strings.xml",
     "日本語": "app/src/main/res/values-ja/strings.xml",
     "한국어": "app/src/main/res/values-ko/strings.xml",
+    "Bahasa Melayu": "app/src/main/res/values-ms/strings.xml",
 }
 PLACEHOLDER = re.compile(r"%(?:[1-9][0-9]*\$)?[sdif]")
 

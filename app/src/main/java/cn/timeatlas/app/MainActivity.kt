@@ -54,7 +54,7 @@ private val languages = listOf(
     AppLanguage("zh-CN", "简体中文"), AppLanguage("en", "English"),
     AppLanguage("de", "Deutsch"), AppLanguage("fr", "Français"),
     AppLanguage("es", "Español"), AppLanguage("ja", "日本語"),
-    AppLanguage("ko", "한국어")
+    AppLanguage("ko", "한국어"), AppLanguage("ms", "Bahasa Melayu")
 )
 
 class MainActivity : AppCompatActivity() {
