@@ -8,8 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -295,7 +295,7 @@ private fun LayerPage(
     onTerrainChanged: (Boolean) -> Unit,
     onWaterChanged: (Boolean) -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(stringResource(R.string.layers_note), color = Color.Gray, fontSize = 12.sp)
         Spacer(Modifier.height(14.dp))
@@ -326,13 +326,14 @@ private fun LayerPage(
             R.string.layer_language to R.string.layer_language_desc,
             R.string.layer_history to R.string.layer_history_desc
         )
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(informationalLayers) { item ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.fillMaxWidth().padding(15.dp)) {
-                        Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
-                        Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
-                    }
+        informationalLayers.forEach { item ->
+            Card(
+                Modifier.fillMaxWidth().padding(bottom = 9.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                    Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
+                    Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
                 }
             }
         }

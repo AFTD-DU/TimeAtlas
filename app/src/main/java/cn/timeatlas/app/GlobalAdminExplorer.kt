@@ -269,6 +269,7 @@ fun GlobalAdminExplorer(languageTag: String = "zh-CN", onClose: () -> Unit) {
 
     fun openCountry(country: AdminBoundary) {
         if (loading) return
+        selectedCountry = country
         loadPopulation(country)
         scope.launch {
             loading = true
