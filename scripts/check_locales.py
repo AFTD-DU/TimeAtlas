@@ -22,6 +22,11 @@ def load_resources(label: str, relative_path: str):
     path = ROOT / relative_path
     if not path.is_file():
         raise ValueError(f"{label}: resource file missing: {relative_path}")
+    raw = path.read_text(encoding="utf-8")
+    # Android string resources require apostrophes to be escaped or XML-encoded.
+    for line_number, line in enumerate(raw.splitlines(), 1):
+        if line.lstrip().startswith("<string") and "'" in line and "&apos;" not in line and "\\'" not in line:
+            raise ValueError(f"{label}:{line_number}: unescaped apostrophe in Android string resource")
     root = ET.parse(path).getroot()
     values = {}
     duplicates = []
