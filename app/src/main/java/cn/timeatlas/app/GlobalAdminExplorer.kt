@@ -44,7 +44,7 @@ private fun getJson(url: String): String {
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
         connection.readTimeout = 30000
-        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.3.0 (global administrative geography)")
+        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.4.0 (global administrative geography)")
         connection.setRequestProperty("Accept", "application/json")
         val code = connection.responseCode
         if (code !in 200..299) throw IllegalStateException("HTTP $code")
@@ -160,7 +160,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
                 activeLayer = result.first
                 rows = result.second
-                if (rows.isEmpty()) notice = "No subnational polygons are available in this release."
+                if (rows.isEmpty()) notice = "empty_country"
             } catch (e: Exception) {
                 error = e.message ?: "Boundary data unavailable"
                 rows = emptyList()
@@ -183,7 +183,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 val result = loadAdminFeatures(country, 2, region.shapeId)
                 activeLayer = result.first
                 rows = result.second
-                if (rows.isEmpty()) notice = "No lower-level boundary records are available for this unit."
+                if (rows.isEmpty()) notice = "empty_region"
             } catch (e: Exception) {
                 error = e.message ?: "Lower-level data unavailable"
                 rows = emptyList()
@@ -249,7 +249,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             Text(stringResource(R.string.admin_error, error), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
         }
         if (notice.isNotBlank()) {
-            Text(notice, color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(if (notice == "empty_region") R.string.admin_no_children else R.string.admin_no_subdivisions), color = Color.Gray, fontSize = 12.sp)
         }
 
         activeLayer?.let { layer ->
