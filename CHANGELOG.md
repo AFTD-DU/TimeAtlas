@@ -36,6 +36,8 @@
 - 加强 ADM3–ADM5 下钻条件：父级 ID 字段必须覆盖该层级全部 GeoJSON 要素且值非空；不完整时明确报错，不再只凭任意一个要素含字段就继续过滤。
 
 ### 覆盖率审计工具
+- 新增离线自动化回归测试，覆盖 API 响应结构、父级 ID 完全匹配、父级字段缺失、父级 ID 无法匹配，以及接口失败时覆盖率不得误报为 0% 等关键场景；Android 构建 CI 在编译前执行这些测试。
+- 深度审计现在严格验证父子 GeoJSON 均为合法 FeatureCollection，拒绝缺失 features 数组或包含非对象要素的异常响应，避免把损坏数据误分类为正常的父级字段缺失。
 - 加强审计失败处理：ADM0 分母或 ADM3–ADM5 接口不可用时，不再将未知结果伪装成 0% 覆盖或全部缺失；报告标注不完整状态与接口错误，工作流即使审计失败也保留报告 Artifact。
 - 新增 `scripts/audit_admin_coverage.py`，按 geoBoundaries 当前 API 汇总 ADM3–ADM5 国家/地区覆盖、行政单元数、代表年份、许可与 GeoJSON 下载入口。
 - 新增每周自动运行的 GitHub Actions 元数据审计工作流；也可手动选择下载简化 GeoJSON 深度核查 `ADM{n-1}_ID` 与父级 `shapeID` 的关联情况。

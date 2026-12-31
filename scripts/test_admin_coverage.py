@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Offline regression tests for the geoBoundaries coverage audit."""
+import unittest
+from unittest.mock import patch
+
+import audit_admin_coverage as audit
+
+
+class RowsTests(unittest.TestCase):
+    def test_rows_accepts_list_and_wrapped_payload(self):
+        self.assertEqual(audit.rows([{"a": 1}, None]), [{"a": 1}])
+        self.assertEqual(audit.rows({"geoBoundaries": [{"b": 2}]}), [{"b": 2}])
+
+    def test_rows_rejects_unexpected_payload(self):
+        self.assertEqual(audit.rows("invalid"), [])
+        self.assertEqual(audit.rows({"unexpected": []}), [])
+
+
+class DeepCheckTests(unittest.TestCase):
+    def record(self):
+        return {"level": 3, "iso3": "TST", "geojson_url": "https://example.test/child.geojson"}
+
+    @patch.object(audit, "fetch_json")
+    def test_parent_ids_match(self, fetch):
+        fetch.side_effect = [
+            {"type": "FeatureCollection", "features": [
+                {"properties": {"ADM2_ID": "parent-1"}},
+                {"properties": {"ADM2_ID": "parent-1"}},
+            ]},
+            [{"boundaryID": "parent", "simplifiedGeometryGeoJSON": "https://example.test/parent.geojson"}],
+            {"type": "FeatureCollection", "features": [
+                {"properties": {"shapeID": "parent-1"}}
+            ]},
+        ]
+        result = audit.deep_check(self.record())
+        self.assertEqual(result["deep_status"], "parent_ids_match")
+        self.assertEqual(result["features_with_parent_id"], 2)
+        self.assertEqual(result["unique_parent_ids"], 1)
+
+    @patch.object(audit, "fetch_json")
+    def test_missing_parent_field_is_not_success(self, fetch):
+        fetch.side_effect = [
+            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "child"}}]},
+            [{"boundaryID": "parent", "simplifiedGeometryGeoJSON": "https://example.test/parent.geojson"}],
+            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "parent-1"}}]},
+        ]
+        result = audit.deep_check(self.record())
+        self.assertEqual(result["deep_status"], "parent_field_missing")
+        self.assertEqual(result["parent_ids_matching_parent_layer"], 0)
+
+    @patch.object(audit, "fetch_json")
+    def test_malformed_child_geojson_is_error(self, fetch):
+        fetch.return_value = {"type": "Feature", "properties": {}}
+        result = audit.deep_check(self.record())
+        self.assertEqual(result["deep_status"], "error")
+        self.assertIn("not a FeatureCollection", result["deep_error"])
+
+    @patch.object(audit, "fetch_json")
+    def test_parent_ids_not_found_in_parent_layer(self, fetch):
+        fetch.side_effect = [
+            {"type": "FeatureCollection", "features": [{"properties": {"ADM2_ID": "unknown"}}]},
+            [{"boundaryID": "parent", "simplifiedGeometryGeoJSON": "https://example.test/parent.geojson"}],
+            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "known"}}]},
+        ]
+        result = audit.deep_check(self.record())
+        self.assertEqual(result["deep_status"], "partial_or_no_match")
+        self.assertEqual(result["unmatched_parent_ids"], 1)
+
+
+class ReportTests(unittest.TestCase):
+    def test_unavailable_coverage_is_not_rendered_as_zero(self):
+        report = {
+            "generated_at": "2026-12-31T00:00:00+00:00",
+            "deep_audit": False,
+            "records": [],
+            "country_codes": ["TST"],
+            "country_names": {"TST": "Test"},
+            "endpoint_status": {"0": True, "3": False, "4": True, "5": True},
+            "missing_by_level": {"3": None, "4": ["TST"], "5": ["TST"]},
+            "audit_status": "partial",
+            "errors": [{"level": 3, "error": "offline"}],
+        }
+        markdown = audit.render(report)
+        self.assertIn("ADM3 | 0 | N/A | 1 | N/A", markdown)
+        self.assertIn("缺失名单无法判定", markdown)
+        self.assertIn("总体状态：不完整", markdown)
+
+
+if __name__ == "__main__":
+    unittest.main()

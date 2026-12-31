@@ -48,18 +48,28 @@ def deep_check(record):
         if not child_url:
             raise ValueError("child GeoJSON URL missing")
         child = fetch_json(child_url)
-        features = child.get("features", []) if isinstance(child, dict) else []
+        if not isinstance(child, dict) or child.get("type") != "FeatureCollection":
+            raise ValueError("child GeoJSON is not a FeatureCollection")
+        features = child.get("features")
         if not isinstance(features, list):
-            raise ValueError("child GeoJSON has no features array")
+            raise ValueError("child GeoJSON has no valid features array")
+        if any(not isinstance(feature, dict) for feature in features):
+            raise ValueError("child GeoJSON contains a non-object feature")
         result["child_features"] = len(features)
         parent_meta = metadata(iso, level - 1)
         if not parent_meta or not geo_url(parent_meta):
             result["deep_status"] = "parent_layer_unavailable"
             return result
         parent = fetch_json(geo_url(parent_meta))
-        parent_features = parent.get("features", []) if isinstance(parent, dict) else []
+        if not isinstance(parent, dict) or parent.get("type") != "FeatureCollection":
+            raise ValueError("parent GeoJSON is not a FeatureCollection")
+        parent_features = parent.get("features")
+        if not isinstance(parent_features, list):
+            raise ValueError("parent GeoJSON has no valid features array")
+        if any(not isinstance(feature, dict) for feature in parent_features):
+            raise ValueError("parent GeoJSON contains a non-object feature")
         parent_ids = set()
-        for feature in parent_features if isinstance(parent_features, list) else []:
+        for feature in parent_features:
             props = feature.get("properties") if isinstance(feature, dict) else None
             if isinstance(props, dict) and props.get("shapeID"):
                 parent_ids.add(str(props["shapeID"]).strip())
