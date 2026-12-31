@@ -46,7 +46,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.6.0"
+private const val APP_VERSION = "0.5.0"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -77,8 +77,6 @@ private fun TimeAtlasApp() {
     var lastSearch by remember { mutableLongStateOf(0L) }
     var terrainEnabled by remember { mutableStateOf(false) }
     var waterEnabled by remember { mutableStateOf(true) }
-    var climateText by remember { mutableStateOf("") }
-    var climateLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
@@ -175,28 +173,6 @@ private fun TimeAtlasApp() {
                                     Text(selected?.name ?: stringResource(R.string.world_map), color = Sea, fontWeight = FontWeight.Bold)
                                     Text(message.ifBlank { stringResource(R.string.map_help) }, color = Ink, fontSize = 12.sp)
                                     Text(stringResource(R.string.map_attribution), color = Color.Gray, fontSize = 10.sp)
-                                    if (selected != null) {
-                                        Spacer(Modifier.height(7.dp))
-                                        Button(enabled = !climateLoading, onClick = {
-                                            val place = selected ?: return@Button
-                                            scope.launch {
-                                                climateLoading = true
-                                                climateText = ""
-                                                try {
-                                                    val climate = fetchClimate(place.latitude, place.longitude)
-                                                    val number = { value: Double? -> value?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "—" }
-                                                    climateText = context.getString(R.string.climate_summary,
-                                                        number(climate.temperature), number(climate.humidity),
-                                                        number(climate.windSpeed), number(climate.precipitation))
-                                                } catch (_: Exception) {
-                                                    climateText = context.getString(R.string.climate_error)
-                                                } finally { climateLoading = false }
-                                            }
-                                        }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)) {
-                                            Text(if (climateLoading) stringResource(R.string.climate_loading) else stringResource(R.string.climate_button), fontSize = 12.sp)
-                                        }
-                                        if (climateText.isNotBlank()) Text(climateText, color = Ink, fontSize = 11.sp)
-                                    }
                                 }
                             }
                         }
@@ -216,35 +192,6 @@ private fun TimeAtlasApp() {
             }
         }
     }
-}
-
-private data class ClimateSummary(val temperature: Double?, val humidity: Double?, val windSpeed: Double?, val precipitation: Double?)
-
-private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSummary = withContext(Dispatchers.IO) {
-    require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
-    val endpoint = "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M%2CRH2M%2CPRECTOTCORR%2CWS10M&community=RE&longitude=$longitude&latitude=$latitude&format=JSON"
-    val connection = URL(endpoint).openConnection() as HttpURLConnection
-    try {
-        connection.requestMethod = "GET"
-        connection.connectTimeout = 12000
-        connection.readTimeout = 20000
-        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.6.0")
-        connection.setRequestProperty("Accept", "application/json")
-        val code = connection.responseCode
-        if (code !in 200..299) throw IllegalStateException("NASA POWER HTTP $code")
-        val root = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        val parameters = root.optJSONObject("properties")?.optJSONObject("parameter")
-            ?: throw IllegalStateException("NASA POWER parameter data unavailable")
-        fun annualMean(key: String): Double? {
-            val values = parameters.optJSONObject(key) ?: return null
-            val annual = values.optDouble("ANN", Double.NaN)
-            if (annual.isFinite()) return annual
-            val months = listOf("JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC")
-                .mapNotNull { month -> values.optDouble(month, Double.NaN).takeIf { it.isFinite() && it > -900.0 } }
-            return months.takeIf { it.isNotEmpty() }?.average()
-        }
-        ClimateSummary(annualMean("T2M"), annualMean("RH2M"), annualMean("WS10M"), annualMean("PRECTOTCORR"))
-    } finally { connection.disconnect() }
 }
 
 private suspend fun searchPlaces(keyword: String, languageTag: String): List<PlaceResult> = withContext(Dispatchers.IO) {

@@ -46,4 +46,8 @@
 <string name="population_year">Datenjahr: %1$d</string>
 <string name="population_source">Quelle: %1$s</string>
 <string name="population_unavailable">Bevölkerungsdaten für dieses Land sind vorübergehend nicht verfügbar.</string>
+<string name="climate_button">Klimadaten für diesen Ort</string>
+<string name="climate_loading">NASA-POWER-Klimadaten werden geladen…</string>
+<string name="climate_summary">NASA-POWER-Klimamittel: Temperatur %1$s °C · relative Luftfeuchte %2$s%% · Wind %3$s m/s · Niederschlag %4$s mm/Tag</string>
+<string name="climate_error">Klimadaten sind vorübergehend nicht verfügbar.</string>
 </resources>

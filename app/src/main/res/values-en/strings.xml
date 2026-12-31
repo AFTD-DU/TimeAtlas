@@ -46,4 +46,8 @@
 <string name="population_year">Data year: %1$d</string>
 <string name="population_source">Source: %1$s</string>
 <string name="population_unavailable">Population data is temporarily unavailable for this country.</string>
+<string name="climate_button">Climate normals here</string>
+<string name="climate_loading">Loading NASA POWER climate data…</string>
+<string name="climate_summary">NASA POWER climatology: mean temperature %1$s °C · relative humidity %2$s%% · wind %3$s m/s · precipitation %4$s mm/day</string>
+<string name="climate_error">Climate data is temporarily unavailable. Try again later.</string>
 </resources>

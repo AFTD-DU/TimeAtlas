@@ -46,4 +46,8 @@
 <string name="population_year">データ年：%1$d</string>
 <string name="population_source">出典：%1$s</string>
 <string name="population_unavailable">この国の人口データを一時的に取得できません。</string>
+<string name="climate_button">この地点の気候を調べる</string>
+<string name="climate_loading">NASA POWER の気候データを取得中…</string>
+<string name="climate_summary">NASA POWER 気候平年値：平均気温 %1$s °C · 相対湿度 %2$s%% · 風速 %3$s m/s · 降水量 %4$s mm/日</string>
+<string name="climate_error">気候データを一時的に取得できません。</string>
 </resources>

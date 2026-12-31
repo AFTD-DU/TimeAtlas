@@ -46,4 +46,8 @@
 <string name="population_year">Année des données : %1$d</string>
 <string name="population_source">Source : %1$s</string>
 <string name="population_unavailable">Les données de population de ce pays sont temporairement indisponibles.</string>
+<string name="climate_button">Climat de ce lieu</string>
+<string name="climate_loading">Chargement des données climatiques NASA POWER…</string>
+<string name="climate_summary">Climatologie NASA POWER : température moyenne %1$s °C · humidité %2$s%% · vent %3$s m/s · précipitations %4$s mm/jour</string>
+<string name="climate_error">Données climatiques temporairement indisponibles.</string>
 </resources>

@@ -46,4 +46,8 @@
 <string name="population_year">데이터 연도: %1$d</string>
 <string name="population_source">출처: %1$s</string>
 <string name="population_unavailable">이 국가의 인구 데이터를 일시적으로 가져올 수 없습니다.</string>
+<string name="climate_button">이 위치의 기후 조회</string>
+<string name="climate_loading">NASA POWER 기후 데이터를 불러오는 중…</string>
+<string name="climate_summary">NASA POWER 기후 평년값: 평균 기온 %1$s °C · 상대 습도 %2$s%% · 풍속 %3$s m/s · 강수량 %4$s mm/일</string>
+<string name="climate_error">기후 데이터를 일시적으로 사용할 수 없습니다.</string>
 </resources>

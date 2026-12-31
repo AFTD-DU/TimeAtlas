@@ -46,4 +46,8 @@
 <string name="population_year">数据年份：%1$d</string>
 <string name="population_source">数据来源：%1$s</string>
 <string name="population_unavailable">暂时无法获取该国家的人口数据。</string>
+<string name="climate_button">查询此地气候</string>
+<string name="climate_loading">正在查询 NASA POWER 气候数据…</string>
+<string name="climate_summary">NASA POWER 气候常年值：平均气温 %1$s °C · 相对湿度 %2$s%% · 风速 %3$s m/s · 降水 %4$s mm/日</string>
+<string name="climate_error">气候数据暂不可用，请稍后重试。</string>
 </resources>
