@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -143,7 +144,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var error by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val currentLocale = LocalConfiguration.current.locale ?: Locale.getDefault()
+    val currentLocale = LocalContext.current.resources.configuration.locale ?: Locale.getDefault()
     val localizedNames = remember(countries, currentLocale) {
         countries.associate { it.iso3 to localizedCountryName(it.iso3, it.name, currentLocale) }
     }
@@ -274,7 +275,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     idProperty = "shapeGroup",
                     fitBounds = false,
                     modifier = Modifier.fillMaxWidth().height(235.dp)
-                ) { shapeId, _ ->
+                ) { shapeId, shapeName ->
                     countries.firstOrNull { it.iso3.equals(shapeId, true) || it.name.equals(shapeName, true) }?.let { openCountry(it) }
                 }
                 Text(
