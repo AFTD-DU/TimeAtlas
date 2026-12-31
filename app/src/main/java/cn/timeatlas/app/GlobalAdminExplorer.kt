@@ -75,7 +75,7 @@ private suspend fun loadGlobalCountries(): List<AdminBoundary> = withContext(Dis
     }.distinctBy { it.iso3 }.sortedBy { it.name.lowercase(Locale.ROOT) }
 }
 
-private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parentId: String = ""): Pair<AdminBoundary, List<AdminFeature>> =
+private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parentId: String = ""): Triple<AdminBoundary, List<AdminFeature>, String> =
     withContext(Dispatchers.IO) {
         val metadataText = getJson("https://www.geoboundaries.org/api/current/gbOpen/${country.iso3}/ADM$level/")
         val metadata = if (metadataText.trimStart().startsWith("[")) {
@@ -113,7 +113,7 @@ private suspend fun loadAdminFeatures(country: AdminBoundary, level: Int, parent
             license = metadata.optString("boundaryLicense"),
             geoJsonUrl = geoUrl
         )
-        layer to rows
+        Triple(layer, rows, geo.toString())
     }
 
 @Composable
@@ -123,6 +123,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
     var selectedCountry by remember { mutableStateOf<AdminBoundary?>(null) }
     var selectedRegion by remember { mutableStateOf<AdminFeature?>(null) }
     var activeLayer by remember { mutableStateOf<AdminBoundary?>(null) }
+    var boundaryGeoJson by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
@@ -139,6 +140,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 selectedCountry = null
                 selectedRegion = null
                 activeLayer = null
+                boundaryGeoJson = null
             } catch (e: Exception) {
                 error = e.message ?: "Network error"
             } finally { loading = false }
@@ -160,6 +162,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 }
                 activeLayer = result.first
                 rows = result.second
+                boundaryGeoJson = result.third
                 if (rows.isEmpty()) notice = "empty_country"
             } catch (e: Exception) {
                 error = e.message ?: "Boundary data unavailable"
@@ -185,6 +188,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                 val result = loadAdminFeatures(country, 2, region.shapeId)
                 activeLayer = result.first
                 rows = result.second
+                boundaryGeoJson = result.third
                 if (rows.isEmpty()) notice = "empty_region"
             } catch (e: Exception) {
                 error = e.message ?: "Lower-level data unavailable"
@@ -208,6 +212,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                                 val result = try { loadAdminFeatures(country, 1) } catch (_: Exception) { loadAdminFeatures(country, 2) }
                                 activeLayer = result.first
                                 rows = result.second
+                                boundaryGeoJson = result.third
                             } catch (e: Exception) { error = e.message ?: "Load failed" }
                             finally { loading = false }
                         }
@@ -216,6 +221,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                         selectedCountry = null
                         selectedRegion = null
                         activeLayer = null
+                        boundaryGeoJson = null
                         rows = emptyList()
                     }
                     else -> onClose()
@@ -261,6 +267,17 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     if (layer.year.isNotBlank()) Text(stringResource(R.string.admin_year, layer.year), fontSize = 11.sp, color = Color.Gray)
                     if (layer.source.isNotBlank()) Text(stringResource(R.string.admin_source, layer.source), fontSize = 11.sp, color = Color.Gray)
                     if (layer.license.isNotBlank()) Text(stringResource(R.string.admin_license, layer.license), fontSize = 11.sp, color = Color.Gray)
+                }
+            }
+        }
+
+        if (selectedCountry != null && boundaryGeoJson != null) {
+            AdminBoundaryMap(
+                geoJson = boundaryGeoJson!!,
+                modifier = Modifier.fillMaxWidth().height(220.dp)
+            ) { shapeId, shapeName ->
+                if (activeLayer?.level == 1) {
+                    rows.firstOrNull { it.shapeId == shapeId || it.name == shapeName }?.let { openRegion(it) }
                 }
             }
         }
