@@ -16,4 +16,15 @@
 <string name="category_mountain">Mountain / peak</string>
 <string name="category_place">Place</string>
 <string name="category_other">Other geographic feature</string>
+
+<string name="admin_entry_title">Explore global administrative divisions</string>
+<string name="admin_entry_desc">Browse countries and their first- and second-level subdivisions. Levels follow the available data for each country.</string>
+<string name="admin_title">Administrative explorer</string><string name="admin_back">Back</string><string name="admin_refresh">Refresh</string>
+<string name="admin_global">Countries and areas worldwide</string><string name="admin_coverage_note">Boundary coverage and administrative levels vary by country. Missing data is not inferred.</string>
+<string name="admin_search_country">Search country or ISO alpha-3 code</string><string name="admin_loading">Loading boundary data…</string>
+<string name="admin_error">Data temporarily unavailable: %1$s</string><string name="admin_level">Administrative level: ADM%1$d</string>
+<string name="admin_year">Year represented: %1$s</string><string name="admin_source">Source: %1$s</string><string name="admin_license">License: %1$s</string>
+<string name="admin_attribution">Boundary data: geoBoundaries. Refer to each layer's metadata for its source and license.</string>
+<string name="admin_no_subdivisions">No lower-level administrative boundary data is currently available for this country.</string>
+<string name="admin_no_children">No further administrative boundary data is currently available for this area.</string>
 </resources>
