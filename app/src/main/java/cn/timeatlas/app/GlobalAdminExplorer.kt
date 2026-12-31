@@ -169,7 +169,10 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
             error = ""
             notice = ""
             selectedCountry = country
-            selectedRegion = null
+            regionPath = emptyList()
+            activeLayer = null
+            rows = emptyList()
+            boundaryGeoJson = null
             try {
                 val result = try {
                     loadAdminFeatures(country, 1)
@@ -235,13 +238,18 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = {
                 when {
-                    selectedRegion != null && activeLayer?.level == 2 -> {
-                        selectedRegion = null
+                    regionPath.isNotEmpty() && (activeLayer?.level ?: 1) > 1 -> {
                         val country = selectedCountry
+                        val previousPath = regionPath.dropLast(1)
+                        val previousLevel = (activeLayer?.level ?: 2) - 1
+                        val parentId = previousPath.lastOrNull()?.shapeId.orEmpty()
+                        regionPath = previousPath
                         if (country != null) scope.launch {
                             loading = true
+                            rows = emptyList()
+                            boundaryGeoJson = null
                             try {
-                                val result = try { loadAdminFeatures(country, 1) } catch (_: Exception) { loadAdminFeatures(country, 2) }
+                                val result = loadAdminFeatures(country, previousLevel, parentId)
                                 activeLayer = result.first
                                 rows = result.second
                                 boundaryGeoJson = result.third
@@ -251,7 +259,7 @@ fun GlobalAdminExplorer(onClose: () -> Unit) {
                     }
                     selectedCountry != null -> {
                         selectedCountry = null
-                        selectedRegion = null
+                        regionPath = emptyList()
                         activeLayer = null
                         boundaryGeoJson = null
                         rows = emptyList()
