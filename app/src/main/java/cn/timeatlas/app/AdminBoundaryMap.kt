@@ -37,6 +37,9 @@ import org.json.JSONObject
 private const val ADMIN_SOURCE_ID = "timeatlas-admin-source"
 private const val ADMIN_FILL_LAYER_ID = "timeatlas-admin-fill"
 private const val ADMIN_LINE_LAYER_ID = "timeatlas-admin-line"
+private const val ADMIN_SELECTED_SOURCE_ID = "timeatlas-admin-selected-source"
+private const val ADMIN_SELECTED_FILL_ID = "timeatlas-admin-selected-fill"
+private const val ADMIN_SELECTED_LINE_ID = "timeatlas-admin-selected-line"
 private fun collectAdminBounds(value: Any?, builder: LatLngBounds.Builder, count: IntArray) {
     if (value !is JSONArray) return
     if (value.length() >= 2 && value.opt(0) is Number && value.opt(1) is Number) {
@@ -67,12 +70,30 @@ private fun boundsForGeoJson(geoJson: String): LatLngBounds? = try {
 
 private const val EMPTY_FEATURE_COLLECTION = """{"type":"FeatureCollection","features":[]}"""
 
+private fun selectedFeatureCollection(geoJson: String, idProperty: String, selectedId: String?): String {
+    if (selectedId.isNullOrBlank()) return EMPTY_FEATURE_COLLECTION
+    return try {
+        val root = JSONObject(geoJson)
+        val features = root.optJSONArray("features") ?: JSONArray()
+        val selected = JSONArray()
+        for (index in 0 until features.length()) {
+            val feature = features.optJSONObject(index) ?: continue
+            val properties = feature.optJSONObject("properties") ?: continue
+            if (properties.optString(idProperty) == selectedId) selected.put(feature)
+        }
+        JSONObject().put("type", "FeatureCollection").put("features", selected).toString()
+    } catch (_: Exception) {
+        EMPTY_FEATURE_COLLECTION
+    }
+}
+
 @Composable
 fun AdminBoundaryMap(
     geoJson: String,
     modifier: Modifier = Modifier,
     idProperty: String = "shapeID",
     fitBounds: Boolean = true,
+    selectedFeatureId: String? = null,
     onFeatureSelected: (shapeId: String, shapeName: String) -> Unit
 ) {
     val context = LocalContext.current
@@ -117,6 +138,19 @@ fun AdminBoundaryMap(
                         lineWidth(1.2f)
                     )
                 )
+                style.addSource(GeoJsonSource(ADMIN_SELECTED_SOURCE_ID, EMPTY_FEATURE_COLLECTION))
+                style.addLayer(
+                    FillLayer(ADMIN_SELECTED_FILL_ID, ADMIN_SELECTED_SOURCE_ID).withProperties(
+                        fillColor(android.graphics.Color.parseColor("#E8A83E")),
+                        fillOpacity(0.48f)
+                    )
+                )
+                style.addLayer(
+                    LineLayer(ADMIN_SELECTED_LINE_ID, ADMIN_SELECTED_SOURCE_ID).withProperties(
+                        lineColor(android.graphics.Color.parseColor("#B86B12")),
+                        lineWidth(2.8f)
+                    )
+                )
                 map.cameraPosition = CameraPosition.Builder()
                     .target(LatLng(25.0, 0.0))
                     .zoom(1.8)
@@ -139,10 +173,13 @@ fun AdminBoundaryMap(
         }
     }
 
-    LaunchedEffect(mapLibreMap, geoJson, fitBounds) {
+    LaunchedEffect(mapLibreMap, geoJson, fitBounds, selectedFeatureId, idProperty) {
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         val source = style.getSource(ADMIN_SOURCE_ID) as? GeoJsonSource ?: return@LaunchedEffect
         source.setGeoJson(geoJson)
+        (style.getSource(ADMIN_SELECTED_SOURCE_ID) as? GeoJsonSource)?.setGeoJson(
+            selectedFeatureCollection(geoJson, idProperty, selectedFeatureId)
+        )
         if (fitBounds) {
             boundsForGeoJson(geoJson)?.let { bounds ->
                 mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 28))
