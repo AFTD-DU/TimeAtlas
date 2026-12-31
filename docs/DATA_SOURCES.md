@@ -26,7 +26,7 @@
 - 几何：优先使用元数据中的 `simplifiedGeometryGeoJSON`，缺失时回退 `gjDownloadURL`。
 - 展示属性：国家 ISO-3、行政层级、数据代表年份、来源和原始许可字段。
 - 层级说明：各国行政制度不同，ADM1–ADM5 是数据集的层级标记，不等同于各国统一的“省/市/县”。部分国家可能缺少某一层级。
-- 覆盖率审计：`scripts/audit_admin_coverage.py` 从 `ALL/ADM3`、`ALL/ADM4`、`ALL/ADM5` 汇总当前元数据；可选深度模式下载简化 GeoJSON，检查子级 `ADM{n-1}_ID` 是否存在及其值能否匹配父级 `shapeID`。通过仓库 Actions 的“审计全球 ADM3-ADM5 覆盖率”手动启动，结果以 JSON/Markdown Artifact 输出。元数据记录数不等于主权国家数，字段匹配也不代表边界准确性已经人工验证。
+- 覆盖率审计：`scripts/audit_admin_coverage.py` 从 `ALL/ADM3`、`ALL/ADM4`、`ALL/ADM5` 汇总当前元数据；可选深度模式下载简化 GeoJSON，检查子级 `ADM{n-1}_ID` 是否存在及其值能否匹配父级 `shapeID`。通过仓库 Actions 的“审计全球 ADM3-ADM5 覆盖率”工作流每周自动生成元数据报告；也可手动启动深度检查。报告以 JSON/Markdown Artifact 输出，并按 ADM0 ISO 代码目录计算覆盖率和列出缺少记录的国家/地区。元数据记录数不等于主权国家数，字段匹配也不代表边界准确性已经人工验证。
 - 父级关联：ADM1/ADM2 常见 `ADM0_ID`、`ADM1_ID`；ADM3 及以上只有在具体 GeoJSON 明确提供对应 `ADM{n-1}_ID` 时才允许按父级过滤下钻。字段缺失、覆盖不完整或父级 ID 为空时应用停止下钻，不将不完整的下级集合显示为某个父级的子区域。
 - 许可：geoBoundaries Open 的边界可能适用 CC-BY 4.0 或 ODbL 兼容许可；必须逐图层核对 `boundaryLicense`、`licenseDetail` 和来源说明，不能把所有边界概括成同一种许可。
 - 说明：全球 ADM0、选定国家的 ADM1/ADM2 已绘制为地图多边形；点击全球国家进入逐国数据，点击 ADM1 进入对应 ADM2 列表。ADM2–ADM5 可按数据情况逐级尝试；更深层级若缺少父级 ID 字段则停止下钻。

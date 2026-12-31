@@ -33,7 +33,7 @@
 
 ### 覆盖率审计工具
 - 新增 `scripts/audit_admin_coverage.py`，按 geoBoundaries 当前 API 汇总 ADM3–ADM5 国家/地区覆盖、行政单元数、代表年份、许可与 GeoJSON 下载入口。
-- 新增手动 GitHub Actions 审计工作流；可选择元数据快速审计或下载简化 GeoJSON 深度核查 `ADM{n-1}_ID` 与父级 `shapeID` 的关联情况。
+- 新增每周自动运行的 GitHub Actions 元数据审计工作流；也可手动选择下载简化 GeoJSON 深度核查 `ADM{n-1}_ID` 与父级 `shapeID` 的关联情况。
 - 审计结果以 JSON 和 Markdown Artifact 输出；未实际运行审计时，不将覆盖率和父级关联质量标记为已完成。
 
 ### 技术与数据说明

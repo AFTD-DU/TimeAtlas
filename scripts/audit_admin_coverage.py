@@ -104,12 +104,20 @@ def render(report):
         f"- 模式：{'深度检查（含 GeoJSON 父级关联）' if report['deep_audit'] else '元数据检查'}",
         "- 口径：按 gbOpen 当前 API 的边界记录统计；同一 ISO 可能对应特殊地区或多个来源记录，记录数不等于主权国家数。",
         "", "## 各层级概览", "",
-        "| 层级 | 边界记录 | ISO 代码数 | 行政单元估计总数 | 缺少 GeoJSON URL | 缺少许可字段 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| 层级 | 边界记录 | 覆盖 ISO | 全球 ISO 总数 | 覆盖率 | 行政单元估计总数 | 缺少 GeoJSON URL | 缺少许可字段 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for level in (3, 4, 5):
         group = [r for r in report["records"] if r["level"] == level]
-        lines.append(f"| ADM{level} | {len(group)} | {len({r['iso3'] for r in group})} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
+        covered = {r["iso3"] for r in group} & set(report["country_codes"])
+        total = len(report["country_codes"])
+        rate = f"{len(covered) / total * 100:.1f}%" if total else "N/A"
+        lines.append(f"| ADM{level} | {len(group)} | {len(covered)} | {total} | {rate} | {sum(r['adm_unit_count'] for r in group):,} | {sum(not r['geojson_url'] for r in group)} | {sum(not r['license'] for r in group)} |")
+    lines += ["", "## 当前无该层级记录的国家/地区", ""]
+    for level in (3, 4, 5):
+        missing = report["missing_by_level"].get(str(level), [])
+        names = [f"{code}（{report['country_names'].get(code, code)}）" for code in missing]
+        lines.append(f"- ADM{level}：{len(missing)} 个；" + ("、".join(names) if names else "无"))
     if report["deep_audit"]:
         lines += ["", "## 父级关联质量（深度检查）", "",
                   "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 错误 |",
@@ -137,11 +145,20 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="Maximum records per level; 0 means all")
     args = parser.parse_args()
     records, errors = [], []
+    country_names = {}
+    country_codes = []
+    try:
+        country_rows = rows(fetch_json(f"{BASE}/ALL/ADM0/"))
+        country_names = {
+            str(item.get("boundaryISO") or "").strip(): str(item.get("boundaryName") or item.get("boundaryISO") or "")
+            for item in country_rows if str(item.get("boundaryISO") or "").strip()
+        }
+        country_codes = sorted(country_names)
+    except Exception as exc:
+        errors.append({"level": 0, "error": f"{type(exc).__name__}: {exc}"})
     for level in (3, 4, 5):
         try:
             items = rows(fetch_json(f"{BASE}/ALL/ADM{level}/"))
-            if args.limit > 0:
-                items = items[:args.limit]
             for item in items:
                 iso = str(item.get("boundaryISO") or "").strip()
                 if not iso:
@@ -164,16 +181,30 @@ def main():
         except Exception as exc:
             errors.append({"level": level, "error": f"{type(exc).__name__}: {exc}"})
     if args.deep:
+        selected = []
+        for level in (3, 4, 5):
+            group = [r for r in records if r["level"] == level]
+            selected.extend(group[:args.limit] if args.limit > 0 else group)
+        selected_keys = {(r["iso3"], r["level"], r["boundary_id"]) for r in selected}
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            results = list(pool.map(deep_check, records))
-        for record, result in zip(records, results):
-            record.update(result)
+            results = list(pool.map(deep_check, selected))
+        result_by_key = {}
+        for record, result in zip(selected, results):
+            result_by_key[(record["iso3"], record["level"], record["boundary_id"])] = result
+        for record in records:
+            key = (record["iso3"], record["level"], record["boundary_id"])
+            record.update(result_by_key.get(key, {"deep_status": "not_checked_limit"}))
     else:
         for record in records:
             record["deep_status"] = "not_checked"
+    missing_by_level = {}
+    for level in (3, 4, 5):
+        present = {r["iso3"] for r in records if r["level"] == level}
+        missing_by_level[str(level)] = sorted(set(country_codes) - present)
     report = {"generated_at": datetime.now(timezone.utc).isoformat(),
               "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit,
-              "errors": errors, "records": records}
+              "country_codes": country_codes, "country_names": country_names,
+              "missing_by_level": missing_by_level, "errors": errors, "records": records}
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "admin-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -181,7 +212,9 @@ def main():
     print(f"Records: {len(records)}")
     for level in (3, 4, 5):
         group = [r for r in records if r["level"] == level]
-        print(f"ADM{level}: {len(group)} records / {len({r['iso3'] for r in group})} ISO codes")
+        covered = {r["iso3"] for r in group} & set(country_codes)
+        rate = len(covered) / len(country_codes) * 100 if country_codes else 0
+        print(f"ADM{level}: {len(group)} records / {len(covered)} of {len(country_codes)} ISO codes ({rate:.1f}%)")
     if errors:
         print(f"Metadata endpoint errors: {len(errors)}", file=sys.stderr)
 

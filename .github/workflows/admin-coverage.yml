@@ -1,6 +1,8 @@
 name: 审计全球 ADM3-ADM5 覆盖率
 
 on:
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       deep:
@@ -32,11 +34,11 @@ jobs:
       - name: 检查审计脚本语法
         run: python -m py_compile scripts/audit_admin_coverage.py
       - name: 审计元数据覆盖率
-        if: ${{ inputs.deep == false }}
-        run: python scripts/audit_admin_coverage.py --limit "${{ inputs.limit }}"
+        if: ${{ github.event_name == 'schedule' || inputs.deep == false }}
+        run: python scripts/audit_admin_coverage.py --limit "${{ inputs.limit || 0 }}"
       - name: 深度审计父级关联
-        if: ${{ inputs.deep == true }}
-        run: python scripts/audit_admin_coverage.py --deep --limit "${{ inputs.limit }}"
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deep == true }}
+        run: python scripts/audit_admin_coverage.py --deep --limit "${{ inputs.limit || 0 }}"
       - name: 上传覆盖率报告
         uses: actions/upload-artifact@v4
         with:
