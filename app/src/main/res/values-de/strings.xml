@@ -74,4 +74,18 @@
 <string name="elevation_result">Oberflächenhöhe: %1$s m (GLO-90, ca. 90 m Auflösung)</string>
 <string name="elevation_error">Höhendaten sind nicht verfügbar. Prüfen Sie die Verbindung oder versuchen Sie es später erneut.</string>
 <string name="elevation_attribution">Daten: Copernicus DEM GLO-90 (2021) über die Open-Meteo Elevation API. Das DSM umfasst Gebäude und Vegetation.</string>
+    <string name="era_bce">v. Chr.</string>
+    <string name="era_ce">n. Chr.</string>
+    <string name="year_input_label">Jahr</string>
+    <string name="year_input_hint">Jahr eingeben</string>
+    <string name="year_go">Los</string>
+    <string name="year_invalid">Jahr von 1 bis %1$d eingeben</string>
+    <string name="era_prehistory">Vorgeschichte</string>
+    <string name="era_ancient">Antike</string>
+    <string name="era_medieval">Mittelalter</string>
+    <string name="era_early_modern">Frühe Neuzeit</string>
+    <string name="era_modern">Moderne</string>
+    <string name="year_bce">%1$d v. Chr.</string>
+    <string name="year_ce">%1$d n. Chr.</string>
+    <string name="history_pending_desc">Die Zeitleiste reicht von 10.000 v. Chr. bis 2023 n. Chr. CShapes-Staatsgrenzen decken derzeit nur 1886–2019 ab; antike Gebiete und historische HYDE-Bevölkerungsraster sind noch nicht integriert.</string>
 </resources>
