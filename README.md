@@ -1,6 +1,127 @@
-# 时空地图（TimeAtlas）
+<div align="center">
 
-**探索世界的历史与地理** —— 一款面向全球用户的多语言 Android 地图百科应用，以地图为入口，整合现代地理、行政区划、人口、自然环境、语言与历史时空资料。
+# TimeAtlas · 时空地图
+
+### A Global Spatiotemporal Atlas
+
+**以地图为入口，以时间为线索，探索地球的自然、人文与历史。**
+
+面向全球的多语言 Android 时空探索应用。连接现代地理、行政区划、人口、自然环境、语言与历史资料，让地点、数据与时间在同一张地图上相遇。
+
+[![Android](https://img.shields.io/badge/Android-6.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![MapLibre](https://img.shields.io/badge/MapLibre-Native-396CB2)](https://maplibre.org/)
+[![Build](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/android.yml/badge.svg)](https://github.com/AFTD-DU/TimeAtlas/actions)
+[![License](https://img.shields.io/badge/License-see%20repository-lightgrey)](./)
+
+[项目路线图](docs/ROADMAP.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
+
+</div>
+
+---
+
+> **项目定位**：TimeAtlas 正在建设为一个全球时空知识系统，而不只是普通地图浏览器。当前仍处于公开预览与持续开发阶段；以下状态以实际代码、数据审计和自动化构建为准。
+
+## 一览
+
+| 项目 | 当前信息 |
+|---|---|
+| 应用名称 | 时空地图（TimeAtlas） |
+| Android applicationId | `cn.timeatlas.app` |
+| 当前开发版本 | **0.9.2**（开发构建；不代表稳定发布） |
+| 最新公开预览版 | **0.9.0** |
+| 最低系统 | Android 6.0 / API 23 |
+| 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
+| 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
+| 构建 | GitHub Actions 云端编译 |
+| 数据策略 | 公共数据源优先、按需加载、有限缓存、用户自主离线下载 |
+
+## 产品愿景
+
+**一张地图，连接空间与时间。**
+
+- **看世界**：全球底图、国家与行政区、河流湖泊、地形与人口。
+- **看变化**：从现代人口与环境数据，逐步扩展到历史人口、疆域和史前文化。
+- **看证据**：每项专题尽可能显示来源、版本、时间、分辨率、单位、许可与质量状态。
+- **看得懂**：八种界面语言；明确区分统计、模型估算、研究成果与参考图层。
+
+## 功能状态
+
+| 专题 | 当前状态 | 说明 |
+|---|---|---|
+| 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
+| 全球行政区浏览 | 已接入，覆盖不均 | geoBoundaries；ADM3–ADM5 并非全球普遍可用 |
+| 多语言界面 | 已接入 | 八种语言；母语审校仍需完善 |
+| 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 仅 2020/1 km 低缩放预览 |
+| 河流与流域 | 数据审计已推进 | HydroRIVERS、HydroBASINS 九区域真实数据审计；全球 Android 专题图层未完成 |
+| 湖泊 | 规划/核验阶段 | HydroLAKES 产品已研究，完整下载审计和应用接入未完成 |
+| 历史疆域 | 部分接入 | CShapes 仅覆盖其定义的 1886—2019 近现代国家/属地体系 |
+| 远古历史与史前文化 | 规划阶段 | HYDE 许可与接入待解决；古代政权和考古文化区尚未接入 |
+| 高程与气候 | 部分接入 | 点位查询；全球 DEM 栅格专题尚未完成 |
+
+## 可持续架构：不自建数据中心
+
+TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设数据中心作为项目运行前提。
+
+1. **应用轻量化**：APK 主要包含程序、界面、查询逻辑和必要的小型资源，不内置全球原始栅格与大型矢量档案。
+2. **官方数据源优先**：能直接从数据发布机构合法读取的数据，不重复建设私有数据仓库。
+3. **静态资源优先**：索引、元数据、文档和小型派生资源优先使用 GitHub 等免费额度内的静态托管。
+4. **按需加载**：按视野、专题、国家/区域和时间请求数据；大型数据不要求用户一次性下载。
+5. **用户掌控离线**：用户可选择区域/专题下载到本机，支持容量提示、校验和、版本管理与删除。
+6. **多源与可降级**：外部服务失效时明确提示，并尽可能保留替代来源；不承诺免费服务无限流量或永久可用。
+7. **许可先行**：只有许可允许时才托管或分发派生数据；不把受限原始档案复制到 GitHub。
+
+详细设计：[零自建服务器与数据分发架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md)。
+
+## 数据可信与边界
+
+- 区分数据源覆盖、TimeAtlas 实际下载/验证范围、Android 已集成范围。
+- 区分 NoData、真实零值、未覆盖和网络/接口失败。
+- 历史疆域、实际控制区、宣称疆域、行政区、考古文化区和聚落点使用不同语义。
+- 民族、语言、人口统计与政治相关族群研究数据不可互相替代。
+- 模型估算、预测、普查统计和地图参考图层分别标注，不无说明拼接。
+- 数据许可未核清前不镜像、不打包、不再分发。
+
+## 快速开始
+
+### 获取应用
+
+- [GitHub Releases（公开版本）](https://github.com/AFTD-DU/TimeAtlas/releases)
+- [GitHub Actions（最新构建产物）](https://github.com/AFTD-DU/TimeAtlas/actions)
+
+当前开发版本的 Debug APK 是测试构建，不等同于稳定发行版。Actions Artifact 有保存期限；不同 Debug 构建签名可能不同，覆盖安装失败时可能需要先卸载旧版。
+
+### 从源码构建
+
+1. 安装 Android Studio 与 Java 17。
+2. 克隆本仓库并用 Android Studio 打开。
+3. 等待 Gradle 同步完成。
+4. 运行 `assembleDebug`，或在 GitHub Actions 查看自动构建。
+
+## 项目文档
+
+| 文档 | 内容 |
+|---|---|
+| [项目总计划](docs/PROJECT_PLAN.md) | 产品目标、数据原则、模块验收标准 |
+| [产品路线图](docs/ROADMAP.md) | 当前优先级、阶段与后续任务 |
+| [全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md) | 全球来源覆盖、实测范围、应用接入状态 |
+| [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
+| [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
+| [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
+
+## 参与项目
+
+欢迎通过 [GitHub Issues](https://github.com/AFTD-DU/TimeAtlas/issues) 提交问题、数据源建议和功能需求。涉及地理统计或历史资料时，请尽量附上原始来源、年份、空间口径和许可信息。
+
+<div align="center">
+
+**TimeAtlas · Explore the world through space and time.**
+
+持续建设中 · 数据可追溯 · 全球视野 · 个人可持续维护
+
+</div>
+
+---
 
 ## 项目概览
 
