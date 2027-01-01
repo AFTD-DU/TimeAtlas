@@ -79,6 +79,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 | 版本 | 状态 | 说明 |
 |---|---|---|
 | 0.9.0 | 首个公开预览版 | 汇总现有功能并首次公开提供 APK；历史人口栅格、古代疆域和史前考古图层仍在开发。 |
+| 0.8.3 | 开发构建 | 新增 Copernicus DEM GLO-90 单点高程查询及八语言文案；全球 DEM 瓦片和坡度/坡向仍未完成。 |
 | 0.8.2 | 已构建 | 修复语言设置页滚动，增加应用图标、国家/行政区快捷入口，接入 CShapes 历史国家边界时间查询；仍需实机验收。 |
 | 0.8.1 | 已构建 | 新增 WorldPop 100 米栅格点位人口查询（2015—2030 年），同步八语言文案；全球热力瓦片仍在开发。 |
 | 0.8.0 | 已构建 | 新增马来语（Bahasa Melayu），完善项目简介与八语言自动检查。 |
@@ -92,7 +93,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ## 获取 APK
 
-打开仓库的 **Releases** 页面获取首个公开预览版 APK；也可进入 **Actions** 页面下载最新 `TimeAtlas-debug-apk` 构建产物。首发 APK 使用 Android Debug 签名，适合安装体验；后续若更换签名，覆盖安装可能失败，需要先卸载旧版。Actions 构建产物有保存期限。全球 ADM3–ADM5 覆盖率每周自动审计；也可在“审计全球 ADM3-ADM5 覆盖率”工作流手动启动父级关联深度检查。
+打开仓库的 **Releases** 页面获取首个公开预览版 APK；首次发布任务可在 **Actions → TimeAtlas 首个公开预览版 → Run workflow** 启动，默认标签为 `v0.9.0`。也可进入 **Actions** 页面下载最新 `TimeAtlas-debug-apk` 构建产物。首发 APK 使用 Android Debug 签名，适合安装体验；后续若更换签名，覆盖安装可能失败，需要先卸载旧版。Actions 构建产物有保存期限。全球 ADM3–ADM5 覆盖率每周自动审计；也可在“审计全球 ADM3-ADM5 覆盖率”工作流手动启动父级关联深度检查。
 
 - [查看自动构建](https://github.com/AFTD-DU/TimeAtlas/actions)
 - [查看正式版本](https://github.com/AFTD-DU/TimeAtlas/releases)
