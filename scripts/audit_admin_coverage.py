@@ -106,6 +106,29 @@ def deep_check(record):
     return result
 
 
+def metadata_diagnostics(records):
+    """Summarize duplicate and incomplete metadata without hiding raw records."""
+    result = {}
+    for level in (3, 4, 5):
+        group = [record for record in records if record.get("level") == level]
+        counts = {}
+        for record in group:
+            iso = str(record.get("iso3") or "").strip()
+            if iso:
+                counts[iso] = counts.get(iso, 0) + 1
+        duplicates = sorted(code for code, count in counts.items() if count > 1)
+        result[str(level)] = {
+            "record_count": len(group),
+            "unique_iso3_count": len(counts),
+            "duplicate_iso3_count": len(duplicates),
+            "duplicate_iso3_codes": duplicates,
+            "missing_geojson_url_records": sum(not r.get("geojson_url") for r in group),
+            "missing_license_records": sum(not r.get("license") for r in group),
+            "missing_boundary_id_records": sum(not r.get("boundary_id") for r in group),
+        }
+    return result
+
+
 def render(report):
     lines = [
         "# geoBoundaries ADM3-ADM5 覆盖率审计", "",
@@ -152,6 +175,17 @@ def render(report):
         lines += ["", "### 接口错误", ""]
         for error in report["errors"]:
             lines.append(f"- ADM{error['level']}：{error['error']}")
+    lines += ["", "## 元数据质量诊断", "",
+              "| 层级 | 记录数 | 唯一 ISO-3 | 重复 ISO-3 | 缺 GeoJSON URL | 缺许可 | 缺边界 ID |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
+    diagnostics = report.get("metadata_diagnostics", {})
+    for level in (3, 4, 5):
+        item = diagnostics.get(str(level), {})
+        lines.append(f"| ADM{level} | {item.get('record_count', 'N/A')} | {item.get('unique_iso3_count', 'N/A')} | {item.get('duplicate_iso3_count', 'N/A')} | {item.get('missing_geojson_url_records', 'N/A')} | {item.get('missing_license_records', 'N/A')} | {item.get('missing_boundary_id_records', 'N/A')} |")
+    for level in (3, 4, 5):
+        codes = diagnostics.get(str(level), {}).get("duplicate_iso3_codes", [])
+        if codes:
+            lines.append(f"- ADM{level} 重复 ISO-3：{', '.join(codes)}")
     lines += ["", "## 国家/地区明细", "",
               "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
               "|---|---|---:|---:|---:|---|---|"]
@@ -235,12 +269,14 @@ def main():
         else:
             present = {r["iso3"] for r in records if r["level"] == level}
             missing_by_level[str(level)] = sorted(set(country_codes) - present)
+    diagnostics = metadata_diagnostics(records)
     report = {"generated_at": datetime.now(timezone.utc).isoformat(),
               "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit,
               "audit_status": "complete" if all(endpoint_status.values()) and not errors else "partial",
               "endpoint_status": endpoint_status,
               "country_codes": country_codes, "country_names": country_names,
-              "missing_by_level": missing_by_level, "errors": errors, "records": records}
+              "missing_by_level": missing_by_level, "metadata_diagnostics": diagnostics,
+              "errors": errors, "records": records}
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "admin-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
