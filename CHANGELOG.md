@@ -1,3 +1,8 @@
+## 未发布工程进展（2027-01-01，GHSL 清单自动化）
+- 新增独立工作流 `.github/workflows/ghsl-inventory.yml`：支持手动启动、每月定期执行，并在 GHSL 清单脚本或工作流变更时自动运行。
+- 工作流在 GitHub 托管运行器上匿名读取 JRC GHSL 公共 S3 对象清单，生成 `ghsl-inventory.json` 并上传为 30 天 Artifact；Android APK 构建不依赖此任务，数据服务暂时不可用也不会阻塞 Android 主构建。
+- 工作流先运行 GHSL 检查器离线测试，再抓取真实对象目录；未成功运行前不把对象目录标记为已获取。对象清单成功也不代表 GeoTIFF 像元、空间覆盖或 Android 图层已验证。
+
 ## 未发布工程进展（2027-01-01，GHSL 数据工程）
 - 核验 JRC GHS-POP R2023A 官方数据页与 AWS Open Data Registry：1975—2020 年每五年估算，2025/2030 为短期预测；值为每格人口数。
 - 确认官方公共 S3 前缀 `s3://jrc-ghsl/ghs-pop/`（eu-central-1）可匿名列目录，AWS Open Data Registry 标注 CC BY 4.0，须保留 JRC 署名与引用。

@@ -162,7 +162,7 @@
 - 许可：AWS Open Data Registry 标注 CC BY 4.0；保留 European Commission/JRC 署名和数据集引用。DOI：10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE。
 - 官方产品页：https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php；官方下载向导：https://human-settlement.emergency.copernicus.eu/download.php?ds=pop。
 - 公共数据访问：AWS Open Data Registry https://registry.opendata.aws/ghs-pop/；S3 前缀 `s3://jrc-ghsl/ghs-pop/`，区域 `eu-central-1`，支持匿名列目录/下载。
-- 仓库工具：`scripts/inspect_ghsl_s3_inventory.py` 可检查官方 S3 对象清单的时期、坐标系、分辨率和版本，不下载栅格。详见 [GHSL 数据清单与下载验证](GHSL_VALIDATION.md)。
+- 仓库工具：`scripts/inspect_ghsl_s3_inventory.py` 可检查官方 S3 对象清单的时期、坐标系、分辨率和版本，不下载栅格。独立 Actions 工作流会抓取清单并上传 JSON Artifact；必须以成功运行产物为准，不将计划中的自动化描述成已取得真实目录。详见 [GHSL 数据清单与下载验证](GHSL_VALIDATION.md)。
 - 状态：官方产品、许可与公开 S3 入口已核验；对象清单和实际栅格内容尚待运行验证，尚未接入 Android。
 
 

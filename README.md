@@ -128,6 +128,11 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - HydroSHEDS 基础产品不保证逐条河流/湖泊/流域均有名称，TimeAtlas 将以原始 ID 为主，外部名称另行注明来源。
 
 
+### GHSL 公共数据清单审计
+- 已新增独立 GitHub Actions 工作流，自动从 JRC 官方公共 S3 前缀抓取对象清单并生成 JSON 报告；首次运行成功后可在 Actions Artifact 中查看实际年份、坐标系、分辨率和对象大小。
+- 工作流支持手动启动、每月定期运行，以及审计脚本变更后自动运行；它只审计对象目录，不代表 GeoTIFF 内容已验证或人口图层已集成。
+- [GHSL 清单审计工作流](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/ghsl-inventory.yml)
+
 ## 后续开发计划
 
 完整阶段目标、当前执行队列与验收标准见 [TimeAtlas 项目总计划](docs/PROJECT_PLAN.md)。水文数据检查规范见 [HydroSHEDS / HydroATLAS 验证文档](docs/HYDROSHEDS_VALIDATION.md)，人口数据清单规范见 [GHSL 验证文档](docs/GHSL_VALIDATION.md)。路线图中的勾选状态以实际代码与数据集成为准。

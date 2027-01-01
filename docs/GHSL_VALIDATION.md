@@ -35,9 +35,9 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 5. Android 接入前先构建 COG/栅格瓦片服务或区域缓存原型，并测试 NoData、重投影、跨日期对比和流量。
 6. GHSL 与 WorldPop、HYDE 分层展示；不得无说明拼接为同质人口时间序列。
 
-## 当前状态
+## 自动化清单抓取\n\n仓库工作流：`.github/workflows/ghsl-inventory.yml`。可在 GitHub Actions 中手动运行；也会每月执行一次，并在清单检查脚本变化时自动运行。成功时上传 `TimeAtlas-GHSL-inventory` Artifact（JSON，保留 30 天）。该工作流与 Android APK 构建分离。若 S3 请求失败，任务会失败并保留日志；不会将空清单当成有效结果。\n\n## 当前状态
 
 - 官方产品页、时期范围、数据值语义、坐标系/分辨率选项和公共 S3 来源：已核验。
 - S3 对象清单工具与离线测试：已加入仓库。
-- 实际 S3 全量目录抓取、GeoTIFF 样本下载与栅格元数据验证：待执行。
+- 已新增独立 GitHub Actions 清单抓取工作流（手动、每月及脚本变更触发），报告将作为 30 天 Artifact 保存；需以首次成功运行产物为准确认实际对象目录。\n- GeoTIFF 样本下载与栅格元数据验证：待执行。
 - GHSL Android 图层和人口热力图：尚未集成。

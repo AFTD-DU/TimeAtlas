@@ -1,0 +1,45 @@
+name: GHSL GHS-POP 公共数据清单审计
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/inspect_ghsl_s3_inventory.py"
+      - ".github/workflows/ghsl-inventory.yml"
+  schedule:
+    - cron: "41 5 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghsl-inventory-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    name: 抓取并审计 GHSL 公共对象清单
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: 检查脚本与离线测试
+        run: |
+          python -m py_compile scripts/inspect_ghsl_s3_inventory.py
+          python -m unittest scripts.test_ghsl_s3_inventory -v
+      - name: 匿名抓取官方 S3 对象清单
+        run: python scripts/inspect_ghsl_s3_inventory.py --fetch --output ghsl-inventory.json
+      - name: 上传清单报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-GHSL-inventory
+          path: ghsl-inventory.json
+          if-no-files-found: warn
+          retention-days: 30
