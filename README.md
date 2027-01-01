@@ -12,7 +12,6 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![MapLibre](https://img.shields.io/badge/MapLibre-Native-396CB2)](https://maplibre.org/)
 [![Build](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/android.yml/badge.svg)](https://github.com/AFTD-DU/TimeAtlas/actions)
-[![License](https://img.shields.io/badge/License-see%20repository-lightgrey)](./)
 
 [项目路线图](docs/ROADMAP.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
 
@@ -108,6 +107,10 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
 | [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
 | [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
+
+## 许可与再分发
+
+仓库当前尚未设置根目录 `LICENSE` 文件，因此项目代码的公开许可尚未明确；请勿仅因仓库公开就推定代码可自由复制、修改或再分发。各外部数据集有各自独立的许可、署名与服务条款，详见[数据来源与许可](docs/DATA_SOURCES.md)。后续确定项目代码许可证后，再添加对应许可证文件与徽章。
 
 ## 参与项目
 
