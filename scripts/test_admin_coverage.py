@@ -38,14 +38,18 @@ class DeepCheckTests(unittest.TestCase):
         self.assertEqual(result["unique_parent_ids"], 1)
 
     @patch.object(audit, "fetch_json")
-    def test_missing_parent_field_is_not_success(self, fetch):
+    def test_missing_parent_id_uses_spatial_overlap(self, fetch):
+        child_geometry = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]}
+        parent_geometry = {"type": "Polygon", "coordinates": [[[-1, -1], [2, -1], [2, 2], [-1, 2], [-1, -1]]]}
         fetch.side_effect = [
-            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "child"}}]},
+            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "child"}, "geometry": child_geometry}]},
             [{"boundaryID": "parent", "simplifiedGeometryGeoJSON": "https://example.test/parent.geojson"}],
-            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "parent-1"}}]},
+            {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "parent-1"}, "geometry": parent_geometry}]},
         ]
         result = audit.deep_check(self.record())
-        self.assertEqual(result["deep_status"], "parent_linkage_not_documented")
+        self.assertEqual(result["deep_status"], "spatial_parent_match")
+        self.assertFalse(result["parent_field_present"])
+        self.assertEqual(result["spatial_children_with_positive_parent_overlap"], 1)
         self.assertIsNone(result["parent_ids_matching_parent_layer"])
 
     @patch.object(audit, "fetch_json")
