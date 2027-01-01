@@ -350,3 +350,9 @@
 - MVT 属性白名单从 7 项扩展到 HydroRIVERS v1.0 官方 14 项，补齐 MAIN_RIV、上下游距离、上游面积、内流标志、经典河流序、流量等级等字段。
 - metadata.json 增加全部字段的语义和单位。
 - 最新真实构建 run 53159320040 成功：20 张瓦片全部解码，实际编码 534,382 个要素实例；0 缺失 HYRIV_ID、0 非线几何；Artifact 约 21.85 MB。
+
+
+### HydroRIVERS / HydroBASINS L12 全量 ID 联查（2027-01-01）
+- 新增官方欧洲区域 HydroRIVERS.HYBAS_L12 → HydroBASINS L12.HYBAS_ID 全量连接审计。
+- 938,544 条河段 ID 唯一，HYBAS_L12 缺失 0、未匹配 0；135,158 个流域关联至少一条河段，2,500 个流域无达到 HydroRIVERS 阈值的河段。
+- 两个数据集均为 EPSG:4326；连接通过精确源 ID 完成，不使用空间猜测。
