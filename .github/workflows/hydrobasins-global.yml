@@ -1,0 +1,83 @@
+name: HydroBASINS 全球区域覆盖验证
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/audit_hydrobasins.py"
+      - "scripts/test_audit_hydrobasins.py"
+      - ".github/workflows/hydrobasins-global.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrobasins-global-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: "${{ matrix.label }} HydroBASINS v1c"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { code: af, label: Africa }
+          - { code: ar, label: North-American-Arctic }
+          - { code: as, label: Asia }
+          - { code: au, label: Australia-Oceania }
+          - { code: eu, label: Europe-Middle-East }
+          - { code: gr, label: Greenland }
+          - { code: na, label: North-America-Caribbean }
+          - { code: sa, label: South-America }
+          - { code: si, label: Siberia }
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 运行审计辅助函数测试
+        run: |
+          python -m py_compile scripts/audit_hydrobasins.py
+          python -m unittest discover -s scripts -p 'test_audit_hydrobasins.py' -v
+      - name: 下载官方 HydroBASINS 区域数据
+        id: download
+        shell: bash
+        run: |
+          url="https://data.hydrosheds.org/file/hydrobasins/standard/hybas_${{ matrix.code }}_lev01-12_v1c.zip"
+          if curl --fail --location --retry 2 --retry-delay 2 --user-agent "TimeAtlasHydroBASINS/1.0" --referer "https://www.hydrosheds.org/products/hydrobasins" "$url" --output "hybas_${{ matrix.code }}_lev01-12_v1c.zip"; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"downloaded","source_url":"'"$url"'"}' > "hydrobasins-${{ matrix.code }}-status.json"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"source_file_unavailable","source_url":"'"$url"'","note":"HTTP/download failure is not treated as proof that the region has no basins."}' > "hydrobasins-${{ matrix.code }}-status.json"
+          fi
+      - name: 安装几何审计依赖
+        if: steps.download.outputs.available == 'true'
+        run: python -m pip install --upgrade fiona shapely
+      - name: 全要素几何、ID 与 Pfafstetter 层级审计
+        if: steps.download.outputs.available == 'true'
+        run: |
+          python scripts/audit_hydrobasins.py "hybas_${{ matrix.code }}_lev01-12_v1c.zip" --region "${{ matrix.code }}" --output "hydrobasins-${{ matrix.code }}-audit.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("hydrobasins-${{ matrix.code }}-audit.json").read_text())
+          if not report.get("valid"):
+              raise SystemExit("HydroBASINS regional audit failed")
+          PY
+      - name: 上传区域审计报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroBASINS-${{ matrix.code }}-global-validation
+          path: |
+            hydrobasins-${{ matrix.code }}-status.json
+            hydrobasins-${{ matrix.code }}-audit.json
+          if-no-files-found: warn
+          retention-days: 30
