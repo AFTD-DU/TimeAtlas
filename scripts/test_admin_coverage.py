@@ -67,6 +67,23 @@ class DeepCheckTests(unittest.TestCase):
         self.assertEqual(result["unmatched_parent_ids"], 1)
 
 
+class MetadataDiagnosticsTests(unittest.TestCase):
+    def test_counts_duplicate_iso_and_missing_metadata(self):
+        records = [
+            {"level": 3, "iso3": "TST", "geojson_url": "u", "license": "CC", "boundary_id": "a"},
+            {"level": 3, "iso3": "TST", "geojson_url": "", "license": "", "boundary_id": ""},
+            {"level": 4, "iso3": "ABC", "geojson_url": "u", "license": "CC", "boundary_id": "b"},
+        ]
+        result = audit.metadata_diagnostics(records)
+        self.assertEqual(result["3"]["record_count"], 2)
+        self.assertEqual(result["3"]["unique_iso3_count"], 1)
+        self.assertEqual(result["3"]["duplicate_iso3_codes"], ["TST"])
+        self.assertEqual(result["3"]["missing_geojson_url_records"], 1)
+        self.assertEqual(result["3"]["missing_license_records"], 1)
+        self.assertEqual(result["3"]["missing_boundary_id_records"], 1)
+        self.assertEqual(result["5"]["record_count"], 0)
+
+
 class ReportTests(unittest.TestCase):
     def test_unavailable_coverage_is_not_rendered_as_zero(self):
         report = {
