@@ -49,8 +49,8 @@ jobs:
       - name: 深度审计父级关联
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.deep == true }}
         run: python scripts/audit_admin_coverage.py --deep --limit "${{ inputs.limit || 0 }}"
-      - name: 深度抽样核查父级关联（每层最多 1 条）
-        run: python scripts/audit_admin_coverage.py --deep --limit 1 --output-dir reports/deep-sample
+      - name: 全球分区深度抽样核查父级关联（每层每洲最多 1 个国家）
+        run: python scripts/audit_admin_coverage.py --deep --sample-per-region 1 --output-dir reports/deep-sample
       - name: 上传覆盖率报告
         if: always()
         uses: actions/upload-artifact@v4
