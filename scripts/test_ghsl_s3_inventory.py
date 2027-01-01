@@ -6,6 +6,7 @@ class GhslS3InventoryTests(unittest.TestCase):
     def test_classifies_global_100m_mollweide_key(self):
         item = classify_key("ghs-pop/GHS_POP_E1975_GLOBE_R2023A_54009_100_V1_0.tif")
         self.assertEqual(item["epoch"], 1975)
+        self.assertEqual(item["temporal_status"], "estimate")
         self.assertEqual(item["crs"], "EPSG:54009")
         self.assertEqual(item["resolution"], 100)
         self.assertEqual(item["resolution_unit"], "metre")
@@ -13,6 +14,8 @@ class GhslS3InventoryTests(unittest.TestCase):
 
     def test_classifies_wgs84_arcsecond_key(self):
         item = classify_key("GHS_POP_E2030_GLOBE_R2023A_4326_30ss_V1_0.tif")
+        self.assertEqual(item["epoch"], 2030)
+        self.assertEqual(item["temporal_status"], "projection")
         self.assertEqual(item["crs"], "EPSG:4326")
         self.assertEqual(item["resolution"], 30)
         self.assertEqual(item["resolution_unit"], "arc-second")
@@ -20,6 +23,7 @@ class GhslS3InventoryTests(unittest.TestCase):
     def test_classifies_wgs84_three_arcsecond_key(self):
         item = classify_key("GHS_POP_E2000_GLOBE_R2023A_4326_3ss_V1_0.tif")
         self.assertEqual(item["epoch"], 2000)
+        self.assertEqual(item["temporal_status"], "estimate")
         self.assertEqual(item["crs"], "EPSG:4326")
         self.assertEqual(item["resolution"], 3)
         self.assertEqual(item["resolution_unit"], "arc-second")
@@ -45,6 +49,10 @@ class GhslS3InventoryTests(unittest.TestCase):
         self.assertEqual(report["object_count"], 2)
         profile = report["profiles"][0]
         self.assertEqual(profile["epochs"], [1975, 1980])
+        self.assertEqual(profile["epoch_semantics"], [
+            {"epoch": 1975, "status": "estimate"},
+            {"epoch": 1980, "status": "estimate"},
+        ])
         self.assertIn(1985, profile["missing_expected_epochs"])
         self.assertEqual(profile["total_bytes"], 3579)
         self.assertEqual(report["ignored_keys"], ["ghs-pop/readme.txt"])
