@@ -8,6 +8,18 @@
   },
   "datasets": [
     {
+      "id": "hyde_3_3",
+      "topic": "deep_history_population",
+      "name": "HYDE 3.3",
+      "status": "verified_not_integrated",
+      "coverage": "10000 BCE-2023 CE; temporal sampling varies by period",
+      "resolution": "5 arc-minutes global gridded reconstruction",
+      "value": "total, urban and rural population; population density; land use",
+      "license": "CC BY 4.0 (recheck package license and attribution)",
+      "url": "https://doi.org/10.24416/UU01-AEZZIT",
+      "caveat": "Historical model reconstruction, not census observations. Time steps are not uniformly annual. Keep scenarios, uncertainty, source version and grid resolution visible. Do not silently splice with GHSL or WorldPop."
+    },
+    {
       "id": "worldpop_global2_r2025a",
       "topic": "population",
       "name": "WorldPop Global2 R2025A",
