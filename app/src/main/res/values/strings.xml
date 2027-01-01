@@ -130,4 +130,7 @@
 <string name="catalog_license_text">许可说明：%1$s</string>
 <string name="catalog_access_mode">访问方式：%1$s</string>
 <string name="catalog_checksum_state">校验和状态：%1$s</string>
+
+<string name="layer_ghsl_year">GHSL 历史人口年份</string>
+<string name="layer_ghsl_year_desc">仅提供已完成全像元检查并发布预览瓦片的时期。</string>
 </resources>
