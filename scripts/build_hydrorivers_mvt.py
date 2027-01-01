@@ -59,8 +59,11 @@ def tile_range_for_mercator_bounds(bounds, zoom):
     min_x, min_y, max_x, max_y = bounds
     x0 = _tile_index_x(min_x, zoom)
     y0 = _tile_index_y(max_y, zoom)
-    x1 = x0 if max_x == min_x else _tile_index_x(math.nextafter(max_x, -math.inf), zoom)
-    y1 = y0 if max_y == min_y else _tile_index_y(math.nextafter(min_y, math.inf), zoom)
+    span = 2.0 * WEB_MERCATOR_LIMIT / (1 << zoom)
+    # nextafter at zero is too small to affect subtraction from world-scale coordinates.
+    epsilon = span * 1e-9
+    x1 = x0 if max_x == min_x else _tile_index_x(max_x - epsilon, zoom)
+    y1 = y0 if max_y == min_y else _tile_index_y(min_y + epsilon, zoom)
     return x0, y0, x1, y1
 
 
