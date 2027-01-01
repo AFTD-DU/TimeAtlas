@@ -1,3 +1,9 @@
+## 未发布工程进展（2027-01-01，GHSL 样本实测完成）
+- GHSL 清单审计确认 48 个全球 GeoTIFF 对象、四种配置均有 12 个时期；对象总量约 196.17 GB。3 arc-second 配置约 128.93 GB，1 km 配置约 3.31 GB。
+- GitHub Actions 已从官方 S3 下载 2020 年 EPSG:54009 1 km 样本（283,202,782 bytes），SHA-256：`e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`。
+- Rasterio 检查通过：GTiff、ESRI:54009、36082×18000、单波段 Float64、1000 m 像元、NoData=-200；512×512 最近邻抽样有 62,240 个有效像元，范围 0—14,823.84375。
+- 以上只验证一个时期/分辨率的单个文件和抽样窗口；全像元质量、其他 47 个对象、人口统计汇总及 Android 地图图层仍待完成。
+
 ## 未发布工程进展（2027-01-01，GHSL GeoTIFF 样本验证自动化）
 - 新增 `scripts/validate_ghsl_geotiff.py`：从官方公共 S3 下载 1 km / 2020 GHS-POP 样本，计算 SHA-256，并使用 Rasterio 验证 CRS、栅格尺寸、像元大小、范围、NoData 和抽样有效值。
 - GHSL Actions 工作流现在在清单审计通过后执行样本下载与验证，合并上传清单和样本 JSON 报告；样本不打入 APK。
