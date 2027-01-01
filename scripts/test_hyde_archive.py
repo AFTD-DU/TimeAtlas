@@ -36,7 +36,7 @@ class HydeArchiveTests(unittest.TestCase):
                 archive.writestr("readme.txt", "not a raster")
             report = inspect_archive(str(path))
         self.assertEqual(report["raster_count"], 2)
-        self.assertTrue(report["ready_for_map_integration"])
+        self.assertTrue(report["archive_header_validation_passed"])
         self.assertEqual(report["rasters"][0]["year_display"], "10000 BCE")
         self.assertEqual(report["rasters"][1]["year_display"], "2023 CE")
 
