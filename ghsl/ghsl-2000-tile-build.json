@@ -1,0 +1,88 @@
+{
+  "dataset": "GHSL GHS-POP R2023A",
+  "epoch": 2000,
+  "temporal_status": "estimate",
+  "source_resolution": "1 km",
+  "source_crs": "ESRI:54009",
+  "source_value_semantics": "population count per source grid cell",
+  "tile_scheme": "XYZ / EPSG:3857 / 256px PNG",
+  "min_zoom": 0,
+  "max_zoom": 4,
+  "expected_tile_count": 341,
+  "written_tiles": 178,
+  "transparent_tiles_skipped": 163,
+  "resampling": "average",
+  "display_semantics": "visual average of source 1 km cell population counts; not aggregate population and not population density",
+  "color_scale": [
+    {
+      "people_per_source_cell": 0.1,
+      "rgb": [
+        255,
+        245,
+        210
+      ]
+    },
+    {
+      "people_per_source_cell": 1.0,
+      "rgb": [
+        254,
+        215,
+        140
+      ]
+    },
+    {
+      "people_per_source_cell": 5.0,
+      "rgb": [
+        253,
+        174,
+        97
+      ]
+    },
+    {
+      "people_per_source_cell": 25.0,
+      "rgb": [
+        244,
+        109,
+        67
+      ]
+    },
+    {
+      "people_per_source_cell": 100.0,
+      "rgb": [
+        215,
+        48,
+        39
+      ]
+    },
+    {
+      "people_per_source_cell": 500.0,
+      "rgb": [
+        165,
+        0,
+        38
+      ]
+    },
+    {
+      "people_per_source_cell": 2500.0,
+      "rgb": [
+        103,
+        0,
+        31
+      ]
+    },
+    {
+      "people_per_source_cell": 15000.0,
+      "rgb": [
+        55,
+        0,
+        25
+      ]
+    }
+  ],
+  "limitations": [
+    "This is a low-zoom visualization prototype from the 2000 1 km sample only.",
+    "Average-resampled tile pixels are visual averages, not population totals or density estimates.",
+    "No Android integration, hosted tile endpoint, all-epoch validation or full-pixel audit is implied.",
+    "Transparent output represents zero or NoData and must not be interpreted as a missing-data value of zero."
+  ]
+}
