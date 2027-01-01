@@ -81,3 +81,36 @@ jobs:
             hydrobasins-${{ matrix.code }}-audit.json
           if-no-files-found: warn
           retention-days: 30
+
+  summary:
+    name: 汇总全球区域覆盖矩阵
+    needs: audit
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 下载九区域审计报告
+        uses: actions/download-artifact@v4
+        with:
+          pattern: TimeAtlas-HydroBASINS-*-global-validation
+          path: regional-reports
+          merge-multiple: true
+      - name: 汇总器语法与回归测试
+        run: |
+          python -m py_compile scripts/summarize_hydrobasins_regions.py
+          python -m unittest discover -s scripts -p 'test_summarize_hydrobasins_regions.py' -v
+      - name: 生成全球覆盖矩阵
+        run: python scripts/summarize_hydrobasins_regions.py --input-dir regional-reports --output-dir global-summary
+      - name: 上传全球覆盖矩阵
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroBASINS-global-summary
+          path: global-summary/
+          if-no-files-found: error
+          retention-days: 30
