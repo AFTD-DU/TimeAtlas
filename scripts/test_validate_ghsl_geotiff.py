@@ -36,6 +36,9 @@ class GhslFullRasterScanTests(unittest.TestCase):
 
     def test_detects_negative_valid_pixels(self):
         class NegativeDataset(FakeDataset):
+            height = 1
+            def block_windows(self, band):
+                yield (0, 0), (0, 0, 4, 1)
             def read(self, band, window, masked=True):
                 return np.ma.array([[-1, 1, 2, 3]], mask=[[False, False, False, False]])
         result = scan_all_pixels(NegativeDataset(), np)
@@ -44,6 +47,9 @@ class GhslFullRasterScanTests(unittest.TestCase):
 
     def test_detects_non_finite_valid_pixels(self):
         class NonFiniteDataset(FakeDataset):
+            height = 1
+            def block_windows(self, band):
+                yield (0, 0), (0, 0, 4, 1)
             def read(self, band, window, masked=True):
                 return np.ma.array([[float("nan"), 1, 2, 3]], mask=[[False, False, False, False]])
         result = scan_all_pixels(NonFiniteDataset(), np)
