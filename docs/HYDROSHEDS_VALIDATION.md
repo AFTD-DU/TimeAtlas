@@ -141,3 +141,14 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - 真实输出仍为 20 张 z3—z5 瓦片，范围内读取 179,133 条源河段，预编码 538,978 个瓦片要素实例，最终编码 534,382 个实例；20/20 解码成功，0 个缺失 HYRIV_ID，0 个非线几何。
 - 预编码与最终编码实例数差异来自量化后退化/无法编码的极短几何，分别记录，不把预编码数冒充实际瓦片要素数。
 - 字段定义以官方 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf) 为准。该文档说明每条河段可通过 HYBAS_L12 关联唯一 HydroBASINS L12 子流域，等待最新联查工作流完成验证。
+
+
+## HydroRIVERS ↔ HydroBASINS L12 全量 ID 联查（2027-01-01）
+
+- Workflow：[HydroBASINS 欧洲全要素与河网关联审计](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159545260)，成功；Artifact `TimeAtlas-HydroBASINS-Europe-validation`（3,687 bytes）。
+- 关联键：`HydroRIVERS.HYBAS_L12 = HydroBASINS L12.HYBAS_ID`，使用两个官方欧洲区域 ZIP 的真实字段直接连接，没有空间最近邻猜测。
+- HydroRIVERS：938,544 条河段，938,544 个唯一 HYRIV_ID，0 重复、0 缺失。
+- HydroBASINS L12：137,658 个 HYBAS_ID。
+- 联查结果：0 条河段缺少 HYBAS_L12；0 条 HYBAS_L12 引用未匹配；135,158 个不同子流域至少关联一条河段；2,500 个子流域在该区域 HydroRIVERS 文件中没有对应河段。
+- 两个数据集 CRS 均为 EPSG:4326，报告 valid=true。没有河段的 2,500 个流域不能直接判为错误：HydroRIVERS 依据 10 km² 上游汇水面积或 0.1 m³/s 长期平均自然流量阈值抽取河网，小型河流可能不在数据集中；应保留“该流域无符合 HydroRIVERS 阈值的河段”状态，不虚构河流。
+- 官方 HydroRIVERS 技术文档说明每条河段对应一个 HydroBASINS L12 子流域，且一个子流域可包含零条、一条或多条河段；本次全量 ID 联查与该关系定义吻合。参见 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf)。
