@@ -142,5 +142,26 @@ class ReportTests(unittest.TestCase):
         self.assertIn("总体状态：不完整", markdown)
 
 
+
+class GlobalSamplingTests(unittest.TestCase):
+    def test_region_mapping_covers_non_european_regions(self):
+        self.assertEqual(audit.continent_for_iso("KEN"), "非洲")
+        self.assertEqual(audit.continent_for_iso("IND"), "亚洲")
+        self.assertEqual(audit.continent_for_iso("BRA"), "南美洲")
+        self.assertEqual(audit.continent_for_iso("AUS"), "大洋洲")
+
+    def test_stratified_sampling_selects_largest_country_per_region_and_level(self):
+        records = [
+            {"iso3": "KEN", "level": 3, "adm_unit_count": 40, "geojson_url": "k", "boundary_id": "k3"},
+            {"iso3": "NGA", "level": 3, "adm_unit_count": 80, "geojson_url": "n", "boundary_id": "n3"},
+            {"iso3": "IND", "level": 3, "adm_unit_count": 60, "geojson_url": "i", "boundary_id": "i3"},
+            {"iso3": "BRA", "level": 3, "adm_unit_count": 70, "geojson_url": "b", "boundary_id": "b3"},
+            {"iso3": "KEN", "level": 4, "adm_unit_count": 20, "geojson_url": "k4", "boundary_id": "k4"},
+        ]
+        selected = audit.select_stratified_samples(records, 1)
+        keys = {(item["level"], item["iso3"]) for item in selected}
+        self.assertEqual(keys, {(3, "NGA"), (3, "IND"), (3, "BRA"), (4, "KEN")})
+
+
 if __name__ == "__main__":
     unittest.main()
