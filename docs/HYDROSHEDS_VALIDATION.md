@@ -102,12 +102,12 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 
 ## MVT 真实构建报告
 
-- Workflow: [HydroRIVERS 欧洲区域矢量瓦片原型](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157624002)
+- Workflow: [HydroRIVERS 欧洲区域矢量瓦片原型](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040)
 - Source commit: `12b3cbe5fb555de59aabb7da47a5570e6ef917f5`
-- Artifact: `TimeAtlas-HydroRIVERS-Europe-MVT-preview`（15,955,221 bytes；保留至 2027-01-31）
+- Artifact: `TimeAtlas-HydroRIVERS-Europe-MVT-preview`（21,850,702 bytes；保留至 2027-01-31）
 - WGS84 bbox: `[-5, 42, 25, 60]`；XYZ zoom 3—5；MVT extent 4096。
-- `metadata.json`: 179,133 source features seen in bbox; 20 tile files; 538,978 feature-tile instances.
-- `validation.json`: 20/20 tiles decoded; 534,382 decoded feature instances; protobuf decoding passed.
+- `metadata.json`: 179,133 source features seen in bbox; 20 tile files; 538,978 pre-encode feature-tile instances; 534,382 encoded feature-tile instances.
+- `validation.json`: 20/20 tiles decoded; 534,382 decoded feature instances; all features contain HYRIV_ID and line geometry; protobuf decoding passed.
 - 这只是欧洲中部局部样本的构建和编码验证，不证明全球覆盖、完整拓扑、地图端渲染或逐要素属性查询已通过。
 
 
@@ -131,3 +131,13 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - 审计状态必须区分：`valid=true` 表示结构、ID 与 Pfafstetter/引用关系通过；`geometry_valid=false` 表示原始数据仍存在几何质量警告。没有对原始几何静默执行 make_valid，也没有把源数据“修复后有效”冒充为原始数据有效。
 - 后续处理策略：保留原始几何与审计报告；在单独的渲染/瓦片预处理步骤中评估 Shapely `make_valid`，记录修复前后几何类型、面积变化和失败样本，只有在结果仍为 Polygon/MultiPolygon 且质量检查通过时才可进入展示瓦片；原始属性和源 ID 不得改变。
 - HydroBASINS v1c 技术文档指出其为 15 arc-second HydroSHEDS 派生数据，并明确说明 Pfafstetter 1—12 级编码、NEXT_DOWN/NEXT_SINK/MAIN_BAS 字段语义，以及超过 60°N 区域的基础 DEM 质量限制。参见 [官方技术文档](https://data.hydrosheds.org/file/technical-documentation/HydroBASINS_TechDoc_v1c.pdf)。
+
+
+## HydroRIVERS MVT 官方属性扩展验收（2027-01-01）
+
+- 最新工作流：[run 53159320040](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040)，提交 `5f6948257951da5c4f3f69687a355c41f6a86d55`，成功；Artifact 为 21,850,702 bytes。
+- MVT 属性从最初 7 项扩展为 14 项，按 HydroRIVERS v1.0 技术文档保留：`HYRIV_ID`、`NEXT_DOWN`、`MAIN_RIV`、`HYBAS_L12`、`LENGTH_KM`、`DIST_DN_KM`、`DIST_UP_KM`、`CATCH_SKM`、`UPLAND_SKM`、`ENDORHEIC`、`DIS_AV_CMS`、`ORD_STRA`、`ORD_CLAS`、`ORD_FLOW`。
+- 所有字段定义和单位已写入 `metadata.json`；长度/距离为 km，面积为 km²，平均流量为 m³/s；无单位的 ID/等级/标志字段明确标为 null，而不是臆造单位。
+- 真实输出仍为 20 张 z3—z5 瓦片，范围内读取 179,133 条源河段，预编码 538,978 个瓦片要素实例，最终编码 534,382 个实例；20/20 解码成功，0 个缺失 HYRIV_ID，0 个非线几何。
+- 预编码与最终编码实例数差异来自量化后退化/无法编码的极短几何，分别记录，不把预编码数冒充实际瓦片要素数。
+- 字段定义以官方 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf) 为准。该文档说明每条河段可通过 HYBAS_L12 关联唯一 HydroBASINS L12 子流域，等待最新联查工作流完成验证。
