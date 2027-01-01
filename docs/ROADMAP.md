@@ -189,3 +189,11 @@
 - [x] 修复瓦片最大边界浮点精度问题，并在离线测试中覆盖边界回归。
 - [ ] 完成正式 License Agreement 再分发条款核验；未核验前禁止公开托管衍生瓦片。
 - [ ] MapLibre VectorSource / LineLayer 接入、点选属性、河段上下游与 HydroBASINS 联查。
+
+
+### HydroRIVERS 许可合规门槛（2027-01-01）
+- [x] 找到官方 HydroSHEDS v1.4 Technical Documentation Appendix A License Agreement。
+- [x] 确认允许把数据集成到 Derivative Works 并向 End Users 分发，但必须配套至少同等保护的 EULA。
+- [x] 确认不得将 Licensed Materials 作为 stand-alone product 分发，且须防止未授权复制/分发并显示 Exhibit B 署名。
+- [ ] 为 TimeAtlas 编制并审阅 HydroSHEDS 数据专用 EULA；确认与应用自身开源许可的边界。
+- [ ] 决定安全交付方式（受控瓦片服务或经授权的集成发行），未完成前不公开发布 MVT。
