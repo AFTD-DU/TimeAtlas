@@ -30,6 +30,8 @@ python scripts/inspect_ghsl_s3_inventory.py --xml page-1.xml --xml page-2.xml
 python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 python scripts/validate_ghsl_geotiff.py --epoch 1975 --file ghsl-1975.tif --scan-all --output ghsl-1975-validation.json
 python scripts/validate_ghsl_geotiff.py --epoch 2020 --file ghsl-2020.tif --scan-all --output ghsl-2020-validation.json
+python scripts/validate_ghsl_geotiff.py --epoch 2000 --file ghsl-2000.tif --scan-all --output ghsl-2000-validation.json
+python scripts/validate_ghsl_geotiff.py --epoch 2010 --file ghsl-2010.tif --scan-all --output ghsl-2010-validation.json
 ```
 
 该工具只读取对象清单，不下载栅格、不解析 TIFF、不验证像元值、空间范围或全球覆盖。S3 ETag 可能是 multipart 或其他对象标识，不能冒充 MD5/SHA-256。完整数据验证仍需下载选定样本，检查 GeoTIFF 元数据、坐标参考系、像元大小、NoData、栅格尺寸、有效值范围和空间覆盖。
@@ -54,7 +56,7 @@ python scripts/validate_ghsl_geotiff.py --epoch 2020 --file ghsl-2020.tif --scan
 - [x] 2027-01-01 云端实际抓取 S3 清单：48 个 GeoTIFF 对象、4 种全球配置，每种覆盖 12 个时期；审计报告 Artifact 已保存。
 - [x] 修正解析器对 EPSG:4326 文件名 `3ss` / `30ss` 的识别，区分米与角秒单位。
 - [x] 官方 1 km / 2020 GeoTIFF 样本已下载并完成 SHA-256、CRS、尺寸、分辨率、NoData 与抽样像元检查。文件 283,202,782 bytes；SHA-256 `e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`；ESRI:54009、36082×18000、Float64、1000 m、NoData=-200；512×512 最近邻抽样有 62,240 个有效像元，样本值范围 0—14,823.84375。
-- 2020 与 1975 年 1 km 样本均已纳入全像元扫描工作流；以最新成功 Actions 报告为准。其余 46 个对象、行政区汇总一致性与 Android 实机图层仍待完成。
+- 2020 与 1975 年 1 km 样本已有成功工作流验证记录。当前工作流进一步加入 2000 与 2010 年全像元扫描步骤，需以新一轮 Actions 成功报告确认；在其完成前，不将这两期标记为已验证。其余 44 个对象、行政区汇总一致性与 Android 实机图层仍待完成。
 
 
 ## XYZ PNG 瓦片预览与 Android 接入（开发中）
