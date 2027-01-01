@@ -82,7 +82,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ### 数据与精度说明
 
-全球总览使用 geoBoundaries CGAZ 复合边界，争议区域按该数据集的定义处理；当前托管全球总览服务的元数据显示最后编辑时间为 2024-10-23，因此它是浏览入口，不应被视为 2026 年最新国界快照。进入国家后，行政区数据通过 geoBoundaries gbOpen current API 按需获取。各国 ADM 层级是数据集层级，不等同于各国统一的“省、市、县”；ADM3–ADM5 覆盖取决于国家数据和父级 ID 字段。详见[数据来源与许可](docs/DATA_SOURCES.md)、[机器可读数据目录](docs/data-catalog.json)与[全球数据验证说明](docs/HYDROSHEDS_VALIDATION.md)。
+全球总览使用 geoBoundaries CGAZ 复合边界，争议区域按该数据集的定义处理；当前托管全球总览服务的元数据显示最后编辑时间为 2024-10-23，因此它是浏览入口，不应被视为 2026 年最新国界快照。进入国家后，行政区数据通过 geoBoundaries gbOpen current API 按需获取。各国 ADM 层级是数据集层级，不等同于各国统一的“省、市、县”；ADM3–ADM5 覆盖取决于国家数据和父级 ID 字段。详见[数据来源与许可](docs/DATA_SOURCES.md)、[机器可读数据目录](docs/data-catalog.json)、[全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md)与[全球数据验证说明](docs/HYDROSHEDS_VALIDATION.md)。
 
 ### 已实现（0.8.3 开发版新增）
 
