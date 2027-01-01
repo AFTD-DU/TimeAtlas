@@ -1,6 +1,12 @@
 name: 审计全球 ADM3-ADM5 覆盖率
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/audit_admin_coverage.py"
+      - "scripts/test_admin_coverage.py"
+      - ".github/workflows/admin-coverage.yml"
   schedule:
     - cron: "23 4 * * 1"
   workflow_dispatch:
@@ -33,6 +39,8 @@ jobs:
           python-version: "3.x"
       - name: 检查审计脚本语法
         run: python -m py_compile scripts/audit_admin_coverage.py
+      - name: 运行行政区审计离线回归测试
+        run: python -m unittest discover -s scripts -p 'test_admin_coverage.py' -v
       - name: 审计元数据覆盖率
         if: ${{ github.event_name == 'schedule' || inputs.deep == false }}
         run: python scripts/audit_admin_coverage.py --limit "${{ inputs.limit || 0 }}"
