@@ -87,4 +87,23 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - `scripts/test_hydrorivers_mvt.py` 覆盖 XYZ 边界、Web Mercator 瓦片范围、属性白名单和非法范围。
 - `.github/workflows/hydrorivers-vector-tiles.yml` 将下载官方区域样本、构建瓦片、解码抽样 MVT 并上传 Artifact。
 
-当前状态：脚本、离线测试和工作流已提交；Actions run 尚在排队/执行，尚未验证真实 MVT 输出、瓦片数量和解码结果。尚未发布到 gh-pages，也未接入 Android。HydroRIVERS 产品许可仍需随再分发数据包核对，CI Artifact 暂仅用于内部构建验证。
+当前状态：脚本、离线测试和工作流已提交；Actions run `53157624002` 已成功完成真实 MVT 构建与抽样解码。实际生成 20 张 z3—z5 PBF 瓦片，范围内读取 179,133 条源河段，形成 538,978 个跨瓦片/级别要素实例；20/20 瓦片解码成功，报告中累计解码 534,382 个要素实例。Artifact `TimeAtlas-HydroRIVERS-Europe-MVT-preview` 为 15,955,221 bytes。尚未发布到 gh-pages，也未接入 Android。
+
+
+## HydroRIVERS 产品许可核验补充（2027-01-01）
+
+- 官方 [HydroRIVERS 产品页](https://www.hydrosheds.org/products/hydrorivers) 明确说明：数据可用于 scientific、educational 和 commercial use；但同一段落将 license grants、copyright、redistribution restrictions、attribution 等具体规则指向 HydroSHEDS License Agreement。
+- 官方 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf) 第 7 页 4.1 节再次说明可用于商业/非商业用途，但没有在该段完整列出 License Agreement 的再分发条款。
+- 网站 [Terms of Use](https://www.hydrosheds.org/terms-of-use) 第 16—18 行说明各数据产品适用各自产品页和技术文档中的专门许可；网站材料通用限制不能直接替代数据产品许可。
+- 因此，当前不能简单把 HydroRIVERS 标成 CC BY，也不能仅凭“commercial use”推断允许将转换后的 MVT 镜像到公开服务器。必须取得/核验技术文档引用的完整 License Agreement，确认派生作品、转换、公开托管和向第三方提供访问的许可边界。
+- 在核验完成前，真实 MVT 仅保留在限期 30 天的 GitHub Actions 构建 Artifact（用于工程验证），不发布至 gh-pages、不嵌入 APK、不提供长期公开瓦片服务。
+
+## MVT 真实构建报告
+
+- Workflow: [HydroRIVERS 欧洲区域矢量瓦片原型](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157624002)
+- Source commit: `12b3cbe5fb555de59aabb7da47a5570e6ef917f5`
+- Artifact: `TimeAtlas-HydroRIVERS-Europe-MVT-preview`（15,955,221 bytes；保留至 2027-01-31）
+- WGS84 bbox: `[-5, 42, 25, 60]`；XYZ zoom 3—5；MVT extent 4096。
+- `metadata.json`: 179,133 source features seen in bbox; 20 tile files; 538,978 feature-tile instances.
+- `validation.json`: 20/20 tiles decoded; 534,382 decoded feature instances; protobuf decoding passed.
+- 这只是欧洲中部局部样本的构建和编码验证，不证明全球覆盖、完整拓扑、地图端渲染或逐要素属性查询已通过。
