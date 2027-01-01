@@ -213,3 +213,11 @@
 - [!] 发现 5,482 个源多边形无效（约 1.09%），另有 1 条 L12 SUB_AREA 非正值；保留原始数据，不静默修复。
 - [ ] 评估 make_valid 的几何修复率、类型变化和面积差异，形成单独的可追溯渲染预处理产物。
 - [ ] 完成 HydroRIVERS 的 HYBAS_L12 与 HydroBASINS L12 的全要素 ID 连接验证。
+
+
+### HydroRIVERS MVT 属性扩展（2027-01-01）
+- [x] 将 MVT 属性扩展到官方 14 项：ID、上下游、主河流、流域 ID、河段长度、上下游距离、集水面积、上游面积、内流标志、平均流量和三种河流等级。
+- [x] 字段语义和单位写入 metadata.json。
+- [x] 20/20 瓦片通过 protobuf 解码，534,382 个实际编码实例均包含 HYRIV_ID 与线几何。
+- [ ] 完成 HydroRIVERS.HYBAS_L12 与 HydroBASINS L12.HYBAS_ID 全量连接审计。
+- [ ] 在满足 HydroSHEDS 许可交付要求后接入 Android MapLibre。
