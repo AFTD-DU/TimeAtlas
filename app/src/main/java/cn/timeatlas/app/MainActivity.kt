@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -97,6 +98,14 @@ private fun TimeAtlasApp() {
     val context = LocalContext.current
     val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         .ifBlank { Locale.getDefault().toLanguageTag() }
+    val useNavigationRail = LocalConfiguration.current.screenWidthDp >= 600
+    val navigationItems = listOf(
+        Triple("map", R.string.nav_map, Icons.Filled.Public),
+        Triple("layers", R.string.nav_layers, Icons.Filled.Layers),
+        Triple("timeline", R.string.nav_timeline, Icons.Filled.Timeline),
+        Triple("encyclopedia", R.string.nav_encyclopedia, Icons.Filled.MenuBook),
+        Triple("settings", R.string.nav_settings, Icons.Filled.Settings)
+    )
     val selectedLanguage = languages.firstOrNull {
         currentTag.equals(it.tag, true) || currentTag.startsWith(it.tag.substringBefore('-'), true)
     }?.tag ?: "zh-CN"
@@ -113,33 +122,52 @@ private fun TimeAtlasApp() {
         Scaffold(
             containerColor = Paper,
             bottomBar = {
-                NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
-                    listOf(
-                        Triple("map", R.string.nav_map, Icons.Filled.Public),
-                        Triple("layers", R.string.nav_layers, Icons.Filled.Layers),
-                        Triple("timeline", R.string.nav_timeline, Icons.Filled.Timeline),
-                        Triple("encyclopedia", R.string.nav_encyclopedia, Icons.Filled.MenuBook),
-                        Triple("settings", R.string.nav_settings, Icons.Filled.Settings)
-                    ).forEach { tab ->
-                        NavigationBarItem(
-                            selected = page == tab.first,
-                            onClick = { page = tab.first },
-                            icon = { Icon(tab.third, contentDescription = null, modifier = Modifier.size(21.dp)) },
-                            label = { Text(stringResource(tab.second), fontSize = 10.sp, maxLines = 1) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Sea,
-                                selectedTextColor = Sea,
-                                indicatorColor = Color(0xFFE5F0ED),
-                                unselectedIconColor = Color(0xFF89969A),
-                                unselectedTextColor = Color(0xFF89969A)
+                if (!useNavigationRail) {
+                    NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+                        navigationItems.forEach { tab ->
+                            NavigationBarItem(
+                                selected = page == tab.first,
+                                onClick = { page = tab.first },
+                                icon = { Icon(tab.third, contentDescription = null, modifier = Modifier.size(21.dp)) },
+                                label = { Text(stringResource(tab.second), fontSize = 10.sp, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Sea,
+                                    selectedTextColor = Sea,
+                                    indicatorColor = Color(0xFFE5F0ED),
+                                    unselectedIconColor = Color(0xFF89969A),
+                                    unselectedTextColor = Color(0xFF89969A)
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                Header()
+            Row(Modifier.fillMaxSize().padding(padding)) {
+                if (useNavigationRail) {
+                    NavigationRail(containerColor = Color.White, header = {
+                        Icon(Icons.Filled.Public, contentDescription = null, tint = Sea, modifier = Modifier.padding(vertical = 12.dp).size(25.dp))
+                    }) {
+                        navigationItems.forEach { tab ->
+                            NavigationRailItem(
+                                selected = page == tab.first,
+                                onClick = { page = tab.first },
+                                icon = { Icon(tab.third, contentDescription = null, modifier = Modifier.size(21.dp)) },
+                                label = { Text(stringResource(tab.second), fontSize = 10.sp, maxLines = 1) },
+                                alwaysShowLabel = true,
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = Sea,
+                                    selectedTextColor = Sea,
+                                    indicatorColor = Color(0xFFE5F0ED),
+                                    unselectedIconColor = Color(0xFF89969A),
+                                    unselectedTextColor = Color(0xFF89969A)
+                                )
+                            )
+                        }
+                    }
+                }
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Header()
                 when (page) {
                     "map" -> {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -316,6 +344,7 @@ private fun TimeAtlasApp() {
                     else -> SettingsPage(selectedLanguage) { tag ->
                         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                     }
+                }
                 }
             }
         }
