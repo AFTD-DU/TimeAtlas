@@ -91,4 +91,15 @@
     <string name="layer_ghsl">GHSL 과거 인구(2020 미리보기)</string>
     <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1km 샘플 · 낮은 확대 수준의 시각적 미리보기 전용입니다. 값은 원본 픽셀 인구수의 평균이며 인구 밀도나 지역 총계가 아닙니다.</string>
     <string name="ghsl_attribution">데이터: JRC GHSL GHS-POP R2023A(2020, 1km) · CC BY 4.0. 샘플 미리보기이며 확대 수준 0~4만 지원합니다.</string>
+    <string name="layer_group_basemap">기본 지도</string>
+    <string name="layer_group_nature">자연지리</string>
+    <string name="layer_group_population">인구</string>
+    <string name="layer_group_human">인문·역사</string>
+    <string name="layer_status_base">기본 레이어</string>
+    <string name="layer_status_on">사용 중</string>
+    <string name="layer_status_available">사용 가능</string>
+    <string name="layer_status_preview">미리보기 데이터</string>
+    <string name="layer_status_point">지점 조회</string>
+    <string name="layer_status_planned">개발 중</string>
+    <string name="layer_status_reference">참고 레이어</string>
 </resources>
