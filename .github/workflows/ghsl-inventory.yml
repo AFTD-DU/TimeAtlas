@@ -71,7 +71,7 @@ jobs:
           publish_dir: ./ghsl-publish
           destination_dir: ghsl
           keep_files: true
-          commit_message: "发布 GHSL 2020 1km XYZ 预览瓦片"
+          commit_message: "发布 GHSL 四期 1km XYZ 历史人口预览瓦片"
       - name: 上传清单、样本和瓦片原型报告
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,7 +83,6 @@ jobs:
             ghsl-1975-validation.json
             ghsl-2000-validation.json
             ghsl-2010-validation.json
-            ghsl-tile-build.json
             ghsl-multiyear-xyz-preview.zip
             ghsl-1975-tile-build.json
             ghsl-2000-tile-build.json
