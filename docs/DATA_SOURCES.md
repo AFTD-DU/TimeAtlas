@@ -156,88 +156,15 @@
 - 状态：0.8.1 起已接入点位查询；全球人口栅格渲染瓦片仍未完成，不能将点位查询描述为全球人口热力图。
 
 ### GHSL GHS-POP R2023A 历史人口栅格
-- 数据：European Commission Joint Research Centre 的 GHS-POP R2023A，全球人口栅格，1975—2030 年、五年间隔；提供 100 m、1 km、3 arc-second、30 arc-second 等分辨率/坐标系统组合。
-- 数据值：每个栅格单元的人口数；2025 与 2030 属于短期空间显式预测，不应与历史估算混为实测人口。
-- 许可：JRC 标注可在注明来源的条件下复用；GHSL 数据目录及数据包需保留具体产品版本和引用。产品 DOI：10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE。
-- 官方产品页：https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php；下载向导：https://human-settlement.emergency.copernicus.eu/downloadWizard.php。
-- 状态：数据产品和年份范围已核验；应用尚未完成全球栅格切片、瓦片服务、时间滑块联动与历史年份地图渲染。全球 100 m 文件体量较大，实施时优先评估 1 km/低分辨率全球瓦片与局部高分辨率按需加载。
+- 数据：European Commission Joint Research Centre 的 GHS-POP R2023A，1975—2020 年每五年估算，2025 与 2030 为短期空间显式预测。
+- 数据值：每个栅格单元的居住人口数（people per cell），不是人口密度；不得把像元数值标为人/km²。
+- 分辨率/坐标系：官方提供 100 m、1 km、3 arc-second、30 arc-second 等组合，但不是每个组合都对所有产品时期可用；EPSG:54009 为 World Mollweide，EPSG:4326 为 WGS84。
+- 许可：AWS Open Data Registry 标注 CC BY 4.0；保留 European Commission/JRC 署名和数据集引用。DOI：10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE。
+- 官方产品页：https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php；官方下载向导：https://human-settlement.emergency.copernicus.eu/download.php?ds=pop。
+- 公共数据访问：AWS Open Data Registry https://registry.opendata.aws/ghs-pop/；S3 前缀 `s3://jrc-ghsl/ghs-pop/`，区域 `eu-central-1`，支持匿名列目录/下载。
+- 仓库工具：`scripts/inspect_ghsl_s3_inventory.py` 可检查官方 S3 对象清单的时期、坐标系、分辨率和版本，不下载栅格。详见 [GHSL 数据清单与下载验证](GHSL_VALIDATION.md)。
+- 状态：官方产品、许可与公开 S3 入口已核验；对象清单和实际栅格内容尚待运行验证，尚未接入 Android。
 
-## 独立水文专题数据（已核验，尚未完成应用级矢量瓦片）
-- HydroRIVERS v1：全球约 850 万河段，纳入条件为集水面积至少 10 km² 或平均流量至少 0.1 m³/s；包含河段长度、河流级别、上游距离及估算流量等属性。不是所有季节性小溪的完整清单。官方页：https://www.hydrosheds.org/products/hydrorivers。
-- HydroLAKES v1：全球约 140 万湖泊/水库，最小面积约 10 ha，含面积、岸线长度及估算水深/蓄水量等属性；CC BY 4.0。官方页：https://www.hydrosheds.org/products/hydrolakes。
-- HydroBASINS：全球分级嵌套流域多边形，编码支持上下游拓扑关系。官方页：https://www.hydrosheds.org/products/hydrobasins。
-- HydroSHEDS 不同产品的许可条件并非完全相同，必须按各产品页和随数据附带的许可文件分别核验；不得把某一子产品的 CC BY 许可套用于全部产品。官方 FAQ：https://www.hydrosheds.org/faq。
-- 状态：当前应用仍只有 OSM 底图水体和 Esri 全球水文参考栅格；HydroRIVERS/HydroLAKES/HydroBASINS 原始矢量的地图切片、属性查询、流域上下游检索均未完成。
-
-## 语言空间分布与民族数据的边界
-- Glottolog 5.4 `languages_and_dialects_geo.csv` 提供有坐标的语言/方言参考点，CC BY 4.0；点位不代表连续语言领土、实际使用人口或语言活力。官方页：https://glottolog.org/download。
-- Glottography 的 Asher & Moseley 2007 世界语言区域数据提供当代和传统语言使用区域集合，CC BY 4.0；数据是学术地图数字化和整理成果，传统区域在部分宏区使用当代区域作代理，必须在界面标注其推定/代理性质。来源：https://github.com/Glottography/asher2007world。
-- 语言区域、语言位置点、民族自我认同分类、人口普查统计是不同数据对象。不得以语言分布面替代民族分布，也不得将行政区人口总量冒充族群人口。
-- 状态：当前已接入 Glottolog 语言位置点；全球语言区域多边形与民族统计人口尚未集成。民族数据需逐国采用可追溯普查/学术来源并显示分类年份与统计口径。
-
-## CShapes 2.0 近现代历史疆域（当前时间轴数据链路）
-
-- 原始数据：ETH Zurich / International Conflict Research 的 CShapes 2.0，官方数据包与代码本入口：https://icr.ethz.ch/data/cshapes/。
-- 当前在线读取：ldproxy demonstration deployment 的 CShapes OGC API（https://demo.ldproxy.net/cshapes），按 `datetime=YYYY-01-01` 请求对应日期有效的边界。该服务明确标注为示范部署，不是 ETH Zurich 的官方托管 SLA；若服务停用，客户端应提示数据服务不可用，后续优先迁移到自有数据服务或经许可处理的官方数据包。
-- CShapes 2.0 属性语义以官方代码本为准：`fid` 是要素唯一编号，`statename` 是国家/属地名称，`startdate` / `enddate` 表示该记录的有效时期；`status` 区分独立国家、殖民地、保护国、租借地和占领地等政治状态。不得把所有面都解释为独立主权国家。
-- 地图标签和点击详情使用 `statename`，要素高亮使用 `fid`。客户端不应使用未经代码本确认的通用字段名 `name`。
-- 数据范围 1886—2019；数据记录的是法理边界/政治地位编码，不等于每个地点的实际军事控制范围。CShapes 2.0 许可 CC BY-NC-SA 4.0，非商业、署名、相同方式共享要求须遵守。
-- 参考：CShapes 2.0 Codebook（字段定义）；ldproxy 数据集说明（有效日期过滤和服务来源）。该在线接口是访问方式，数据本体仍归属于 CShapes 2.0，不应把示范服务当成数据生产机构。
-
-## 历史疆域数据的时间与许可
-- CShapes 2.0：独立国家和属地边界，主体覆盖 1886—2019；CShapes-Europe 扩展可追溯至 1816。它不是古代王朝、帝国或所有历史政治实体的完整疆域库。
-- 许可：CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）；如果 TimeAtlas 未来采用商业分发、收费功能或不兼容的再分发方式，必须先获得许可兼容性审查或选择替代数据。
-- 官方项目与许可：https://icr.ethz.ch/data/cshapes/；CRAN 包说明：https://cran.r-project.org/web/packages/cshapes/index.html。
-- 状态：数据范围和许可已核验；尚未下载并转成应用可用的历史边界瓦片，也尚未与时间轴联动。每个年份应显示数据有效期、边界编码体系及缺失/争议说明。
-
-## Copernicus DEM 与环境数据
-- Copernicus DEM GLO-30 / GLO-90：全球 30 m / 90 m 数字表面模型（DSM），包含建筑、基础设施和植被，不等同于去除地物后的裸地 DTM；数据主要采集于 2011—2015 年，存在部分区域访问/公开覆盖差异。
-- 官方入口：https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM；GLO-30 公众许可：https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf。
-- 状态：当前应用仅有 Esri World Hillshade 阴影图像，不提供真实高程值查询；Copernicus DEM 的 COG/瓦片接入、点位高程查询、坡度/坡向派生专题尚未完成。
-- NASA POWER 气候常年值已支持点位查询；其指标代表时期、空间分辨率与适用范围因参数而异，不能当作实时天气或地面气象站实测。
-
-## 数据瓦片化实施规范
-- 人口栅格：先处理数据投影、NoData、像元统计单位与色带，再生成 Web Mercator XYZ/PMTiles 或支持范围请求的 COG 服务；瓦片元数据必须携带数据年份、版本、分辨率、单位、色带和许可署名。
-- 水文矢量：按 zoom 层级简化几何并生成 MVT/PMTiles；属性查询必须返回原始产品 ID、字段、版本和许可；河段上下游与 HydroBASINS 的共享 ID 关联应保留。
-- 历史边界：以有效时间区间而不是单一年份标签表达，处理边界变更日期、争议区和缺失年份；时间轴只显示数据源实际支持的年份。
-- Android 客户端不得一次下载全球原始 GeoTIFF/GeoDatabase；采用视野内瓦片、缓存上限、网络失败提示和图层关闭后停止请求。
-
-## 0.8.2 应用可见功能修正
-
-- geoBoundaries 全球行政区探索现可从主地图页直接进入；国家选择后按该国数据覆盖加载 ADM1—ADM5，父子关系以 shapeID / ADM{n}_ID 字段匹配。没有覆盖的层级明确显示无数据，不推测补齐。
-- 城市和城镇通过 Nominatim 地点搜索，搜索结果不是全球统一城市行政区边界数据；返回条目按 addresstype 优先分类。
-- CShapes 2.0 时间轴服务：`https://demo.ldproxy.net/cshapes/collections/boundary/items?datetime={YYYY}-01-01&limit=1000&f=json`，使用 `fid` 唯一 ID、`name` 名称属性；有效年份 1886—2019。数据源页面说明其为国家核心疆域，并标注 CC BY-NC-SA 4.0。仅限非商业用途，并须遵守署名与相同方式共享要求。来源：https://icr.ethz.ch/data/cshapes/；API 说明：https://github.com/ldproxy/demo/blob/main/doc/cshapes.md。
-- 语言设置页使用纵向滚动容器；新增启动器矢量图标。
-- 地图快捷入口让国家目录、国家 ADM 边界和下级行政区探索不再隐藏在百科子页内。
-
-
-## 2027-01-01 数据状态校正与实现约束
-
-- **CShapes 2.0 已在 0.8.2 时间轴中接入**：HistoricalTimeline.kt 直接请求按 datetime 过滤的 OGC API Features，并在应用内展示返回 GeoJSON。它不是待接入的纯数据源；但仅覆盖 1886—2019 年独立国家和属地，不代表古代王朝/帝国疆域。数据许可仍为 CC BY-NC-SA 4.0，商业用途须另行评估。
-- **GHSL GHS-POP**：官方 R2023A 提供 1975—2030 年、五年间隔人口栅格；公开下载页面支持按瓦片选择，不能把“可下载”误当成现成 XYZ 瓦片服务。全球 100 m 处理成本高，开发顺序应先做 1 km 全球原型，再做 100 m 局部细节。
-- **HydroSHEDS**：HydroRIVERS v1 约 850 万河段、HydroLAKES v1 约 140 万湖泊/水库、HydroBASINS 多级嵌套流域。全球原始矢量不可直接一次性塞入 Android；必须按区域/缩放级别切片或使用可按需读取的归档格式。各产品许可分别遵循官方产品页与随附协议。
-- **Copernicus DEM**：GLO-30 Public 并非全球每个地区都完整公开；GLO-90 覆盖更广。Copernicus DEM 是 DSM，含建筑/植被表面影响。CDSE 文档说明部分 30 m 在线服务受授权用户类别限制，故优先验证公开 GLO-90 数据链路。
-- **民族空间数据**：GeoEPR 描述政治相关族群的定居范围及相关政治变量，数据覆盖 1946—2023，CC BY-NC-SA 4.0；它不提供全球全体人口普查式族群人数，也不适合直接推算各多民族地区人口占比。其多边形无法表达混居和局部多样性。族群人数必须来自对应国家/地区官方人口普查或可靠统计表，保留原分类与年份。
-- **语言区域**：Glottography 的 Asher & Moseley 世界语言区域数字化数据（6,992 个语言区域，CC BY 4.0）可作为语言区域候选；其内容是对 Atlas 地图的数字化，不等同于当代人口普查，也不能替代民族分布。
-- **古代疆域**：不使用现代国界或语言分布反推古代疆域。每个政权实体应记录名称、别名、起止时间、史料/学术出处、边界类型（核心控制/声称/势力范围/不确定）、几何精度和置信等级；多来源冲突时并列展示，不强行合并为单一“准确疆界”。
-- **设备测试限制**：GitHub Actions 只验证资源结构与 APK 编译，无法代替真实 Android 设备触控、地图渲染、内存和网络验收。需要实体设备或可复现的云设备测试结果后才能标记实机通过。
-
-
-## Copernicus DEM GLO-90 点位查询（0.8.3 开发）
-- Android 地点详情面板新增单点高程查询，调用 Open-Meteo Elevation API（`/v1/elevation`），该服务明确基于 Copernicus DEM 2021 GLO-90，约 90 m 分辨率，返回米制高程。
-- 必须同时署名 Copernicus 与 Open-Meteo；应用明确说明这是 DSM（数字表面模型），建筑与植被会影响数值，不等同于裸地 DTM。
-- 当前只实现坐标点查询，不是地图高程栅格图层，不提供坡度/坡向，也不代表已完成原生 DEM 瓦片化。
-- API 文档：https://open-meteo.com/en/docs/elevation-api
-
-
-## GHSL GHS-POP 公共对象存储补充核验（2027-01-01）
-- AWS Open Data Registry 已登记匿名可读 S3 前缀：`s3://jrc-ghsl/ghs-pop/`，区域 `eu-central-1`，无需 AWS 账号即可用 `aws s3 ls --no-sign-request` 查看对象。该存储包含全球人口栅格产品，支持 100 m/1 km Mollweide 及 WGS84 3/30 arc-second 规格，时间范围 1975—2030、五年间隔。
-- 适合 TimeAtlas 第一阶段全球原型的是 WGS84 30 arc-second（约 1 km）数据；100 m 全球数据体量更大，需分区和视野级服务化。
-- WFP Source Cooperative 另有 GHSL 2025 epoch 的 3 arc-second COG 瓦片集合（348 个 10°×10°瓦片），其当前集合范围为纬度 -60.9° 至 89.1°，且只包含 2025 投影年；不能把它当作完整 1975—2030 历史全球覆盖。
-- 以上是已核验的下载/托管路径，不代表 TimeAtlas 已接入 GHSL。仍需建立可重复的数据下载、瓦片化、托管和 Android 年份切换链路。
-
-
-## 史前至现代历史数据（2027-01-01 纳入规划；尚未表示为应用已接入）
 
 ### 长时段历史人口
 - **HYDE 3.3（优先接入候选）**：PBL Netherlands Environmental Assessment Agency / Utrecht University，覆盖 10000 BCE—2023 CE，约 5 arc-minute 全球栅格；包含总人口、城市/农村人口、人口密度及土地利用。属于历史模型重建，不是逐年普查；时间步长因时期而异，必须读取产品元数据，不可假设每年都有独立栅格。许可状态暂未解决：官方 HYDE 3.3 模型 README 声明 CC BY 3.0；OWID 快照元数据标为 CC BY 4.0；另有第三方索引将 DOI 权利字段列为 CC BY-NC-SA 4.0。DOI 页面自动访问受限，人工核验 DOI 记录及下载包随附许可文件前，不打包、不再分发。官方模型 README 说明栅格文件名形如 `popc_<yr>.asc`，纪元需结合 `yearBC_pop.zip` / `yearAD_pop.zip` 包名识别。

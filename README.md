@@ -65,7 +65,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 - ADM3–ADM5 全球覆盖率和父级关联质量报告（已加入每周自动审计；接口异常时明确标记为不完整并保留报告，真实覆盖率仍待首次成功运行确认）。
 - 国家/地区完整详情页、边界差异对照和争议区域专题说明。
-- 全球人口热力图、GHSL 1975—2030 历史人口栅格地图，以及县市级人口统计与专题地图。
+- 全球人口热力图、GHSL 1975—2030 历史人口栅格地图，以及县市级人口统计与专题地图。GHSL 官方公共 S3 数据入口已核验，并新增对象清单检查工具；栅格样本验证和 Android 图层尚未完成。
 - 全球民族空间分布及族群人口统计（须逐国核对普查分类、年份与空间精度）；语言区域数据仍须与民族统计严格区分。
 - Copernicus DEM GLO-90 单点高程查询已进入 0.8.3 开发版；全球高程栅格图层、坡度/坡向仍未完成。当前 Esri Hillshade 只是阴影图像。
 - HydroRIVERS / HydroLAKES / HydroBASINS 独立专题数据的地图切片、要素属性查询和上下游/流域关联（当前河流、湖泊仍来自底图及 Esri 参考栅格）。
@@ -130,4 +130,4 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ## 后续开发计划
 
-完整阶段目标、当前执行队列与验收标准见 [TimeAtlas 项目总计划](docs/PROJECT_PLAN.md)。水文数据检查规范见 [HydroSHEDS / HydroATLAS 验证文档](docs/HYDROSHEDS_VALIDATION.md)。路线图中的勾选状态以实际代码与数据集成为准。
+完整阶段目标、当前执行队列与验收标准见 [TimeAtlas 项目总计划](docs/PROJECT_PLAN.md)。水文数据检查规范见 [HydroSHEDS / HydroATLAS 验证文档](docs/HYDROSHEDS_VALIDATION.md)，人口数据清单规范见 [GHSL 验证文档](docs/GHSL_VALIDATION.md)。路线图中的勾选状态以实际代码与数据集成为准。

@@ -142,3 +142,10 @@
 ## 发布策略
 
 当前阶段不以发布新版本为目标。只有当一个可见功能完成数据验证、Android 集成、测试和文档同步后，才考虑更新版本。Debug APK 仅作为构建验证和体验产物，不等同于正式发布版本。
+
+
+## GHSL 数据接入新进展（2027-01-01）
+- 已核验 JRC GHS-POP R2023A 官方产品页和 AWS Open Data Registry；官方公共 S3 前缀为 `s3://jrc-ghsl/ghs-pop/`，位于 `eu-central-1`，可匿名列目录。
+- 数据许可按 AWS Open Data Registry 标注 CC BY 4.0，保留 JRC 署名与引用；GHS-POP 的值是每格人口数，不是人口密度；2025/2030 是短期预测。
+- 已新增 `scripts/inspect_ghsl_s3_inventory.py` 与离线测试，可分页读取 S3 对象目录并核验文件名中的时期/CRS/分辨率/版本。
+- 尚未执行完整 S3 目录抓取、GeoTIFF 样本下载或 Android 栅格接入；不将对象目录核验冒充栅格内容验证。

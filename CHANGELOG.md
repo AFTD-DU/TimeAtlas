@@ -1,3 +1,11 @@
+## 未发布工程进展（2027-01-01，GHSL 数据工程）
+- 核验 JRC GHS-POP R2023A 官方数据页与 AWS Open Data Registry：1975—2020 年每五年估算，2025/2030 为短期预测；值为每格人口数。
+- 确认官方公共 S3 前缀 `s3://jrc-ghsl/ghs-pop/`（eu-central-1）可匿名列目录，AWS Open Data Registry 标注 CC BY 4.0，须保留 JRC 署名与引用。
+- 新增 `scripts/inspect_ghsl_s3_inventory.py`，支持 S3 ListObjectsV2 分页、文件名时期/CRS/分辨率/版本识别、时期缺口报告；明确不将 ETag 当作 MD5/SHA-256。
+- 新增 5 项离线测试，覆盖文件名解析、XML 命名空间、时期统计和分页标记。
+- 新增 `docs/GHSL_VALIDATION.md`，说明真实栅格验证门槛与 Android 接入策略。
+- 尚未抓取完整目录、下载 GeoTIFF 样本或集成 Android 图层；不发布新版本。
+
 ## 未发布工程进展（2027-01-01，CI 与项目计划）
 - 检查最近两次 HydroSHEDS 工程提交的 GitHub Actions：run 53113178341（commit 149eed66）与 run 53113237505（commit 0d5d0eee）均完成成功；Android Debug APK 编译和 Artifact 上传步骤均成功。
 - 两个构建产物均已生成，Artifact 名称为 TimeAtlas-debug-apk，保留期至 2027-01-31；它们是 Debug 构建产物，不代表新版本发布。

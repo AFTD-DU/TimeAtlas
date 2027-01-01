@@ -39,10 +39,10 @@
       "coverage": "1975-2030 in five-year epochs",
       "resolution": "100 m and coarser options; combinations vary",
       "value": "people per grid cell",
-      "license": "European Commission reuse with attribution",
+      "license": "CC BY 4.0 (AWS Open Data Registry); preserve European Commission/JRC attribution and dataset citation.",
       "url": "https://registry.opendata.aws/ghs-pop/",
-      "caveat": "Not integrated in Android. Public S3 source is downloadable data, not a ready-made XYZ tile endpoint. WFP Source Cooperative COG mirror currently lists only the 2025 epoch and latitude extent -60.9 to 89.1; do not treat it as the complete historical series.",
-      "access": "Public anonymous S3: s3://jrc-ghsl/ghs-pop/ (eu-central-1); 30 arc-second WGS84 and 1 km/100 m Mollweide products, 1975-2030 every five years."
+      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. Available CRS/resolution combinations vary. Public S3 listing is an access path, not proof that every epoch/profile has complete global coverage. Android integration and raster validation remain pending.",
+      "access": "Public anonymous S3 listing/download: s3://jrc-ghsl/ghs-pop/ (eu-central-1); official product epochs 1975-2030 every five years. Repository inventory script inspects object keys without downloading rasters."
     },
     {
       "id": "hydrorivers_v1",
