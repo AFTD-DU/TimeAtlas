@@ -46,7 +46,7 @@ class DeepCheckTests(unittest.TestCase):
         ]
         result = audit.deep_check(self.record())
         self.assertEqual(result["deep_status"], "parent_linkage_not_documented")
-        self.assertEqual(result["parent_ids_matching_parent_layer"], 0)
+        self.assertIsNone(result["parent_ids_matching_parent_layer"])
 
     @patch.object(audit, "fetch_json")
     def test_parent_layer_404_is_unavailable_not_generic_error(self, fetch):
