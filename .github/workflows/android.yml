@@ -28,7 +28,7 @@ jobs:
         run: |
           python scripts/check_locales.py
           python scripts/check_data_catalog.py
-          python -m py_compile scripts/audit_admin_coverage.py scripts/test_admin_coverage.py scripts/check_data_catalog.py scripts/inspect_hyde_archive.py scripts/test_hyde_archive.py scripts/inspect_hydrosheds_archive.py scripts/test_hydrosheds_archive.py scripts/audit_hydrobasins.py scripts/test_audit_hydrobasins.py scripts/inspect_ghsl_s3_inventory.py scripts/test_ghsl_s3_inventory.py scripts/build_ghsl_xyz_tiles.py scripts/test_ghsl_xyz_tiles.py
+          python -m py_compile scripts/audit_admin_coverage.py scripts/test_admin_coverage.py scripts/check_data_catalog.py scripts/inspect_hyde_archive.py scripts/test_hyde_archive.py scripts/inspect_hydrosheds_archive.py scripts/test_hydrosheds_archive.py scripts/audit_hydrobasins.py scripts/test_audit_hydrobasins.py scripts/audit_hydrorivers_hydrobasins_join.py scripts/test_audit_hydrorivers_hydrobasins_join.py scripts/inspect_ghsl_s3_inventory.py scripts/test_ghsl_s3_inventory.py scripts/build_ghsl_xyz_tiles.py scripts/test_ghsl_xyz_tiles.py
           python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: 配置 Java 17
         uses: actions/setup-java@v4
