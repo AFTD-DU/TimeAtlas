@@ -118,4 +118,10 @@
 <string name="history_no_data">Tiada sempadan sejarah dipulangkan bagi tahun ini. Semak sambungan atau pilih tahun lain.</string>
 <string name="history_selected">Entiti dipilih: %1$s</string>
 <string name="history_error">Gagal memuatkan sempadan sejarah: %1$s</string>
+<string name="elevation_title">Ketinggian Copernicus DEM</string>
+<string name="elevation_button">Semak ketinggian di sini</string>
+<string name="elevation_loading">Sedang mendapatkan ketinggian…</string>
+<string name="elevation_result">Ketinggian permukaan: %1$s m (GLO-90, resolusi kira-kira 90 m)</string>
+<string name="elevation_error">Data ketinggian tidak tersedia. Semak sambungan atau cuba lagi kemudian.</string>
+<string name="elevation_attribution">Data: Copernicus DEM GLO-90 (2021) melalui Open-Meteo Elevation API. DSM merangkumi bangunan dan tumbuh-tumbuhan.</string>
 </resources>
