@@ -170,3 +170,13 @@
 - [ ] 建立 UI 截图/Compose 自动化测试，并在真实 Android 设备验收。
 
 设计参考与组件规范见 `docs/UI_DESIGN.md`。
+
+
+## HydroRIVERS MVT 区域原型（2027-01-01）
+
+- [x] 新增官方欧洲 HydroRIVERS Shapefile ZIP → XYZ MVT/PBF 构建器（限定 bbox、z3—z5）。
+- [x] 保留 HYRIV_ID / NEXT_DOWN / HYBAS_L12 等查询关联字段，并建立离线测试。
+- [x] 新增独立 Actions 构建和解码抽样工作流。
+- [ ] 完成真实样本构建与 MVT 解码验收。
+- [ ] MapLibre Android 渲染、点选属性和流域关联查询。
+- [ ] 完成许可审查后再决定公开托管。
