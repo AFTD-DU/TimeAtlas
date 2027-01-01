@@ -149,6 +149,9 @@ class GlobalSamplingTests(unittest.TestCase):
         self.assertEqual(audit.continent_for_iso("IND"), "亚洲")
         self.assertEqual(audit.continent_for_iso("BRA"), "南美洲")
         self.assertEqual(audit.continent_for_iso("AUS"), "大洋洲")
+        self.assertEqual(audit.continent_for_iso("PRI"), "北美洲")
+        self.assertEqual(audit.continent_for_iso("GUF"), "南美洲")
+        self.assertEqual(audit.continent_for_iso("REU"), "非洲")
 
     def test_stratified_sampling_selects_largest_country_per_region_and_level(self):
         records = [
