@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hydrobasins-sample-\${{ github.ref }}
+  group: hydrobasins-sample-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
