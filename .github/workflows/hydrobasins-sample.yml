@@ -61,10 +61,14 @@ jobs:
           Path("hydrobasins-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
+      - name: 安装几何审计依赖
+        run: python -m pip install --upgrade fiona shapely
+      - name: 全要素几何、ID 与 Pfafstetter 层级审计
+        run: python scripts/audit_hydrobasins.py hybas_eu_lev01-12_v1c.zip --output hydrobasins-audit.json
       - name: 上传检查报告
         uses: actions/upload-artifact@v4
         with:
           name: TimeAtlas-HydroBASINS-Europe-validation
-          path: hydrobasins-report.json
+          path: |\n            hydrobasins-report.json\n            hydrobasins-audit.json
           if-no-files-found: error
           retention-days: 30
