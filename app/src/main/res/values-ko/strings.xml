@@ -130,4 +130,7 @@
 <string name="catalog_license_text">라이선스 세부 정보: %1$s</string>
 <string name="catalog_access_mode">접근 방식: %1$s</string>
 <string name="catalog_checksum_state">체크섬 상태: %1$s</string>
+
+<string name="layer_ghsl_year">GHSL 과거 인구 연도</string>
+<string name="layer_ghsl_year_desc">전체 래스터 검사를 완료하고 미리보기 타일이 게시된 연도만 선택할 수 있습니다.</string>
 </resources>
