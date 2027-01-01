@@ -87,7 +87,7 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - `scripts/test_hydrorivers_mvt.py` 覆盖 XYZ 边界、Web Mercator 瓦片范围、属性白名单和非法范围。
 - `.github/workflows/hydrorivers-vector-tiles.yml` 将下载官方区域样本、构建瓦片、解码抽样 MVT 并上传 Artifact。
 
-当前状态：脚本、离线测试和工作流已提交；Actions run `53157624002` 已成功完成真实 MVT 构建与抽样解码。实际生成 20 张 z3—z5 PBF 瓦片，范围内读取 179,133 条源河段，形成 538,978 个跨瓦片/级别要素实例；20/20 瓦片解码成功，报告中累计解码 534,382 个要素实例。Artifact `TimeAtlas-HydroRIVERS-Europe-MVT-preview` 为 15,955,221 bytes。尚未发布到 gh-pages，也未接入 Android。
+当前状态：脚本、离线测试和工作流已提交；最新 Actions run `53159320040` 已成功完成真实 MVT 构建与全瓦片解码。实际生成 20 张 z3—z5 PBF 瓦片，范围内读取 179,133 条源河段，预编码 538,978 个跨瓦片/级别要素实例，最终编码 534,382 个实例；20/20 瓦片解码成功，0 个缺失 HYRIV_ID、0 个非线几何。Artifact `TimeAtlas-HydroRIVERS-Europe-MVT-preview` 为 21,850,702 bytes，保留 14 项官方属性。尚未发布到 gh-pages，也未接入 Android。
 
 
 ## HydroRIVERS 产品许可核验补充（2027-01-01）
