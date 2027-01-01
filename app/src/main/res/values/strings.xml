@@ -74,4 +74,18 @@
 <string name="elevation_result">地表高程：%1$s 米（GLO-90，约 90 米分辨率）</string>
 <string name="elevation_error">高程数据暂不可用，请检查网络或稍后重试。</string>
 <string name="elevation_attribution">数据：Copernicus DEM GLO-90（2021）· Open-Meteo Elevation API。DSM 包含建筑与植被影响。</string>
+    <string name="era_bce">公元前</string>
+    <string name="era_ce">公元</string>
+    <string name="year_input_label">年份</string>
+    <string name="year_input_hint">输入数字</string>
+    <string name="year_go">跳转</string>
+    <string name="year_invalid">请输入 1 至 %1$d 之间的年份</string>
+    <string name="era_prehistory">史前</string>
+    <string name="era_ancient">古代</string>
+    <string name="era_medieval">中世纪</string>
+    <string name="era_early_modern">近代</string>
+    <string name="era_modern">现代</string>
+    <string name="year_bce">公元前 %1$d 年</string>
+    <string name="year_ce">公元 %1$d 年</string>
+    <string name="history_pending_desc">时间轴支持公元前10000年至公元2023年。当前 CShapes 国家疆域仅覆盖1886—2019年；古代疆域和 HYDE 历史人口栅格尚未接入。</string>
 </resources>
