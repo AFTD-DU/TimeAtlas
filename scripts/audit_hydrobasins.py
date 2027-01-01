@@ -37,7 +37,7 @@ def parent_pfaf_code(value):
     return code[:-1]
 
 
-def audit_archive(archive_path: str) -> dict:
+def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
     import fiona
     from shapely.geometry import shape
     from shapely.validation import explain_validity
@@ -45,7 +45,8 @@ def audit_archive(archive_path: str) -> dict:
 
     report = {
         "archive": Path(archive_path).name,
-        "product": "HydroBASINS v1c Europe Standard",
+        "product": f"HydroBASINS v1c {region.upper()} Standard",
+        "region_code": region.lower(),
         "levels": [],
         "errors": [],
         "warnings": [],
@@ -217,9 +218,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", help="official HydroBASINS regional Shapefile ZIP")
     parser.add_argument("--output", default="hydrobasins-audit.json")
+    parser.add_argument("--region", default="unspecified", help="HydroBASINS region code: af/ar/as/au/eu/gr/na/sa/si")
     args = parser.parse_args()
     try:
-        report = audit_archive(args.archive)
+        report = audit_archive(args.archive, args.region)
     except Exception as exc:
         report = {"valid": False, "errors": [f"{type(exc).__name__}: {exc}"]}
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
