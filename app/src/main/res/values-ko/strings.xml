@@ -74,4 +74,18 @@
 <string name="elevation_result">지표면 고도: %1$s m (GLO-90, 약 90 m 해상도)</string>
 <string name="elevation_error">고도 데이터를 사용할 수 없습니다. 연결을 확인하거나 나중에 다시 시도하세요.</string>
 <string name="elevation_attribution">데이터: Open-Meteo Elevation API를 통한 Copernicus DEM GLO-90(2021). DSM에는 건물과 식생이 포함됩니다.</string>
+    <string name="era_bce">기원전</string>
+    <string name="era_ce">서기</string>
+    <string name="year_input_label">연도</string>
+    <string name="year_input_hint">연도 입력</string>
+    <string name="year_go">이동</string>
+    <string name="year_invalid">1~%1$d 사이의 연도를 입력하세요</string>
+    <string name="era_prehistory">선사</string>
+    <string name="era_ancient">고대</string>
+    <string name="era_medieval">중세</string>
+    <string name="era_early_modern">근세</string>
+    <string name="era_modern">근현대</string>
+    <string name="year_bce">기원전 %1$d년</string>
+    <string name="year_ce">서기 %1$d년</string>
+    <string name="history_pending_desc">연대표는 기원전 10,000년부터 서기 2023년까지 지원합니다. 현재 CShapes 국가 경계는 1886~2019년만 지원하며 고대 영토와 HYDE 역사 인구 래스터는 아직 통합되지 않았습니다.</string>
 </resources>
