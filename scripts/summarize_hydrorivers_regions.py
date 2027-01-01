@@ -14,7 +14,7 @@ REGION_NAMES = {
 
 def summarize(input_dir):
     root = Path(input_dir)
-    statuses, audits, joins = {}, {}, {}
+    statuses, basin_statuses, audits, joins = {}, {}, {}, {}
     for path in root.glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -23,7 +23,9 @@ def summarize(input_dir):
         code = str(data.get("region") or data.get("region_code") or "").lower()
         if code not in EXPECTED_REGIONS:
             continue
-        if path.name.endswith("-status.json"):
+        if path.name.endswith("-basins-status.json"):
+            basin_statuses[code] = data
+        elif path.name.endswith("-status.json"):
             statuses[code] = data
         elif path.name.endswith("-features.json"):
             audits[code] = data
@@ -32,11 +34,12 @@ def summarize(input_dir):
 
     regions = []
     for code in EXPECTED_REGIONS:
-        status, audit, join = statuses.get(code, {}), audits.get(code, {}), joins.get(code, {})
+        status, basin_status, audit, join = statuses.get(code, {}), basin_statuses.get(code, {}), audits.get(code, {}), joins.get(code, {})
         layers = audit.get("layers", [])
         regions.append({
             "code": code, "name": REGION_NAMES[code],
             "download_status": status.get("status", "missing_report"),
+            "basins_download_status": basin_status.get("status", "missing_report"),
             "audit_present": bool(audit),
             "valid": audit.get("valid"),
             "layer_count": len(layers),
@@ -94,6 +97,7 @@ def render(report):
         f"- 非零下游引用：{report['downstream_links_total']:,}",
         f"- 区域内可解析：{report['downstream_links_local_total']:,}",
         f"- 区域文件内未解析：{report['downstream_links_outside_region_total']:,}（可能属于其他区域）",
+        f"- HydroBASINS 匹配区域下载成功：{sum(x['basins_download_status'] == 'downloaded' for x in report['regions'])}/9",
         f"- HYBAS_L12 ↔ HYBAS_ID 分区联查通过区域：{report['basin_join_valid_region_count']}/9",
         f"- 流域关联匹配：{report['basin_join_matched_total']:,}；未匹配：{report['basin_join_unmatched_total']:,}；空值：{report['basin_join_null_total']:,}",
         "", "| 区域 | 下载 | 河段质量 | 记录数 | 无效几何 | 非线几何 | 下游未解析 | 流域关联未匹配 |",
