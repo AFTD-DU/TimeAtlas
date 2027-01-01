@@ -32,7 +32,7 @@ jobs:
       - name: 检查脚本与离线测试
         run: |
           python -m py_compile scripts/inspect_ghsl_s3_inventory.py
-          python -m unittest scripts.test_ghsl_s3_inventory -v
+          python -m unittest discover -s scripts -p 'test_ghsl_s3_inventory.py' -v
       - name: 匿名抓取官方 S3 对象清单
         run: python scripts/inspect_ghsl_s3_inventory.py --fetch --output ghsl-inventory.json
       - name: 上传清单报告
