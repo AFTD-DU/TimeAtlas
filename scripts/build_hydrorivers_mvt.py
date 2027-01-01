@@ -24,15 +24,6 @@ ATTRIBUTE_DEFINITIONS = {
     "ORD_STRA": {"description": "Strahler stream order", "unit": None},
     "DIS_AV_CMS": {"description": "Long-term average discharge estimate (1971-2000)", "unit": "m3/s"},
 }
-ATTRIBUTE_DEFINITIONS = {
-    "HYRIV_ID": {"description": "Unique source identifier for a river reach", "unit": None},
-    "NEXT_DOWN": {"description": "HYRIV_ID of the next downstream reach; 0 means no downstream connection", "unit": None},
-    "HYBAS_L12": {"description": "HydroBASINS level-12 sub-basin identifier containing this reach", "unit": None},
-    "LENGTH_KM": {"description": "Length of this river reach", "unit": "km"},
-    "CATCH_SKM": {"description": "Catchment area contributing directly to this reach", "unit": "km2"},
-    "ORD_STRA": {"description": "Strahler stream order", "unit": None},
-    "DIS_AV_CMS": {"description": "Long-term average discharge estimate (1971-2000)", "unit": "m3/s"},
-}
 
 
 def lonlat_to_tile(lon, lat, zoom):
