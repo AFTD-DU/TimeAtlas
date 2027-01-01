@@ -3,6 +3,7 @@ import unittest
 
 from build_hydrorivers_mvt import (
     ATTRIBUTES,
+    ATTRIBUTE_DEFINITIONS,
     WEB_MERCATOR_LIMIT,
     clean_properties,
     lonlat_to_tile,
@@ -57,6 +58,12 @@ class HydroRiversMvtTests(unittest.TestCase):
         self.assertNotIn("DIS_AV_CMS", cleaned)
         self.assertNotIn("UNEXPECTED", cleaned)
         self.assertEqual(len(ATTRIBUTES), 7)
+
+    def test_attribute_definitions_cover_every_retained_field(self):
+        self.assertEqual(set(ATTRIBUTE_DEFINITIONS), set(ATTRIBUTES))
+        self.assertEqual(ATTRIBUTE_DEFINITIONS["LENGTH_KM"]["unit"], "km")
+        self.assertEqual(ATTRIBUTE_DEFINITIONS["CATCH_SKM"]["unit"], "km2")
+        self.assertEqual(ATTRIBUTE_DEFINITIONS["DIS_AV_CMS"]["unit"], "m3/s")
 
     def test_invalid_bbox_is_rejected(self):
         with self.assertRaises(ValueError):
