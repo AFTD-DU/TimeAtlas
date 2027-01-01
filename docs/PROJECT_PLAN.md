@@ -141,7 +141,7 @@
 | 4 | GHSL XYZ PNG 低缩放级别瓦片原型 | 2020/1 km 样本构建成功；178 张瓦片已发布至 gh-pages，待 HTTP 与 Android 渲染验收 |
 | 5 | GHSL 瓦片托管与 Android MapLibre 栅格图层 | 发布工作流成功且 gh-pages 分支存在；Android 图层代码已修复，修复后 CI/实机验收待完成 |
 | 6 | HydroRIVERS 分区矢量瓦片与属性索引 | 欧洲中部 z3—z5 MVT 原型已真实构建并完成 20/20 解码；Android 集成、点选查询、全球分区和许可核验未完成 |
-| 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | HydroBASINS 欧洲 1—12 级真实样本结构验证通过；全要素拓扑审计与 HydroLAKES 样本仍未完成 |
+| 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | HydroBASINS 欧洲 1—12 级结构、ID、Pfafstetter 父级关系及区域内拓扑引用全要素审计通过；发现 5,482 个无效源多边形，需制定渲染修复策略；HydroLAKES 样本仍未完成 |
 | 8 | 历史人口、县市统计、古代疆域与民族人口数据系统 | 按数据源许可和可验证性分阶段推进 |
 
 ## 发布策略
@@ -229,3 +229,12 @@
 - Actions run `53158634354` 成功，确认 12 个 Polygon 图层、核心 ID/拓扑字段、SHP/SHX/DBF/PRJ 配套和 WGS84 投影。
 - L12 有 137,658 条记录；全部 12 级跨级记录数总和 502,820（嵌套层级不可当作独立流域数量）。
 - 目前是结构检查，不代表几何有效性、ID 唯一性、上下游引用或 Pfafstetter 层级关系通过。下一步增加全要素审计。
+
+
+## HydroBASINS 全要素审计结果（2027-01-01）
+
+- Actions run `53159203162` 成功，产出 3.2 KB 审计报告。
+- 12 级共 502,820 条嵌套记录；HYBAS_ID/PFAF_ID 无重复或缺失，Pfafstetter 父级前缀全部匹配。
+- NEXT_DOWN、NEXT_SINK、MAIN_BAS 在欧洲区域文件内的非零引用均可解析。
+- 发现 5,482 个无效源多边形（Ring Self-intersection 为主），占跨级记录约 1.09%；L12 为 1,123 个；另有 1 条 L12 SUB_AREA 非正值。
+- 结构拓扑审计通过不代表几何质量全通过。下一步在独立的预处理步骤评估 make_valid，保留原始数据并报告修复结果，不能静默改写源文件。
