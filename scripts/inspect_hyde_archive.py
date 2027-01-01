@@ -22,17 +22,29 @@ EXPECTED = {
     "nodata_value": -9999.0,
 }
 POPULATION_FILE = re.compile(
-    r"^(popc|popd|rurc|urb|uopp)_(\d+)(BC|BCE|AD|CE)\.asc$",
+    r"^(popc|popd|rurc|urb|uopp)_(\d+)(BC|BCE|AD|CE)?\.asc$",
     re.IGNORECASE,
 )
 
 
-def parse_year(filename: str) -> tuple[int, str] | None:
+def parse_year(filename: str, archive_name: str = "") -> tuple[int, str] | None:
+    """Parse raster years; official period ZIP names carry era for numeric filenames."""
     match = POPULATION_FILE.match(PurePosixPath(filename).name)
     if not match:
         return None
     magnitude = int(match.group(2))
-    era = match.group(3).upper()
+    suffix = (match.group(3) or "").upper()
+    archive_stem = PurePosixPath(archive_name).name.upper()
+    if suffix in {"BC", "BCE"}:
+        era = "BCE"
+    elif suffix in {"AD", "CE"}:
+        era = "CE"
+    elif "BC" in archive_stem or "BCE" in archive_stem:
+        era = "BCE"
+    elif "AD" in archive_stem or "CE" in archive_stem:
+        era = "CE"
+    else:
+        return None
     if era in {"BC", "BCE"}:
         if not 1 <= magnitude <= 10000:
             return None
@@ -62,7 +74,7 @@ def inspect_archive(path: str) -> dict:
         for info in archive.infolist():
             if info.is_dir() or not info.filename.lower().endswith(".asc"):
                 continue
-            parsed = parse_year(info.filename)
+            parsed = parse_year(info.filename, path)
             if parsed is None:
                 continue
             year, era = parsed
@@ -96,12 +108,12 @@ def inspect_archive(path: str) -> dict:
         "source_format": "ESRI ASCII Grid",
         "expected_grid": EXPECTED,
         "raster_count": len(rasters),
-        "time_sampling_note": "1000-year intervals in BCE; 100-year intervals through 1700 CE; 10-year intervals through 1950; annual 1950-2023. Actual archive contents are authoritative.",
+        "time_sampling_note": "Per official HYDE 3.3 README: 1000-year intervals in BCE; 100-year intervals through 1700 CE; 10-year intervals through 1950; annual 1950-2023. Actual archive contents are authoritative.",
         "rasters": rasters,
         "issues": issues,
         "archive_header_validation_passed": bool(rasters) and not issues,
         "ready_for_map_integration": False,
-        "warning": "HYDE values are model reconstructions, not historical census observations. This report validates archive headers only; it does not verify scientific accuracy or redistribution rights.",
+        "warning": "HYDE values are model reconstructions, not historical census observations. This report validates archive headers only; it does not verify scientific accuracy or redistribution rights. Era is inferred from period archive names (yearBC_pop.zip/yearAD_pop.zip) when raster filenames contain only a numeric year.",
     }
 
 

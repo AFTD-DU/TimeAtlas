@@ -231,7 +231,7 @@
 ## 史前至现代历史数据（2027-01-01 纳入规划；尚未表示为应用已接入）
 
 ### 长时段历史人口
-- **HYDE 3.3（优先接入候选）**：PBL Netherlands Environmental Assessment Agency / Utrecht University，覆盖 10000 BCE—2023 CE，约 5 arc-minute 全球栅格；包含总人口、城市/农村人口、人口密度及土地利用。属于历史模型重建，不是逐年普查；时间步长因时期而异，必须读取产品元数据，不可假设每年都有独立栅格。许可元数据存在冲突：HYDE 3.3 平台说明写明 CC BY 3.0，OWID 数据快照元数据标为 CC BY 4.0。正式打包/再分发前必须核验 DOI 页面和实际下载包内许可文件，不自行选择较宽松版本。
+- **HYDE 3.3（优先接入候选）**：PBL Netherlands Environmental Assessment Agency / Utrecht University，覆盖 10000 BCE—2023 CE，约 5 arc-minute 全球栅格；包含总人口、城市/农村人口、人口密度及土地利用。属于历史模型重建，不是逐年普查；时间步长因时期而异，必须读取产品元数据，不可假设每年都有独立栅格。许可状态暂未解决：官方 HYDE 3.3 模型 README 声明 CC BY 3.0；OWID 快照元数据标为 CC BY 4.0；另有第三方索引将 DOI 权利字段列为 CC BY-NC-SA 4.0。DOI 页面自动访问受限，人工核验 DOI 记录及下载包随附许可文件前，不打包、不再分发。官方模型 README 说明栅格文件名形如 `popc_<yr>.asc`，纪元需结合 `yearBC_pop.zip` / `yearAD_pop.zip` 包名识别。
 - 数据 DOI/下载入口：https://doi.org/10.24416/UU01-AEZZIT
 - 参考说明：https://ourworldindata.org/population-sources
 - 许可：数据发布页标示 CC BY 4.0；集成时保留完整作者、版本、DOI 和署名要求，并复核具体下载包内的许可文件。

@@ -17,6 +17,9 @@ NODATA_value -9999
 class HydeArchiveTests(unittest.TestCase):
     def test_bce_and_ce_year_conversion_has_no_year_zero(self):
         self.assertEqual(parse_year("popc_10000BC.asc"), (-9999, "BCE"))
+        self.assertEqual(parse_year("popc_10000.asc", "yearBC_pop.zip"), (-9999, "BCE"))
+        self.assertEqual(parse_year("popc_2023.asc", "yearAD_pop.zip"), (2023, "CE"))
+        self.assertIsNone(parse_year("popc_1000.asc"))
         self.assertEqual(parse_year("popc_1AD.asc"), (1, "CE"))
         self.assertIsNone(parse_year("popc_10001BC.asc"))
 
@@ -29,16 +32,16 @@ class HydeArchiveTests(unittest.TestCase):
 
     def test_zip_report_reads_headers_without_extracting_grid(self):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "hyde-sample.zip"
+            path = Path(temp) / "yearBC_pop.zip"
             with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("popc_10000BC.asc", HEADER + "0 0 0\n")
-                archive.writestr("popd_2023AD.asc", HEADER + "0 0 0\n")
+                archive.writestr("popc_10000.asc", HEADER + "0 0 0\n")
+                archive.writestr("popd_1000.asc", HEADER + "0 0 0\n")
                 archive.writestr("readme.txt", "not a raster")
             report = inspect_archive(str(path))
         self.assertEqual(report["raster_count"], 2)
         self.assertTrue(report["archive_header_validation_passed"])
         self.assertEqual(report["rasters"][0]["year_display"], "10000 BCE")
-        self.assertEqual(report["rasters"][1]["year_display"], "2023 CE")
+        self.assertEqual(report["rasters"][1]["year_display"], "1000 BCE")
 
 
 if __name__ == "__main__":
