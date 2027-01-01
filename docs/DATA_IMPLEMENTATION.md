@@ -80,3 +80,9 @@ TimeAtlas 将专题数据分为四层：
 - AWS Open Data Registry 公布匿名访问前缀 `s3://jrc-ghsl/ghs-pop/`（区域 `eu-central-1`），包含 WGS84 3/30 arc-second 与 Mollweide 100 m/1 km 等规格。推荐第一阶段选 WGS84 30 arc-second 全球数据，便于移动端地理坐标渲染；处理后再构建 XYZ/COG 服务。
 - WFP Source Cooperative 的公开 COG 镜像集合当前只列出 2025 epoch、348 个 10°×10°瓦片，纬度范围 -60.9° 到 89.1°。它可用于测试 COG 读取，但不能代替完整 12 期 GHSL 时间序列。
 - 下一步需验证 S3 对象命名与下载体量，构建按 epoch 选择的处理工作流；产物须有色带、NoData 透明、预测期标识和 CC BY 4.0 署名。不能把 2025/2030 投影值伪装成历史实测。
+
+
+## CShapes 2.0 客户端字段映射与服务可用性
+- 历史时间轴通过 ldproxy demonstration deployment 的 OGC API 请求日期快照；该地址是示范服务，不应描述为数据生产机构或稳定的生产托管服务。
+- CShapes 2.0 代码本定义 `fid` 为唯一要素编号、`statename` 为国家/属地名称，`startdate` / `enddate` 为记录有效时期；地图组件分别使用 `fid` 和 `statename`，避免通用字段名导致点击与标签空白。
+- CShapes 记录可能表示独立国家、殖民地、保护国、租借地或占领地等不同政治状态；时间轴详情应避免将所有面统称为独立主权国家。在线 API 暂不可用时应显示服务错误，不可用现代国界或示意图替代。
