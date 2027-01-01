@@ -127,4 +127,7 @@
 <string name="catalog_not_measured">尚未实测</string>
 <string name="catalog_not_available">未提供</string>
 <string name="catalog_open_source">打开官方来源</string>
+<string name="catalog_license_text">许可说明：%1$s</string>
+<string name="catalog_access_mode">访问方式：%1$s</string>
+<string name="catalog_checksum_state">校验和状态：%1$s</string>
 </resources>
