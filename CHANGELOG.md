@@ -1,3 +1,9 @@
+## 未发布工程进展（2027-01-01，HydroRIVERS 欧洲样本真实验证）
+- GitHub Actions 成功从 HydroSHEDS 官方链接下载欧洲区域 HydroRIVERS Shapefile ZIP，文件大小 67,648,957 bytes。
+- SHA-256：`500da7d36ceee0aa4c82dd625f5c53d80ba2f7ac14ad022cd3a6601bf55068e5`。
+- 结构检查通过：938,544 条河段记录，PolyLine 几何，`HYRIV_ID` 核心字段存在；`NEXT_DOWN`、`HYBAS_L12` 等关联字段存在；SHP/SHX/DBF/PRJ 齐全，WGS84 投影标记通过。
+- 此结果不代表几何拓扑、ID 唯一性、上下游连通、流域关联、全球覆盖或 Android 地图集成已通过。
+
 ## 未发布工程进展（2027-01-01，HydroRIVERS 真实样本下载流水线）
 - 新增 `.github/workflows/hydrosheds-sample.yml`：从 HydroSHEDS 官方下载入口获取欧洲区域 HydroRIVERS Shapefile ZIP。
 - 工作流运行检查器和离线回归测试，记录下载 URL、文件大小、SHA-256、SHP 几何类型、DBF 核心 ID 字段、配套文件和 WGS84 PRJ 标记，上传结构验证报告。

@@ -137,7 +137,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - 已加入官方 1 km / 2020 样本下载与验证步骤：独立计算 SHA-256，检查 CRS、像元大小、全球范围、NoData 和抽样有效像元。结果将在 GHSL Actions Artifact 中提供；单个样本不代表全部时期或全像元已验证。
 
 ### HydroSHEDS 真实数据验证
-- 已新增独立工作流，从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP，检查结构并记录 SHA-256；真实下载结果以 Actions Artifact 为准。
+- 已从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP 并通过结构检查：938,544 条河段，SHA-256 已记录；几何拓扑抽样和 Android 图层仍待完成。
 
 ## 后续开发计划
 

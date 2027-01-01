@@ -189,6 +189,6 @@
 - **HydroLAKES v1**：至少 10 ha 的湖泊/水库岸线面，约 140 万个；属性主要为面积、岸线长度和估算水深/水量/停留时间；CC BY 4.0。来源：[官方产品页](https://www.hydrosheds.org/products/hydrolakes)。
 - **HydroBASINS v1**：全球嵌套子流域，Pfafstetter 1–12 级，最高细分层约 100 万个面；不覆盖南极洲；有标准（不插入湖泊）和 customized-with-lakes 两类。来源：[官方产品页](https://www.hydrosheds.org/products/hydrobasins)。
 - **HydroATLAS v1**：包含 BasinATLAS、RiverATLAS、LakeATLAS，分别对应上述子流域、河段和湖泊，并增加水文、地形、气候、土地覆盖、土壤/地质和人类影响属性；官方页声明 CC BY 4.0。来源：[官方产品页](https://www.hydrosheds.org/hydroatlas)。
-- **当前真实数据获取**：新增 `.github/workflows/hydrosheds-sample.yml`，尝试下载官方 HydroRIVERS 欧洲区域 Shapefile ZIP 并运行结构检查器，输出 SHA-256 与验证报告；在工作流成功前不标记为已下载。
+- **真实样本验证**：已从官方链接下载 `HydroRIVERS_v10_eu_shp.zip`（67,648,957 bytes），SHA-256 `500da7d36ceee0aa4c82dd625f5c53d80ba2f7ac14ad022cd3a6601bf55068e5`；结构检查通过，含 938,544 条河段，字段含 `HYRIV_ID` 与上下游/流域关联字段。此项仅为欧洲区域结构验证，不代表全球接入或拓扑通过。
 - **命名限制**：HydroSHEDS 官方 FAQ 明确说明，HydroRIVERS、HydroLAKES、HydroBASINS 无法普遍识别每条河流、水体或流域的名称。应用必须以来源 ID 识别要素；名称若来自 OSM 或国家水文机构，必须作为另一来源字段并披露匹配方法，不得由位置猜名。来源：[官方 FAQ](https://www.hydrosheds.org/faq)。
 - **许可注意**：HydroRIVERS 与 HydroBASINS 遵循 HydroSHEDS 产品许可协议；HydroSHEDS 官方 FAQ 提醒不同产品可能因来源和合作关系而有不同限制。不能笼统标注所有产品均为 CC BY。HydroLAKES 与 HydroATLAS 官方产品页声明 CC BY 4.0。

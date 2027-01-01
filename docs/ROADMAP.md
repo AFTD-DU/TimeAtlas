@@ -125,7 +125,7 @@
 - [x] 核实 HydroATLAS 属性扩展及官方许可。
 - [x] 明确基础 HydroSHEDS 矢量数据不保证每条河流/湖泊/流域均有名称。
 - [x] 新增 Shapefile ZIP 无解压检查器与自动化测试。
-- [ ] 运行新增的 HydroRIVERS 欧洲区域官方数据下载工作流，保存真实 ZIP 的 SHA-256、文件大小和结构检查报告；后续再抽样验证几何与拓扑。
+- [x] 下载并验证官方 HydroRIVERS 欧洲区域 Shapefile ZIP：938,544 条记录，核心 ID/拓扑字段、几何类型、WGS84 PRJ 与配套文件检查通过；SHA-256 已记录。\n- [ ] 抽样验证河段几何有效性、ID 唯一性、上下游关联和 HydroBASINS 关联。
 - [ ] 建立分区矢量瓦片/PMTiles 构建流水线和 Android 点选属性查询。
 
 
