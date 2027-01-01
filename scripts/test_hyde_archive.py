@@ -30,6 +30,42 @@ class HydeArchiveTests(unittest.TestCase):
         self.assertAlmostEqual(header["cellsize"], 1 / 12, places=5)
         self.assertEqual(header["nodata_value"], -9999)
 
+
+    def test_streaming_value_scan_checks_cell_count_nodata_and_zero(self):
+        import io
+        from inspect_hyde_archive import scan_ascii_values
+
+        header = {"ncols": 3, "nrows": 2, "nodata_value": -9999.0}
+        result = scan_ascii_values(io.StringIO("0 1 2\n3 -9999 5\n"), header)
+        self.assertTrue(result["values_valid"])
+        self.assertEqual(result["actual_cell_count"], 6)
+        self.assertEqual(result["nodata_cell_count"], 1)
+        self.assertEqual(result["zero_cell_count"], 1)
+        self.assertEqual(result["valid_min"], 0)
+        self.assertEqual(result["valid_max"], 5)
+
+    def test_streaming_value_scan_rejects_truncated_and_negative_grids(self):
+        import io
+        from inspect_hyde_archive import scan_ascii_values
+
+        header = {"ncols": 3, "nrows": 2, "nodata_value": -9999.0}
+        truncated = scan_ascii_values(io.StringIO("1 2 3\n4 5\n"), header)
+        self.assertFalse(truncated["cell_count_matches"])
+        self.assertFalse(truncated["values_valid"])
+        negative = scan_ascii_values(io.StringIO("1 2 3\n4 -2 6\n"), header)
+        self.assertEqual(negative["negative_cell_count"], 1)
+        self.assertFalse(negative["values_valid"])
+
+    def test_streaming_value_scan_rejects_non_finite_cells(self):
+        import io
+        from inspect_hyde_archive import scan_ascii_values
+
+        header = {"ncols": 2, "nrows": 1, "nodata_value": -9999.0}
+        result = scan_ascii_values(io.StringIO("1 NaN\n"), header)
+        self.assertEqual(result["non_finite_cell_count"], 1)
+        self.assertFalse(result["values_valid"])
+
+
     def test_zip_report_reads_headers_without_extracting_grid(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "yearBC_pop.zip"
