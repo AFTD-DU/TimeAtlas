@@ -1,0 +1,88 @@
+name: HydroRIVERS 欧洲区域矢量瓦片原型
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/build_hydrorivers_mvt.py"
+      - "scripts/test_hydrorivers_mvt.py"
+      - ".github/workflows/hydrorivers-vector-tiles.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrorivers-mvt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建并验证欧洲区域 MVT 样本
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 检查脚本和离线测试
+        run: |
+          python -m py_compile scripts/build_hydrorivers_mvt.py scripts/test_hydrorivers_mvt.py
+          python -m unittest discover -s scripts -p 'test_hydrorivers_mvt.py' -v
+      - name: 安装 GIS 与 MVT 依赖
+        run: python -m pip install --upgrade fiona shapely "mapbox-vector-tile[proj]"
+      - name: 下载官方 HydroRIVERS 欧洲区域样本
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (compatible; TimeAtlasMVT/1.0)" \
+            --referer "https://www.hydrosheds.org/products/hydrorivers" \
+            "https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_eu_shp.zip" \
+            --output HydroRIVERS_v10_eu_shp.zip
+      - name: 构建欧洲中部 XYZ MVT 样本
+        run: |
+          python scripts/build_hydrorivers_mvt.py HydroRIVERS_v10_eu_shp.zip \
+            --output hydrorivers-mvt \
+            --bbox -5 42 25 60 \
+            --min-zoom 3 --max-zoom 5
+      - name: 解码抽样验证 MVT 瓦片
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import mapbox_vector_tile
+          root = Path("hydrorivers-mvt")
+          metadata = json.loads((root / "metadata.json").read_text())
+          tiles = sorted(root.glob("*/*/*.pbf"))
+          if not tiles or len(tiles) != metadata["tile_count"]:
+              raise SystemExit("MVT tile count does not match metadata")
+          checked = 0
+          decoded_features = 0
+          for path in tiles[:min(20, len(tiles))]:
+              decoded = mapbox_vector_tile.decode(path.read_bytes())
+              layer = decoded.get("hydrorivers")
+              if layer is None:
+                  raise SystemExit(f"missing hydrorivers layer in {path}")
+              decoded_features += len(layer["features"])
+              checked += 1
+          if checked == 0 or decoded_features == 0:
+              raise SystemExit("No decodable HydroRIVERS features in sample tiles")
+          report = {
+              "metadata": metadata,
+              "tile_files": len(tiles),
+              "sample_tiles_decoded": checked,
+              "sample_decoded_features": decoded_features,
+              "validation": "MVT protobuf decoding passed for up to 20 tiles"
+          }
+          (root / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: 上传区域 MVT 原型
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroRIVERS-Europe-MVT-preview
+          path: hydrorivers-mvt/
+          if-no-files-found: error
+          retention-days: 30
