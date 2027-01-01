@@ -37,7 +37,7 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 1. 第一轮优先选择 1 km / 30 arc-second 低体量配置验证历史时期和时间轴，不把 100 m 全球数据直接打入 APK。
 2. 选定文件下载后独立计算 SHA-256，并保留原始 URL、对象键、LastModified、文件大小和许可快照。
 3. 验证 GHS-POP 值为每格人口数；地图图例不得误标为人/km²。
-4. 2025 与 2030 必须标记为预测；1975—2020 标记为估算/重建，不称为逐户普查。
+4. 2025 与 2030 必须标记为预测；1975—2020 标记为估算/重建，不称为逐户普查。 清单审计 JSON 同时为每个时期输出 `temporal_status` / `epoch_semantics`，机器可读地区分 `estimate` 与 `projection`。
 5. Android 接入前先构建 COG/栅格瓦片服务或区域缓存原型，并测试 NoData、重投影、跨日期对比和流量。
 6. GHSL 与 WorldPop、HYDE 分层展示；不得无说明拼接为同质人口时间序列。
 
