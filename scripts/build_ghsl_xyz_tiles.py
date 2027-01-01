@@ -78,17 +78,16 @@ def expected_tile_count(min_zoom, max_zoom):
 
 
 def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4, epoch=2020):
+    if epoch not in SUPPORTED_PREVIEW_EPOCHS:
+        raise ValueError(f"Unsupported GHSL preview epoch: {epoch}; only audited historical estimates may be tiled")
+    if min_zoom < 0 or max_zoom < min_zoom or max_zoom > 8:
+        raise ValueError("Zoom range must satisfy 0 <= min_zoom <= max_zoom <= 8")
     import numpy as np
     import rasterio
     from PIL import Image
     from rasterio.transform import from_bounds
     from rasterio.warp import Resampling, reproject
 
-    if min_zoom < 0 or max_zoom < min_zoom or max_zoom > 8:
-        raise ValueError("Zoom range must satisfy 0 <= min_zoom <= max_zoom <= 8")
-    allowed_epochs = SUPPORTED_PREVIEW_EPOCHS
-    if epoch not in allowed_epochs:
-        raise ValueError(f"Unsupported GHSL preview epoch: {epoch}; only audited historical estimates may be tiled")
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     written = 0
