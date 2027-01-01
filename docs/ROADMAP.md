@@ -197,3 +197,10 @@
 - [x] 确认不得将 Licensed Materials 作为 stand-alone product 分发，且须防止未授权复制/分发并显示 Exhibit B 署名。
 - [ ] 为 TimeAtlas 编制并审阅 HydroSHEDS 数据专用 EULA；确认与应用自身开源许可的边界。
 - [ ] 决定安全交付方式（受控瓦片服务或经授权的集成发行），未完成前不公开发布 MVT。
+
+
+### HydroBASINS 欧洲样本（2027-01-01）
+- [x] 新增官方欧洲 Standard levels 1–12 样本下载与结构检查工作流。
+- [x] 真实样本验证 12 个 Polygon 图层、HYBAS_ID/拓扑字段、WGS84 PRJ 与配套文件；L12 记录数 137,658。
+- [ ] 全要素验证几何有效性、ID 唯一性、NEXT_DOWN/NEXT_SINK 引用与 Pfafstetter 层级关系。
+- [ ] 与 HydroRIVERS 的 HYBAS_L12 进行真实空间/ID 联查。
