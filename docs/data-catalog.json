@@ -17,7 +17,7 @@
       "value": "total, urban and rural population; population density; land use",
       "license": "CC BY 4.0 per OWID snapshot metadata; verify original DOI/package rights statement before redistribution",
       "url": "https://doi.org/10.24416/UU01-AEZZIT",
-      "caveat": "Historical model reconstruction, not census observations. Time steps are not uniformly annual. Keep scenarios, uncertainty, source version and grid resolution visible. Do not silently splice with GHSL or WorldPop. License metadata differs across secondary catalogs; verify the original DOI landing page and package files before bundling or redistributing."
+      "caveat": "Historical model reconstruction, not census observations. Files are ESRI ASCII grids (4320x2160, 5 arc-min); temporal intervals are 1000 years in BCE, 100 years until 1700 CE, 10 years until 1950, then annual to 2023. Preserve no-data (-9999), scenario, source version and resolution. Do not silently splice with GHSL or WorldPop. Verify the DOI/package license files before redistribution."
     },
     {
       "id": "worldpop_global2_r2025a",
