@@ -140,7 +140,7 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - 所有字段定义和单位已写入 `metadata.json`；长度/距离为 km，面积为 km²，平均流量为 m³/s；无单位的 ID/等级/标志字段明确标为 null，而不是臆造单位。
 - 真实输出仍为 20 张 z3—z5 瓦片，范围内读取 179,133 条源河段，预编码 538,978 个瓦片要素实例，最终编码 534,382 个实例；20/20 解码成功，0 个缺失 HYRIV_ID，0 个非线几何。
 - 预编码与最终编码实例数差异来自量化后退化/无法编码的极短几何，分别记录，不把预编码数冒充实际瓦片要素数。
-- 字段定义以官方 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf) 为准。该文档说明每条河段可通过 HYBAS_L12 关联唯一 HydroBASINS L12 子流域，等待最新联查工作流完成验证。
+- 字段定义以官方 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf) 为准。该文档说明每条河段可通过 HYBAS_L12 关联唯一 HydroBASINS L12 子流域；最新全量联查 run `53159545260` 已验证 938,544 条河段全部匹配。
 
 
 ## HydroRIVERS ↔ HydroBASINS L12 全量 ID 联查（2027-01-01）
