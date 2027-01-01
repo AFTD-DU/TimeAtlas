@@ -76,3 +76,15 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - [HydroSHEDS 数据产品目录](https://www.hydrosheds.org/products)
 - [HydroSHEDS FAQ](https://www.hydrosheds.org/faq)
 - [HydroSHEDS v2](https://www.hydrosheds.org/products/hydrosheds-v2)
+
+
+## HydroRIVERS 区域 MVT 原型（2027-01-01）
+
+已新增：
+- `scripts/build_hydrorivers_mvt.py`：从官方 HydroRIVERS 欧洲 Shapefile ZIP 提取 WGS84 河段，在限定范围内投影至 EPSG:3857，按 XYZ z/x/y 生成 MVT/PBF。
+- 输出保留 `HYRIV_ID`、`NEXT_DOWN`、`HYBAS_L12`、`LENGTH_KM`、`CATCH_SKM`、`ORD_STRA`、`DIS_AV_CMS` 等字段；不会伪造河流名称。
+- 默认样本范围为欧洲中部附近（WGS84 bbox -5,42,25,60），zoom 3—5；按瓦片裁剪和简化，仅用于区域可视化/查询原型。
+- `scripts/test_hydrorivers_mvt.py` 覆盖 XYZ 边界、Web Mercator 瓦片范围、属性白名单和非法范围。
+- `.github/workflows/hydrorivers-vector-tiles.yml` 将下载官方区域样本、构建瓦片、解码抽样 MVT 并上传 Artifact。
+
+当前状态：脚本、离线测试和工作流已提交；Actions run 尚在排队/执行，尚未验证真实 MVT 输出、瓦片数量和解码结果。尚未发布到 gh-pages，也未接入 Android。HydroRIVERS 产品许可仍需随再分发数据包核对，CI Artifact 暂仅用于内部构建验证。
