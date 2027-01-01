@@ -1,3 +1,11 @@
+## 未发布工程进展（2027-01-01，水文与人口数据状态同步）
+
+- 根据最新真实 Actions 结果修正路线图：HydroRIVERS 欧洲区域 20/20 MVT 解码与 14 项属性验证已完成；HydroRIVERS ↔ HydroBASINS L12 的 938,544 条河段精确 ID 联查已完成。
+- 将 HydroBASINS 全要素审计中的几何质量警告保留为显式状态：5,482 个源多边形无效（约 1.09%），不静默修复。
+- 将 GHSL 状态修正为 2020 / 1 km 低缩放预览瓦片已发布至 gh-pages，Android RasterSource 与图层开关已加入；真实设备渲染、其余时期和更高分辨率仍未验收。
+- HydroSHEDS 衍生瓦片仍受专用 EULA、访问控制与不得独立分发条款约束，因此没有公开发布 HydroRIVERS MVT，也没有将其标记为 Android 已接入。
+- 本次仅同步路线图状态，不改变 Android 代码或应用版本号。
+
 ## 未发布工程进展（2027-01-01，HydroRIVERS MVT 数据管线）
 - 新增官方 HydroRIVERS 欧洲区域 Shapefile ZIP 到 XYZ MVT/PBF 的构建脚本，限定欧洲中部 bbox 和 zoom 3—5。
 - 瓦片保留河段 ID、下游 ID、HydroBASINS L12 关联及长度/汇水面积/级序/流量字段白名单；不臆造河流名称。
