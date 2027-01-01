@@ -172,7 +172,7 @@
 - HydroBASINS v1c Standard 九区域真实 ZIP 均成功下载并执行 1—12 级全要素审计：af L12 230,028、ar 46,882、as 160,508、au 83,929、eu 137,658、gr 16,990、na 122,251、sa 136,157、si 99,680，L12 合计 1,034,083 条；所有嵌套层级记录合计 3,786,228 条（不同 Pfafstetter 层级相互嵌套，不能作为独立流域数相加）。
 - 九区域 L12 均存在少量 Shapely 几何无效源要素，合计 6,932 / 1,034,083（约 0.67%）；全部嵌套层级共报告 33,477 次无效几何记录，跨层级有重复表达。未自动修复源几何。
 - AU 区域初检最大经度约 180.000643°，接近日期变更线；增加 0.001° 边界浮点容差后，第二轮九区域审计 9/9 通过结构/ID/Pfafstetter 检查，源坐标未截断或改写。所有区域几何有效性仍未达到零异常标准。
-- 首轮报告：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53167704004；第二轮容差复核成功：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168195201。此结果证明九区域档案均可获取，不代表 HydroBASINS 覆盖南极洲，也不代表全局水文网络拓扑或地图集成验收完成。
+- 首轮报告：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53167704004；第二轮容差复核成功：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168195201；全球汇总矩阵及汇总器测试成功：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561。此结果证明九区域档案均可获取，不代表 HydroBASINS 覆盖南极洲，也不代表全局水文网络拓扑或地图集成验收完成。
 
 
 ## 未发布全球水文数据工程进展（2027-01-02）
