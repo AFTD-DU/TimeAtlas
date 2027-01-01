@@ -71,18 +71,33 @@
       "value": "river reach geometry; length, stream order, upstream/downstream distance and estimated long-term discharge",
       "license": "HydroSHEDS product license; preserve attribution and verify current agreement before redistribution",
       "url": "https://www.hydrosheds.org/products/hydrorivers",
-      "caveat": "The source product is global (about 8.5 million reaches), but TimeAtlas has so far downloaded and audited only the Europe regional archive: 938,544 reaches, unique non-empty HYRIV_ID, valid LineString geometries, and 914,359 non-zero NEXT_DOWN references resolved within the Europe file. A Europe-only z3-z5 MVT preview was decoded successfully; no global HydroRIVERS regional coverage audit or Android layer integration is complete. Individual feature names are not generally available in the base product; use HYRIV_ID as identity, not as a name.",
+      "caveat": "HydroRIVERS v1 source product is global (about 8.5 million reaches). TimeAtlas has now downloaded and audited all nine official regions: 8,477,883 reaches, all HYRIV_ID values unique, zero invalid geometries and zero non-line geometries. All 8,321,721 non-zero NEXT_DOWN references resolved within their regional files. A separate merged global ID-index check is still desirable. Android currently has only a Europe-local MVT prototype; no global HydroRIVERS layer is integrated.",
       "access": "Official regional/global Shapefile and Geodatabase downloads: https://www.hydrosheds.org/products/hydrorivers; archive inspector currently supports Shapefile ZIP only.",
       "verification": {
-        "last_audited": "2027-01-01",
-        "verified_region": "eu",
-        "verified_reaches": 938544,
-        "unique_hyriv_id": true,
-        "valid_linestring_geometries": true,
-        "nonzero_next_down_references": 914359,
-        "regional_next_down_unresolved": 0,
-        "global_coverage_audited": false,
-        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040"
+        "last_audited": "2027-01-02",
+        "official_regions": [
+          "af",
+          "ar",
+          "as",
+          "au",
+          "eu",
+          "gr",
+          "na",
+          "sa",
+          "si"
+        ],
+        "downloaded_regions": 9,
+        "valid_regions": 9,
+        "total_reaches": 8477883,
+        "unique_hyriv_id_total": 8477883,
+        "invalid_geometries": 0,
+        "non_line_geometries": 0,
+        "nonzero_next_down_references": 8321721,
+        "downstream_links_resolving_inside_region": 8321721,
+        "downstream_links_not_in_regional_file": 0,
+        "merged_global_id_index_verified": false,
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168971083",
+        "summary_artifact": "TimeAtlas-HydroRIVERS-global-summary"
       }
     },
     {
