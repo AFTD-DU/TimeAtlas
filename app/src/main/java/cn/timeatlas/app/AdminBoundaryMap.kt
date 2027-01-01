@@ -156,7 +156,7 @@ fun AdminBoundaryMap(
         mapView.getMapAsync { map ->
             map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled = false, waterEnabled = true, hydroEnabled = false)
+                applyMapLayerVisibility(style, terrainEnabled = false, waterEnabled = true, hydroEnabled = false, ghslEnabled = false)
                 style.addSource(GeoJsonSource(ADMIN_SOURCE_ID, EMPTY_FEATURE_COLLECTION))
                 style.addLayer(
                     FillLayer(ADMIN_FILL_LAYER_ID, ADMIN_SOURCE_ID).withProperties(

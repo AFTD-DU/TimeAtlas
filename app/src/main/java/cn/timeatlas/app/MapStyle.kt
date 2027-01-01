@@ -84,7 +84,6 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         val tiles = TileSet("2.2.0", "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/2020/1km/{z}/{x}/{y}.png").apply {
             minZoom = 0f
             maxZoom = 4f
-            bounds = arrayOf(-180f, -85.051129f, 180f, 85.051129f)
             attribution = "JRC GHSL GHS-POP R2023A 2020 · CC BY 4.0"
         }
         style.addSource(RasterSource(TIMEATLAS_GHSL_SOURCE, tiles, 256))

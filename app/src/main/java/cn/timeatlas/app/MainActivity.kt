@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -108,17 +112,27 @@ private fun TimeAtlasApp() {
         Scaffold(
             containerColor = Paper,
             bottomBar = {
-                NavigationBar(containerColor = Color.White) {
+                NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
                     listOf(
-                        Triple("map", R.string.nav_map, "◎"),
-                        Triple("layers", R.string.nav_layers, "▤"),
-                        Triple("timeline", R.string.nav_timeline, "◷"),
-                        Triple("encyclopedia", R.string.nav_encyclopedia, "⌕"),
-                        Triple("settings", R.string.nav_settings, "⚙")
+                        Triple("map", R.string.nav_map, Icons.Filled.Public),
+                        Triple("layers", R.string.nav_layers, Icons.Filled.Layers),
+                        Triple("timeline", R.string.nav_timeline, Icons.Filled.Timeline),
+                        Triple("encyclopedia", R.string.nav_encyclopedia, Icons.Filled.MenuBook),
+                        Triple("settings", R.string.nav_settings, Icons.Filled.Settings)
                     ).forEach { tab ->
-                        NavigationBarItem(selected = page == tab.first, onClick = { page = tab.first },
-                            icon = { Text(tab.third, fontSize = 19.sp) },
-                            label = { Text(stringResource(tab.second), fontSize = 10.sp, maxLines = 1) })
+                        NavigationBarItem(
+                            selected = page == tab.first,
+                            onClick = { page = tab.first },
+                            icon = { Icon(tab.third, contentDescription = null, modifier = Modifier.size(21.dp)) },
+                            label = { Text(stringResource(tab.second), fontSize = 10.sp, maxLines = 1) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Sea,
+                                selectedTextColor = Sea,
+                                indicatorColor = Color(0xFFE5F0ED),
+                                unselectedIconColor = Color(0xFF89969A),
+                                unselectedTextColor = Color(0xFF89969A)
+                            )
+                        )
                     }
                 }
             }
@@ -127,27 +141,47 @@ private fun TimeAtlasApp() {
                 Header()
                 when (page) {
                     "map" -> {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f),
-                                placeholder = { Text(stringResource(R.string.search_hint)) }, singleLine = true, shape = RoundedCornerShape(14.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Button(enabled = query.isNotBlank() && !searching, onClick = {
-                                scope.launch {
-                                    searching = true
-                                    message = ""
-                                    results = emptyList()
-                                    try {
-                                        val wait = (1100L - (System.currentTimeMillis() - lastSearch)).coerceAtLeast(0L)
-                                        if (wait > 0) delay(wait)
-                                        lastSearch = System.currentTimeMillis()
-                                        results = searchPlaces(query.trim(), selectedLanguage)
-                                        if (results.isEmpty()) message = context.getString(R.string.no_results)
-                                    } catch (_: Exception) {
-                                        message = context.getString(R.string.search_failed)
-                                    } finally { searching = false }
-                                }
-                            }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 15.dp)) {
-                                Text(if (searching) stringResource(R.string.searching) else stringResource(R.string.search))
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = query,
+                                onValueChange = { query = it },
+                                modifier = Modifier.weight(1f),
+                                placeholder = { Text(stringResource(R.string.search_hint), fontSize = 13.sp) },
+                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Sea) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(17.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = Color.White,
+                                    focusedContainerColor = Color.White,
+                                    unfocusedBorderColor = Color(0xFFE1E8E5),
+                                    focusedBorderColor = Sea
+                                )
+                            )
+                            Spacer(Modifier.width(9.dp))
+                            Button(
+                                enabled = query.isNotBlank() && !searching,
+                                onClick = {
+                                    scope.launch {
+                                        searching = true
+                                        message = ""
+                                        results = emptyList()
+                                        try {
+                                            val wait = (1100L - (System.currentTimeMillis() - lastSearch)).coerceAtLeast(0L)
+                                            if (wait > 0) delay(wait)
+                                            lastSearch = System.currentTimeMillis()
+                                            results = searchPlaces(query.trim(), selectedLanguage)
+                                            if (results.isEmpty()) message = context.getString(R.string.no_results)
+                                        } catch (_: Exception) {
+                                            message = context.getString(R.string.search_failed)
+                                        } finally { searching = false }
+                                    }
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(horizontal = 15.dp, vertical = 15.dp)
+                            ) {
+                                Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(if (searching) stringResource(R.string.searching) else stringResource(R.string.search), fontSize = 13.sp)
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
@@ -421,15 +455,27 @@ private suspend fun searchPlaces(keyword: String, languageTag: String): List<Pla
 
 @Composable
 private fun Header() {
-    Row(Modifier.fillMaxWidth().background(Ink).padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("◉", color = Gold, fontSize = 27.sp)
-        Spacer(Modifier.width(10.dp))
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Brush.horizontalGradient(listOf(Ink, Color(0xFF24515A))))
+            .padding(horizontal = 18.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(modifier = Modifier.size(42.dp), shape = CircleShape, color = Color.White.copy(alpha = 0.12f)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Public, contentDescription = null, tint = Gold, modifier = Modifier.size(25.dp))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
         Column {
-            Text(stringResource(R.string.app_name), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.tagline), color = Color(0xFFD5DAD8), fontSize = 11.sp)
+            Text(stringResource(R.string.app_name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.2.sp)
+            Text(stringResource(R.string.tagline), color = Color(0xFFD5E0DE), fontSize = 11.sp)
         }
         Spacer(Modifier.weight(1f))
-        Text("V$APP_VERSION", color = Gold, fontSize = 11.sp, letterSpacing = 1.sp)
+        Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = 0.12f)) {
+            Text("V$APP_VERSION", modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                color = Color(0xFFF0D6A4), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+        }
     }
 }
 
@@ -463,7 +509,7 @@ private fun MapPanel(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); mapView.onDestroy() }
     }
-    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)))
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)))
 
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
@@ -482,7 +528,7 @@ private fun MapPanel(
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
-        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled)
         if (languageEnabled) runCatching {
             val geoJson = fetchGlottologGeoJson(context.applicationContext)
             applyGlottologLanguagePoints(style, true, geoJson)
