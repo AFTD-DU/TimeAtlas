@@ -12,6 +12,8 @@ from pathlib import Path
 
 WEB_MERCATOR_LIMIT = 20037508.342789244
 TILE_SIZE = 256
+SUPPORTED_PREVIEW_EPOCHS = (1975, 2000, 2010, 2020)
+
 COLOR_STOPS = (
     (0.1, (255, 245, 210)),
     (1.0, (254, 215, 140)),
@@ -75,7 +77,7 @@ def expected_tile_count(min_zoom, max_zoom):
     return sum(4 ** zoom for zoom in range(min_zoom, max_zoom + 1))
 
 
-def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4):
+def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4, epoch=2020):
     import numpy as np
     import rasterio
     from PIL import Image
@@ -84,6 +86,9 @@ def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4):
 
     if min_zoom < 0 or max_zoom < min_zoom or max_zoom > 8:
         raise ValueError("Zoom range must satisfy 0 <= min_zoom <= max_zoom <= 8")
+    allowed_epochs = SUPPORTED_PREVIEW_EPOCHS
+    if epoch not in allowed_epochs:
+        raise ValueError(f"Unsupported GHSL preview epoch: {epoch}; only audited historical estimates may be tiled")
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     written = 0
@@ -131,7 +136,8 @@ def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4):
 
     report = {
         "dataset": "GHSL GHS-POP R2023A",
-        "epoch": 2020,
+        "epoch": epoch,
+        "temporal_status": "estimate",
         "source_resolution": "1 km",
         "source_crs": "ESRI:54009",
         "source_value_semantics": "population count per source grid cell",
@@ -145,7 +151,7 @@ def build_tiles(input_path, output_dir, report_path, min_zoom=0, max_zoom=4):
         "display_semantics": "visual average of source 1 km cell population counts; not aggregate population and not population density",
         "color_scale": [{"people_per_source_cell": value, "rgb": list(rgb)} for value, rgb in COLOR_STOPS],
         "limitations": [
-            "This is a low-zoom visualization prototype from one 2020 1 km sample only.",
+            f"This is a low-zoom visualization prototype from the {epoch} 1 km sample only.",
             "Average-resampled tile pixels are visual averages, not population totals or density estimates.",
             "No Android integration, hosted tile endpoint, all-epoch validation or full-pixel audit is implied.",
             "Transparent output represents zero or NoData and must not be interpreted as a missing-data value of zero."
@@ -162,8 +168,9 @@ def main():
     parser.add_argument("--report", default="ghsl-tile-build.json")
     parser.add_argument("--min-zoom", type=int, default=0)
     parser.add_argument("--max-zoom", type=int, default=4)
+    parser.add_argument("--epoch", type=int, default=2020, help="Audited historical estimate epoch")
     args = parser.parse_args()
-    print(json.dumps(build_tiles(args.input, args.output, args.report, args.min_zoom, args.max_zoom), ensure_ascii=False, indent=2))
+    print(json.dumps(build_tiles(args.input, args.output, args.report, args.min_zoom, args.max_zoom, args.epoch), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
