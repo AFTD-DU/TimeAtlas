@@ -1,3 +1,8 @@
+## 未发布工程进展（2027-01-01，Android CI Python 检查覆盖补强）
+
+- 将 Android 主构建中的 Python 语法检查从手工枚举文件改为 `python -m py_compile scripts/*.py`，覆盖 `scripts/` 下全部 Python 脚本，避免新增审计/验证脚本遗漏在语法检查之外。
+- 保留八语言资源检查、数据目录检查和 `unittest discover` 离线回归测试；本次仅调整 CI 检查范围，不改变 Android 功能、应用版本号或 APK 发布状态。
+
 ## 未发布工程进展（2027-01-01，水文与人口数据状态同步）
 
 - 根据最新真实 Actions 结果修正路线图：HydroRIVERS 欧洲区域 20/20 MVT 解码与 14 项属性验证已完成；HydroRIVERS ↔ HydroBASINS L12 的 938,544 条河段精确 ID 联查已完成。
