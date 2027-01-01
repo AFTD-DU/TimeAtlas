@@ -37,6 +37,18 @@ class GhslXyzTileTests(unittest.TestCase):
     def test_tile_count_for_zoom_zero_to_four(self):
         self.assertEqual(expected_tile_count(0, 4), 341)
 
+    def test_only_audited_historical_estimate_epochs_are_supported(self):
+        import tempfile
+        from pathlib import Path
+        from build_ghsl_xyz_tiles import build_tiles
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "Unsupported GHSL preview epoch"):
+                build_tiles("unused.tif", Path(directory) / "tiles", Path(directory) / "report.json", epoch=2025)
+
+    def test_epoch_semantics_exclude_projection_years(self):
+        from build_ghsl_xyz_tiles import SUPPORTED_PREVIEW_EPOCHS
+        self.assertEqual(SUPPORTED_PREVIEW_EPOCHS, (1975, 2000, 2010, 2020))
+
 
 if __name__ == "__main__":
     unittest.main()
