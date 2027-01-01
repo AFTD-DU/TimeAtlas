@@ -18,7 +18,7 @@ GHS-POP R2023A 是欧洲委员会联合研究中心（JRC）的全球居住人�
 
 ## GeoTIFF 样本验证
 
-`scripts/validate_ghsl_geotiff.py` 在独立 Actions 工作流中下载官方 1 km、2020 年样本，计算 SHA-256，并使用 Rasterio 检查驱动、CRS、栅格尺寸、波段、数据类型、NoData、像元大小、范围及最多 512×512 的最近邻抽样有效值统计；独立工作流另以 `--scan-all` 按原生块窗口遍历全部像元，统计 NoData、零值、负值、非有限值、有效值数量、最小值、最大值和总和。报告作为 Artifact 保存。抽样统计不是全栅格统计；启用全像元扫描后仅能证明该单个文件的结构/数值卫生，仍不证明其他时期/分辨率、人口模型科学准确性或行政区汇总一致性。文件仅在 GitHub 托管运行器临时处理，不进入 APK。
+`scripts/validate_ghsl_geotiff.py` 支持 `--epoch` 选择官方 1 km / EPSG:54009 时期（1975—2030，每五年一期），默认 2020；逐个样本计算 SHA-256，并检查驱动、CRS、栅格尺寸、波段、数据类型、NoData、像元大小、范围及最多 512×512 的最近邻抽样有效值统计。`--scan-all` 按原生块窗口遍历全部像元，统计 NoData、零值、负值、非有限值、有效值数量、最小值、最大值和总和。独立工作流现同时扫描 2020 和 1975 两个时期。报告作为 Artifact 保存。抽样统计不是全栅格统计；启用全像元扫描后仅能证明该单个文件的结构/数值卫生，仍不证明其他时期/分辨率、人口模型科学准确性或行政区汇总一致性。文件仅在 GitHub 托管运行器临时处理，不进入 APK。
 
 ## 本仓库工具
 
@@ -28,6 +28,8 @@ GHS-POP R2023A 是欧洲委员会联合研究中心（JRC）的全球居住人�
 python scripts/inspect_ghsl_s3_inventory.py --fetch --output ghsl-inventory.json
 python scripts/inspect_ghsl_s3_inventory.py --xml page-1.xml --xml page-2.xml
 python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
+python scripts/validate_ghsl_geotiff.py --epoch 1975 --file ghsl-1975.tif --scan-all --output ghsl-1975-validation.json
+python scripts/validate_ghsl_geotiff.py --epoch 2020 --file ghsl-2020.tif --scan-all --output ghsl-2020-validation.json
 ```
 
 该工具只读取对象清单，不下载栅格、不解析 TIFF、不验证像元值、空间范围或全球覆盖。S3 ETag 可能是 multipart 或其他对象标识，不能冒充 MD5/SHA-256。完整数据验证仍需下载选定样本，检查 GeoTIFF 元数据、坐标参考系、像元大小、NoData、栅格尺寸、有效值范围和空间覆盖。
@@ -52,7 +54,7 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 - [x] 2027-01-01 云端实际抓取 S3 清单：48 个 GeoTIFF 对象、4 种全球配置，每种覆盖 12 个时期；审计报告 Artifact 已保存。
 - [x] 修正解析器对 EPSG:4326 文件名 `3ss` / `30ss` 的识别，区分米与角秒单位。
 - [x] 官方 1 km / 2020 GeoTIFF 样本已下载并完成 SHA-256、CRS、尺寸、分辨率、NoData 与抽样像元检查。文件 283,202,782 bytes；SHA-256 `e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`；ESRI:54009、36082×18000、Float64、1000 m、NoData=-200；512×512 最近邻抽样有 62,240 个有效像元，样本值范围 0—14,823.84375。
-- 当前仅对 2020 年 1 km 单个文件实施全像元质量扫描；其余 47 个对象、行政区汇总一致性与 Android 实机图层仍待完成。
+- 2020 与 1975 年 1 km 样本均已纳入全像元扫描工作流；以最新成功 Actions 报告为准。其余 46 个对象、行政区汇总一致性与 Android 实机图层仍待完成。
 
 
 ## XYZ PNG 瓦片预览与 Android 接入（开发中）
