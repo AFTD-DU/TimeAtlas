@@ -20,6 +20,8 @@
 | 长时段历史人口 | HYDE 3.3 | 10000 BCE—2023，全球模型重建 | 文件结构检查工具已完成；原始包与许可仍待核实 | 未接入 |
 | 族群空间 | GeoEPR / EPR | 1946—2023 政治相关族群定居范围研究 | 研究数据候选已核验 | 未接入；不等于普查人口或民族边界 |
 
+全球汇总报告：[HydroBASINS 全球区域覆盖验证 Actions run](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561)，Artifact `TimeAtlas-HydroBASINS-global-summary`。汇总器自动核对 9/9 下载、9/9 结构检查、各区域 L12 记录数及几何异常。
+
 ## HydroBASINS 九区域真实记录数
 
 | 区域代码 | 区域 | L12 要素数 |
