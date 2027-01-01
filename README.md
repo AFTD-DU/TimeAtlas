@@ -17,7 +17,7 @@
 - Android 端已加入 GHSL 图层开关与 RasterSource；相关 Kotlin / MapLibre API 编译修复已通过后续 Android CI。GHSL 目前仍是 2020 / 1 km 低缩放预览，实机渲染待验收。
 - 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
 - 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
-- 最新提交 `12b3cbe5` 的 Android CI（run `53157623941`）成功，APK Artifact 约 32.98 MB；仍需实机检查地图渲染、触控和不同屏幕尺寸。
+- 最新 Android CI 已通过 Python 审计脚本/八语言检查与 Gradle Debug APK 编译；本轮仅增加数据审计脚本和文档，未改变 Android UI 功能。实机地图渲染、触控和多屏幕尺寸验收仍待完成。
 
 ## 项目简介
 
@@ -76,7 +76,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - 全球人口热力图、GHSL 1975—2030 历史人口栅格地图，以及县市级人口统计与专题地图。GHSL 官方 S3 清单已实测取得 48 个 GeoTIFF 对象，四种配置均覆盖 12 期；2020 年 1 km 样本已完成 SHA-256 与 GeoTIFF 元数据/抽样检查。已新增低缩放级别 XYZ PNG 瓦片原型生成脚本和独立 Actions 流水线；真实 2020/1 km 样本构建成功，zoom 0—4 共写出 178 张 PNG 瓦片，压缩包约 5.38 MB。现已加入 gh-pages 静态瓦片发布步骤和 MapLibre GHSL 图层开关；部署与 Android 构建正在验证。当前只覆盖单个 2020/1 km 样本，不能视为完整历史人口图层。
 - 全球民族空间分布及族群人口统计（须逐国核对普查分类、年份与空间精度）；语言区域数据仍须与民族统计严格区分。
 - Copernicus DEM GLO-90 单点高程查询已进入 0.8.3 开发版；全球高程栅格图层、坡度/坡向仍未完成。当前 Esri Hillshade 只是阴影图像。
-- HydroRIVERS / HydroLAKES / HydroBASINS 独立专题数据的地图切片、要素属性查询和上下游/流域关联（当前河流、湖泊仍来自底图及 Esri 参考栅格）。
+- HydroRIVERS 已完成欧洲中部 MVT 真实瓦片原型和 14 项官方属性编码；HydroBASINS 欧洲 1—12 级完成全要素 ID / Pfafstetter / 上下游引用审计，并与 938,544 条 HydroRIVERS 河段完成 HYBAS_L12 全量 ID 联查。Android MapLibre 渲染、点击属性查询和全球分区瓦片仍未完成；HydroLAKES 原始矢量接入仍待推进。
 - 史前至现代的完整历史时空图谱仍在规划：古代政权/王朝/帝国疆域、史前考古文化区与聚落图层尚未接入；HYDE 3.3（10000 BCE—2023 CE）历史人口栅格尚未接入，许可状态仍待人工核验。CShapes 仅覆盖 1886—2019 年近现代国家体系。
 - 离线地图包与离线百科。
 - 国家/地区完整详情页和跨来源边界差异对照。
@@ -131,8 +131,9 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 
 ### 独立水文数据进展
-- 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异，并新增 Shapefile ZIP 离线结构检查器。
-- 目前尚未将这些原始矢量下载、瓦片化或接入 Android；地图中的 OSM 水体与 Esri Hydro Reference Overlay 不能等同于 HydroSHEDS 原始数据。
+- 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异；已真实下载 HydroRIVERS 欧洲区域和 HydroBASINS 欧洲 1—12 级数据。
+- HydroRIVERS MVT 欧洲中部 z3—z5 原型已通过 20/20 解码验证，14 项官方属性含单位/语义元数据；HydroBASINS 全量审计发现 5,482 个无效源多边形（约 1.09%），并确认 938,544 条河段的 HYBAS_L12 全部匹配 L12 子流域。
+- 这些数据尚未接入 Android。地图中的 OSM 水体与 Esri Hydro Reference Overlay 不能等同于 HydroSHEDS 原始数据。
 - HydroSHEDS 基础产品不保证逐条河流/湖泊/流域均有名称，TimeAtlas 将以原始 ID 为主，外部名称另行注明来源。
 
 
@@ -146,14 +147,15 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ### HydroSHEDS 真实数据验证
 - 已从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP 并完成全要素检查：938,544 条河段 ID 唯一、几何有效，914,359 条非零下游引用均解析成功；SHA-256 已记录。
-- 最新 MVT 工作流 run `53159320040` 成功：欧洲中部 bbox（-5,42,25,60）、z3—z5 生成 20 张 PBF 瓦片；读取范围内 179,133 条源河段，跨瓦片/级别共形成 538,978 个要素实例；20/20 瓦片解码通过，解码得到 534,382 个要素实例。Artifact 约 15.96 MB，保留 7 项原始属性。
+- 最新 MVT 工作流 run `53159320040` 成功：欧洲中部 bbox（-5,42,25,60）、z3—z5 生成 20 张 PBF 瓦片；读取范围内 179,133 条源河段，跨瓦片/级别共形成 538,978 个预编码要素实例，最终写入 534,382 个实例；20/20 瓦片解码通过，0 个缺失 HYRIV_ID、0 个非线几何。Artifact 约 21.85 MB，保留 HydroRIVERS 官方 14 项属性。
 - MVT 仍是区域原型；未发布到 gh-pages，未接入 Android。HydroSHEDS v1 许可要求衍生作品交付时附带 EULA、不得独立分发并保护数据不被未授权复制，当前尚未完成合规交付机制。
 
 ## 最新自动化构建
 
-- Android CI：[`53157623941`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157623941) — 成功，Debug APK Artifact 已上传。
-- HydroRIVERS MVT：[`53157624002`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157624002) — 成功，20 张真实数据瓦片均通过解码抽样。
-- 两个工作流对应提交：`5f6948257951da5c4f3f69687a355c41f6a86d55`。
+- HydroRIVERS MVT：[`53159320040`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040) — 成功，20 张真实数据瓦片全部解码，14 项官方属性完整保留。
+- HydroBASINS / HydroRIVERS 全量关联：[`53159545260`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159545260) — 成功，938,544 条河段 HYBAS_L12 全部匹配。
+- HydroBASINS 几何/拓扑审计：[`53159203162`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159203162) — 结构与 ID / 拓扑通过；源几何存在 5,482 个无效多边形警告。
+- 最新 Android CI 正在对最新文档/脚本版本进行最终构建验收；实机测试尚未完成。
 
 ## 后续开发计划
 
