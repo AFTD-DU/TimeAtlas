@@ -125,7 +125,8 @@
 - [x] 核实 HydroATLAS 属性扩展及官方许可。
 - [x] 明确基础 HydroSHEDS 矢量数据不保证每条河流/湖泊/流域均有名称。
 - [x] 新增 Shapefile ZIP 无解压检查器与自动化测试。
-- [x] 下载并验证官方 HydroRIVERS 欧洲区域 Shapefile ZIP：938,544 条记录，核心 ID/拓扑字段、几何类型、WGS84 PRJ 与配套文件检查通过；SHA-256 已记录。\n- [ ] 抽样验证河段几何有效性、ID 唯一性、上下游关联和 HydroBASINS 关联。
+- [x] 下载并验证官方 HydroRIVERS 欧洲区域 Shapefile ZIP：938,544 条记录，核心 ID/拓扑字段、几何类型、WGS84 PRJ 与配套文件检查通过；SHA-256 已记录。
+- [ ] 抽样验证河段几何有效性、ID 唯一性、上下游关联和 HydroBASINS 关联。
 - [ ] 建立分区矢量瓦片/PMTiles 构建流水线和 Android 点选属性查询。
 
 
@@ -133,7 +134,8 @@
 - [x] 核验 JRC GHS-POP R2023A 官方产品页和 1975—2030 五年期范围。
 - [x] 核验 AWS Open Data Registry 公共 S3 bucket 与 CC BY 4.0 许可说明。
 - [x] 新增 S3 对象清单检查器及离线测试；不把 ETag 当作 SHA-256。
-- [x] 真实抓取确认 48 个 GHS-POP 全球 GeoTIFF 对象，四种配置（100 m、1000 m、3 arc-second、30 arc-second）均覆盖 12 个时期；修正 4326 文件名后缀解析。\n- [x] 新增独立 GitHub Actions 清单抓取工作流（手动、每月、脚本变更触发），成功时上传 JSON Artifact。
+- [x] 真实抓取确认 48 个 GHS-POP 全球 GeoTIFF 对象，四种配置（100 m、1000 m、3 arc-second、30 arc-second）均覆盖 12 个时期；修正 4326 文件名后缀解析。
+- [x] 新增独立 GitHub Actions 清单抓取工作流（手动、每月、脚本变更触发），成功时上传 JSON Artifact。
 - [ ] 获取完整对象清单，确认实际可用的年份/坐标系/分辨率组合。
 - [x] 新增官方 1 km / 2020 GeoTIFF 样本下载与 SHA-256、CRS、分辨率、范围、NoData 和抽样像元验证脚本；实际结果以 Actions Artifact 为准。
 - [ ] 建立可按视野加载的 GHSL 栅格瓦片原型，接入 Android 时间轴。
