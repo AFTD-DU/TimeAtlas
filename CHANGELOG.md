@@ -1,5 +1,13 @@
 # 更新日志
 
+## 未发布数据目录 v2 与质量校验（2027-01-02）
+
+- 将 `docs/data-catalog.json` 升级为 schema v2，为每个数据集增加访问方式、许可核验状态、实测/未知体积、SHA-256 与校验状态字段；未知值显式使用 `null`，不估算或编造。
+- 重写 `scripts/check_data_catalog.py`，验证 ID 唯一性、HTTPS 来源、状态枚举、许可状态、体积类型与 SHA-256 一致性。
+- 新增 `scripts/test_data_catalog.py`，覆盖有效目录、重复 ID、非 HTTPS、错误哈希、校验状态冲突、负体积和未知许可状态。
+- 新增 `docs/data-catalog.schema.json` 与 `docs/DATA_CATALOG_SCHEMA.md`，定义机器可读字段契约与维护规则。
+- Android 构建工作流已执行目录校验与全量 Python 单元测试；本次仍未实现应用内数据包下载器，目录下载地址/体积/哈希未知时不会伪造可下载能力。
+
 ## 未发布架构与项目首页升级（2027-01-02）
 
 - README 明确披露仓库尚无根目录 LICENSE 文件，移除不准确的许可证徽章，避免把公开仓库误表述为已授予开源许可。
