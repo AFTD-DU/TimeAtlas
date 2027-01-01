@@ -1,6 +1,6 @@
 # HydroSHEDS / HydroATLAS 数据接入验证
 
-> 当前状态：官方产品、覆盖门槛和属性语义已核验；欧洲区域 HydroRIVERS 官方 Shapefile ZIP 已真实下载并通过结构检查。Android 中尚未接入 HydroRIVERS、HydroLAKES、HydroBASINS 原始矢量。现有 Esri Hydro Reference Overlay 仍只是底图参考层，不能冒充这些数据产品。
+> 当前状态：HydroBASINS v1c 与 HydroRIVERS v1 九区域官方档案均已真实下载并完成首轮审计。HydroBASINS 九区域结构/ID 检查 9/9 通过，但 6,932 条 L12 源几何无效；HydroRIVERS 九区域要素质量 9/9 通过，共 8,477,883 条河段。Android 中尚未接入全球 HydroRIVERS、HydroLAKES、HydroBASINS 原始矢量；现有 Esri Hydro Reference Overlay 仍只是底图参考层，不能冒充这些数据产品。
 
 ## 已确认的真实产品
 
@@ -31,7 +31,7 @@ GitHub Actions 首轮九区域运行：[HydroBASINS 全球区域覆盖验证](ht
 
 L12 合计 **1,034,083** 条记录。跨 1—12 级合计 3,786,228 条，是嵌套层级记录，不是独立流域数量。九区域 L12 中有 6,932 条几何未通过 Shapely validity 检查（约 0.67%）；所有区域 `geometry_valid=false`，不应把结构检查通过写成几何全部有效。AU 另有经纬度范围异常，导致该区域任务未通过质量门槛。源数据未被自动修复。
 
-第二轮 Actions run `53168195201` 已完成九区域结构/ID/Pfafstetter 检查，9/9 通过；随后 `53168301561` 完成全球汇总报告与汇总器测试。AU 初检最大经度约 180.000643°，加入 0.001° 浮点容差后未再触发越界；原始坐标未被修改。所有区域仍存在源几何无效要素，L12 合计 6,932 条（约 0.67%）。下一步：联合九区域数据检查 NEXT_DOWN / NEXT_SINK / MAIN_BAS 跨区引用，再进行 HydroRIVERS 的全球区域覆盖与 ID 联查。HydroBASINS 产品本身不覆盖南极洲。
+第二轮 Actions run `53168195201` 已完成九区域结构/ID/Pfafstetter 检查，9/9 通过；随后 `53168301561` 完成全球汇总报告与汇总器测试。AU 初检最大经度约 180.000643°，加入 0.001° 浮点容差后未再触发越界；原始坐标未被修改。所有区域仍存在源几何无效要素，L12 合计 6,932 条（约 0.67%）。HydroRIVERS 九区域现已全部通过要素级审计：8,477,883 条河段、0 个无效/非线几何、8,321,721 条非零 NEXT_DOWN 引用全部区域内解析。下一步：联合 HydroBASINS 九区域数据检查 NEXT_DOWN / NEXT_SINK / MAIN_BAS 跨区引用，并完成 HydroRIVERS 与 HydroBASINS 的全球联查。HydroBASINS 产品本身不覆盖南极洲。
 
 ## 全球 HydroBASINS 区域覆盖验证（2027-01-02）
 
