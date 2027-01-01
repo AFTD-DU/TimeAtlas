@@ -180,4 +180,7 @@
 <string name="catalog_license_text">Butiran lesen: %1$s</string>
 <string name="catalog_access_mode">Kaedah akses: %1$s</string>
 <string name="catalog_checksum_state">Status checksum: %1$s</string>
+
+<string name="layer_ghsl_year">Tahun populasi sejarah GHSL</string>
+<string name="layer_ghsl_year_desc">Hanya tahun yang lulus pemeriksaan raster penuh dan mempunyai jubin pratonton terbitan boleh dipilih.</string>
 </resources>
