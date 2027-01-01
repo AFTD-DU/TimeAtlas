@@ -29,6 +29,10 @@
 - 最新报告：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168123523。
 
 
+### HydroRIVERS—HydroBASINS 全球关联
+- 已新增 `scripts/audit_hydrorivers_hybasins_join.py`，按区域对 `HYBAS_L12` 与 HydroBASINS L12 `HYBAS_ID` 做精确 ID 联查；记录空值、未匹配和样本值，不用名称或空间近似替代 ID。
+- 已把对应 HydroBASINS ZIP 下载和关联检查加入 HydroRIVERS 九区域 Actions；本轮真实九区域联查结果待完成后补录。
+
 ### HydroRIVERS 全球区域审计
 - 九区域并行工作流已完成：af、ar、as、au、eu、gr、na、sa、si 全部成功下载 HydroRIVERS v1 区域 ZIP。
 - 每个区域完成 ZIP/SHP 结构、HYRIV_ID 唯一性、几何有效性、线几何类型和 NEXT_DOWN 区域内引用检查；9/9 通过，8,477,883 条记录、0 个无效几何、8,321,721 条非零下游引用全部区域内解析。
