@@ -1,5 +1,11 @@
 # 更新日志
 
+## 未发布数据工程进展（2027-01-01）
+- 核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品：补充河段筛选阈值、湖泊面积阈值、流域 Pfafstetter 层级、南极洲覆盖缺口和各产品许可差异。
+- 根据 HydroSHEDS 官方 FAQ 修正数据语义：基础 HydroRIVERS/HydroLAKES/HydroBASINS 不保证逐要素名称，地图必须以源 ID 为主，外部名称需要独立来源匹配。
+- 新增 scripts/inspect_hydrosheds_archive.py，可不解压地检查官方 Shapefile ZIP 的 SHP/DBF/SHX/PRJ 配套、几何类型、核心 ID 字段、记录数和 WGS84 标记；新增合成档案回归测试。尚未下载或验证真实数据包，也未接入 Android 地图。
+
+
 ## 未发布开发记录（2027-01-01）
 - 修正 CShapes 2.0 时间轴地图的真实字段映射：按官方代码本使用 `statename` 显示国家/属地名称、`fid` 识别要素，避免误用通用 `name` 字段导致地图名称为空。
 - 数据来源文档补充 CShapes OGC API 的示范服务属性、有效期和服务可用性限制；未改变数据集覆盖范围，也未增加古代疆域数据。

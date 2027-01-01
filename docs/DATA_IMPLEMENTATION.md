@@ -86,3 +86,10 @@ TimeAtlas 将专题数据分为四层：
 - 历史时间轴通过 ldproxy demonstration deployment 的 OGC API 请求日期快照；该地址是示范服务，不应描述为数据生产机构或稳定的生产托管服务。
 - CShapes 2.0 代码本定义 `fid` 为唯一要素编号、`statename` 为国家/属地名称，`startdate` / `enddate` 为记录有效时期；地图组件分别使用 `fid` 和 `statename`，避免通用字段名导致点击与标签空白。
 - CShapes 记录可能表示独立国家、殖民地、保护国、租借地或占领地等不同政治状态；时间轴详情应避免将所有面统称为独立主权国家。在线 API 暂不可用时应显示服务错误，不可用现代国界或示意图替代。
+
+
+## HydroSHEDS 原始矢量接入前验证
+- 使用 scripts/inspect_hydrosheds_archive.py 对官方 Shapefile ZIP 做无解压检查：SHP 几何类型/边界框、DBF 记录数与核心 ID、SHX/DBF/PRJ 配套文件及 WGS84 标记。
+- 目前只支持 Shapefile ZIP；Geodatabase ZIP 不支持，检查器只验证文件结构，不代表全球覆盖、拓扑、数据许可或来源已验证。
+- HydroRIVERS/HydroLAKES/HydroBASINS 的核心几何产品不保证逐要素名称；优先用稳定 ID 查询，名称需从 OSM/国家水文机构单独匹配并注明来源。
+- HydroATLAS 可补充水文环境属性，但每个属性必须保留字段定义、单位、统计时期、来源与缺失值语义。

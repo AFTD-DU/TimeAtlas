@@ -252,3 +252,13 @@
 - **CHGIS**：中国历史地理信息候选来源，需按具体数据版本核验时间覆盖、行政单位语义、授权及可再分发条件后再纳入。
 - 古代政权边界必须另行寻找可引用的历史地图集/GIS 研究数据。没有可靠边界证据时显示历史地点、核心区示意或不确定范围，不绘制伪精确国界。
 - 史前考古文化区、聚落分布、农业扩散与政治疆域必须使用不同图层类别；文化分布不等于民族身份或国家领土。
+
+
+## HydroSHEDS 与 HydroATLAS：河流、湖泊和流域的原始矢量数据
+
+- **HydroRIVERS v1**：官方产品页确认约 850 万河段，提取自 15 arc-second HydroSHEDS 栅格；纳入条件为汇水区至少 10 km² 或长期平均流量至少 0.1 m³/s。提供河段长度、级序、上下游距离和流量估算。官方下载支持全球/分区 Shapefile 与 Geodatabase。来源：[官方产品页](https://www.hydrosheds.org/products/hydrorivers)。
+- **HydroLAKES v1**：至少 10 ha 的湖泊/水库岸线面，约 140 万个；属性主要为面积、岸线长度和估算水深/水量/停留时间；CC BY 4.0。来源：[官方产品页](https://www.hydrosheds.org/products/hydrolakes)。
+- **HydroBASINS v1**：全球嵌套子流域，Pfafstetter 1–12 级，最高细分层约 100 万个面；不覆盖南极洲；有标准（不插入湖泊）和 customized-with-lakes 两类。来源：[官方产品页](https://www.hydrosheds.org/products/hydrobasins)。
+- **HydroATLAS v1**：包含 BasinATLAS、RiverATLAS、LakeATLAS，分别对应上述子流域、河段和湖泊，并增加水文、地形、气候、土地覆盖、土壤/地质和人类影响属性；官方页声明 CC BY 4.0。来源：[官方产品页](https://www.hydrosheds.org/hydroatlas)。
+- **命名限制**：HydroSHEDS 官方 FAQ 明确说明，HydroRIVERS、HydroLAKES、HydroBASINS 无法普遍识别每条河流、水体或流域的名称。应用必须以来源 ID 识别要素；名称若来自 OSM 或国家水文机构，必须作为另一来源字段并披露匹配方法，不得由位置猜名。来源：[官方 FAQ](https://www.hydrosheds.org/faq)。
+- **许可注意**：HydroRIVERS 与 HydroBASINS 遵循 HydroSHEDS 产品许可协议；HydroSHEDS 官方 FAQ 提醒不同产品可能因来源和合作关系而有不同限制。不能笼统标注所有产品均为 CC BY。HydroLAKES 与 HydroATLAS 官方产品页声明 CC BY 4.0。

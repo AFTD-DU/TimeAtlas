@@ -120,3 +120,9 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 ## 参与与反馈
 
 欢迎通过 GitHub Issues 提交错误、数据源建议和功能需求。涉及人口、民族、语言或历史疆域的数据，请尽量提供来源、统计年份、地理口径及许可信息。
+
+
+### 独立水文数据进展
+- 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异，并新增 Shapefile ZIP 离线结构检查器。
+- 目前尚未将这些原始矢量下载、瓦片化或接入 Android；地图中的 OSM 水体与 Esri Hydro Reference Overlay 不能等同于 HydroSHEDS 原始数据。
+- HydroSHEDS 基础产品不保证逐条河流/湖泊/流域均有名称，TimeAtlas 将以原始 ID 为主，外部名称另行注明来源。

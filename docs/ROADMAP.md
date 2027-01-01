@@ -55,7 +55,8 @@
 ## 阶段三：全球自然地理
 - [x] 接入 OpenFreeMap / OpenMapTiles 中的 OSM 河流、湖泊与水体矢量要素，并提供图层开关
 - [x] 接入 Esri World Hillshade 全球地形阴影栅格图层
-- [ ] 独立河流、湖泊、流域专题数据集及属性详情（HydroRIVERS/HydroLAKES/HydroBASINS 已核验，待地图服务化）
+- [x] 核验 HydroRIVERS/HydroLAKES/HydroBASINS/HydroATLAS 官方产品范围、属性、许可差异和名称限制；新增 Shapefile ZIP 离线结构检查器
+- [ ] 独立河流、湖泊、流域专题数据集及属性详情（原始数据尚未下载抽样、瓦片化或接入 Android）
 - [ ] 地形、流域与自然地理专题
 - [ ] 图层开关、透明度、图例和数据说明
 - [x] 接入 Esri Hydro Reference Overlay 全球水文参考栅格图层（全球小比例尺综合参考，存在比例尺/区域限制）
@@ -112,3 +113,14 @@
 5. **人文与历史**：先接入可合法公开的语言区域与 GeoEPR 研究图层；民族人口仅在有官方统计时展示。古代疆域建立多来源时空实体模型，边界必须表达争议/模糊区。
 6. **质量门槛**：每个专题均需数据源、版本、时间、空间分辨率、单位、许可、NoData 语义、缓存策略和自动化校验；缺失数据不显示 0。
 7. **设备验收**：自动化测试先覆盖 Compose 页面滚动、长文本、旋转与字体缩放；真实设备矩阵需在实体 Android 设备上验收。云端编译成功不等于真实设备通过。
+
+
+### HydroSHEDS 数据接入质量门槛（2027-01-01）
+- [x] 核实 HydroRIVERS 河段筛选阈值与覆盖规模，避免宣传为所有河流完整清单。
+- [x] 核实 HydroLAKES 最小面积阈值、属性范围和 CC BY 4.0 许可。
+- [x] 核实 HydroBASINS Pfafstetter 1–12 级、南极洲覆盖缺口和 HydroSHEDS 许可继承。
+- [x] 核实 HydroATLAS 属性扩展及官方许可。
+- [x] 明确基础 HydroSHEDS 矢量数据不保证每条河流/湖泊/流域均有名称。
+- [x] 新增 Shapefile ZIP 无解压检查器与自动化测试。
+- [ ] 下载官方原始数据并保存 SHA-256、许可快照，完成真实档案抽样。
+- [ ] 建立分区矢量瓦片/PMTiles 构建流水线和 Android 点选属性查询。

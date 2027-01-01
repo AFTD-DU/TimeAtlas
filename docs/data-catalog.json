@@ -50,11 +50,12 @@
       "name": "HydroRIVERS v1",
       "status": "verified_not_integrated",
       "coverage": "Global; approximately 8.5 million river reaches",
-      "resolution": "15 arc-second source hydrography",
-      "value": "river reach geometry and source attributes",
-      "license": "HydroSHEDS product license; preserve attribution",
+      "resolution": "15 arc-second source hydrography; vector river reaches",
+      "value": "river reach geometry; length, stream order, upstream/downstream distance and estimated long-term discharge",
+      "license": "HydroSHEDS product license; preserve attribution and verify current agreement before redistribution",
       "url": "https://www.hydrosheds.org/products/hydrorivers",
-      "caveat": "Thresholded network: catchment >=10 km2 or mean flow >=0.1 m3/s; not every stream."
+      "caveat": "Approximately 8.5 million reaches. Inclusion threshold: catchment >=10 km2 or mean flow >=0.1 m3/s. Not every stream. HydroSHEDS FAQ says individual feature names are not generally identifiable in the base product; use HYRIV_ID as identity, not as a name.",
+      "access": "Official regional/global Shapefile and Geodatabase downloads: https://www.hydrosheds.org/products/hydrorivers; archive inspector currently supports Shapefile ZIP only."
     },
     {
       "id": "hydrolakes_v1",
@@ -62,11 +63,12 @@
       "name": "HydroLAKES v1",
       "status": "verified_not_integrated",
       "coverage": "Global; approximately 1.4 million lakes/reservoirs",
-      "resolution": "minimum lake area about 10 ha",
-      "value": "lake geometry, area and available morphometric attributes",
+      "resolution": "Global shoreline polygons; minimum mapped area about 10 ha",
+      "value": "lake/reservoir geometry; surface area, shoreline length and estimated average depth, volume and residence time",
       "license": "CC BY 4.0",
       "url": "https://www.hydrosheds.org/products/hydrolakes",
-      "caveat": "Small waterbodies below the source threshold may be absent."
+      "caveat": "Approximately 1.4 million lakes/reservoirs; smaller waterbodies may be absent. Base product does not guarantee a reliable name for every feature; use Hylak_id as source identity.",
+      "access": "Official downloads and technical documentation: https://www.hydrosheds.org/products/hydrolakes; archive inspector currently supports Shapefile ZIP only."
     },
     {
       "id": "hydrobasins_v1",
@@ -74,11 +76,12 @@
       "name": "HydroBASINS",
       "status": "verified_not_integrated",
       "coverage": "Global nested sub-basins at multiple levels",
-      "resolution": "15 arc-second HydroSHEDS foundation",
-      "value": "basin polygons and Pfafstetter topology",
-      "license": "HydroSHEDS product license; preserve attribution",
+      "resolution": "Global nested polygons; Pfafstetter levels 1-12; HydroSHEDS 15 arc-second foundation",
+      "value": "sub-basin polygons, HYBAS_ID, Pfafstetter codes, area and upstream/downstream topology",
+      "license": "HydroSHEDS product license; preserve attribution and verify current agreement before redistribution",
       "url": "https://www.hydrosheds.org/products/hydrobasins",
-      "caveat": "Topology and regional product coverage must be validated before navigation features are enabled."
+      "caveat": "Highest breakdown is about 1.0 million sub-basins and excludes Antarctica. Standard and customized-with-lakes products differ. Base product does not provide a reliable name for every basin; use HYBAS_ID and Pfafstetter codes.",
+      "access": "Official downloads and technical documentation: https://www.hydrosheds.org/products/hydrobasins; archive inspector currently supports Shapefile ZIP only."
     },
     {
       "id": "geoepr_2023",
@@ -141,6 +144,19 @@
       "license": "Copernicus DEM GLO-30 Public terms; preserve attribution",
       "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html",
       "caveat": "CDSE service access to 30 m may require CCM registration/eligibility; validate before enabling."
+    },
+    {
+      "id": "hydroatlas_v1",
+      "topic": "hydrology_attributes",
+      "name": "HydroATLAS v1 (BasinATLAS / RiverATLAS / LakeATLAS)",
+      "status": "verified_not_integrated",
+      "coverage": "Global hydrographic features corresponding to HydroBASINS, HydroRIVERS and HydroLAKES",
+      "resolution": "Sub-basin, river-reach and lake-polygon vectors with linked attribute tables",
+      "value": "Hydro-environmental variables including hydrology, physiography, climate, land cover/use, soils/geology and anthropogenic influences",
+      "license": "CC BY 4.0",
+      "url": "https://www.hydrosheds.org/hydroatlas",
+      "caveat": "Adds 56 variables per component and 281 individual attributes overall; each field must retain definition, units, reference period and NoData semantics. It is not yet integrated in Android.",
+      "access": "Official product and catalogs: https://www.hydrosheds.org/hydroatlas"
     }
   ]
 }
