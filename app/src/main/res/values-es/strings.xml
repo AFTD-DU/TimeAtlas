@@ -130,4 +130,7 @@
 <string name="catalog_license_text">Detalles de licencia: %1$s</string>
 <string name="catalog_access_mode">Modo de acceso: %1$s</string>
 <string name="catalog_checksum_state">Estado de checksum: %1$s</string>
+
+<string name="layer_ghsl_year">Año de población histórica GHSL</string>
+<string name="layer_ghsl_year_desc">Solo están disponibles los periodos con análisis completo del ráster y teselas de vista previa publicadas.</string>
 </resources>
