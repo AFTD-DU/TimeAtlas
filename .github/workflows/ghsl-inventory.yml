@@ -53,17 +53,23 @@ jobs:
         run: python scripts/validate_ghsl_geotiff.py --epoch 2000 --file ghsl-sample-2000.tif --output ghsl-2000-validation.json --scan-all
       - name: 下载并全像元验证 2010 年历史估算样本
         run: python scripts/validate_ghsl_geotiff.py --epoch 2010 --file ghsl-sample-2010.tif --output ghsl-2010-validation.json --scan-all
-      - name: 构建 2020 年低缩放级别 XYZ PNG 瓦片原型
-        run: python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
-      - name: 打包瓦片预览
-        run: zip -qr ghsl-xyz-preview.zip ghsl-xyz-preview ghsl-tile-build.json
+      - name: 构建四期已审计历史人口 XYZ PNG 瓦片
+        run: |
+          set -euo pipefail
+          mkdir -p ghsl-publish
+          for epoch in 1975 2000 2010 2020; do
+            if [ "$epoch" = "2020" ]; then input=ghsl-sample.tif; else input="ghsl-sample-${epoch}.tif"; fi
+            python scripts/build_ghsl_xyz_tiles.py --input "$input" --output "ghsl-publish/${epoch}/1km" --report "ghsl-${epoch}-tile-build.json" --min-zoom 0 --max-zoom 4 --epoch "$epoch"
+          done
+          cp ghsl-*-tile-build.json ghsl-publish/
+          zip -qr ghsl-multiyear-xyz-preview.zip ghsl-publish
       - name: 发布低缩放级别瓦片到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: ./ghsl-xyz-preview
-          destination_dir: ghsl/2020/1km
+          publish_dir: ./ghsl-publish
+          destination_dir: ghsl
           keep_files: true
           commit_message: "发布 GHSL 2020 1km XYZ 预览瓦片"
       - name: 上传清单、样本和瓦片原型报告
@@ -78,6 +84,10 @@ jobs:
             ghsl-2000-validation.json
             ghsl-2010-validation.json
             ghsl-tile-build.json
-            ghsl-xyz-preview.zip
+            ghsl-multiyear-xyz-preview.zip
+            ghsl-1975-tile-build.json
+            ghsl-2000-tile-build.json
+            ghsl-2010-tile-build.json
+            ghsl-2020-tile-build.json
           if-no-files-found: warn
           retention-days: 30
