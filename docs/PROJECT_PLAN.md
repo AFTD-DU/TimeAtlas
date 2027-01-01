@@ -219,5 +219,5 @@
 - `validation.json`：20/20 瓦片解码成功；解码要素实例 534,382。差异来自解码验证仅计入有效解码要素，不应将两者视为独立河段数。
 - Artifact `TimeAtlas-HydroRIVERS-Europe-MVT-preview`，15,955,221 bytes，保留至 2027-01-31。
 - Android CI run `53157623941` 成功，Debug APK Artifact `TimeAtlas-debug-apk`，32,975,117 bytes。
-- 许可门槛：HydroRIVERS 产品页明确写明科学、教育和商业用途可用，但将再分发等具体规定交由 HydroSHEDS License Agreement；在取得并核验该完整协议前，不将派生 MVT 推送到公开 gh-pages。见 `docs/HYDROSHEDS_VALIDATION.md`。
+- 许可门槛：已取得并审阅 HydroSHEDS v1.4 Appendix A。允许集成至衍生作品并向 End Users 分发，但须有至少同等保护的 EULA、禁止独立产品分发、保护数据免遭未授权复制/分发并落实 Exhibit B 署名。TimeAtlas 尚未满足 EULA 与访问保护条件，暂不公开托管 MVT。
 - 下一阶段：补齐 MVT 要素属性校验、字段语义/单位元数据和可复现报告；然后在授权明确后接入 MapLibre VectorSource/LineLayer，完成地图点击查询。
