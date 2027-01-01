@@ -231,7 +231,7 @@
 ## 史前至现代历史数据（2027-01-01 纳入规划；尚未表示为应用已接入）
 
 ### 长时段历史人口
-- **HYDE 3.3（优先接入候选）**：PBL Netherlands Environmental Assessment Agency / Utrecht University，覆盖 10000 BCE—2023 CE，约 5 arc-minute 全球栅格；包含总人口、城市/农村人口、人口密度及土地利用。属于历史模型重建，不是逐年普查；时间步长因时期而异，必须读取产品元数据，不可假设每年都有独立栅格。
+- **HYDE 3.3（优先接入候选）**：PBL Netherlands Environmental Assessment Agency / Utrecht University，覆盖 10000 BCE—2023 CE，约 5 arc-minute 全球栅格；包含总人口、城市/农村人口、人口密度及土地利用。属于历史模型重建，不是逐年普查；时间步长因时期而异，必须读取产品元数据，不可假设每年都有独立栅格。OWID 数据快照将许可标为 CC BY 4.0，但二级目录与原始 DOI/下载包的权利声明存在不一致，正式打包/再分发前必须核验原始许可文件。
 - 数据 DOI/下载入口：https://doi.org/10.24416/UU01-AEZZIT
 - 参考说明：https://ourworldindata.org/population-sources
 - 许可：数据发布页标示 CC BY 4.0；集成时保留完整作者、版本、DOI 和署名要求，并复核具体下载包内的许可文件。
