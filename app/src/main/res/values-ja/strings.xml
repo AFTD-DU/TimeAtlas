@@ -5,7 +5,7 @@
 <string name="search_hint">国・都市・河川・山脈を検索</string><string name="search">検索</string><string name="searching">検索中…</string><string name="search_results">検索結果</string><string name="no_results">結果が見つかりません。別のキーワードをお試しください。</string><string name="search_failed">検索を一時的に利用できません。通信状態を確認して再試行してください。</string><string name="located">表示位置：%1$s</string><string name="world_map">世界 · 現代地理</string><string name="map_help">地図を移動・拡大縮小できます。場所を検索するとその地点へ移動します。地図の利用にはインターネット接続が必要です。</string><string name="layers_button">レイヤー</string>
 <string name="layers_title">地図レイヤー</string>
 <string name="layer_modern">現代地図</string><string name="layer_terrain">地形</string><string name="layer_water">河川・湖沼</string><string name="layer_population">人口</string><string name="layer_ethnic">民族</string><string name="layer_language">言語</string><string name="layer_history">歴史的国境</string>
-<string name="timeline_title">歴史年表</string><string name="timeline_subtitle">時代に沿って領域と文明の変化をたどる</string><string name="year_bce">紀元前 %1$d 年</string><string name="year_ce">西暦 %1$d 年</string><string name="year_min">紀元前10,000年</string><string name="year_max">西暦2023年</string><string name="history_pending_title">歴史的領域データを準備中</string><string name="history_pending_desc">現在の年表は操作プレビューです。年を変更しても歴史的境界はまだ更新されません。今後の版では政権名、領域、史料根拠、データ出典を表示します。</string>
+<string name="timeline_title">歴史年表</string><string name="timeline_subtitle">時代に沿って領域と文明の変化をたどる</string><string name="year_bce">紀元前 %1$d 年</string><string name="year_ce">西暦 %1$d 年</string><string name="year_min">紀元前10,000年</string><string name="year_max">西暦2023年</string><string name="history_pending_title">歴史的領域データを準備中</string><string name="history_pending_desc">年表は紀元前10,000年から西暦2023年まで対応します。現在、CShapesの国家境界は1886～2019年のみで、古代領域とHYDE歴史人口ラスタは未統合です。</string>
 <string name="ency_title">世界地理百科</string><string name="ency_subtitle">場所から、その場所を取り巻く世界を知る</string><string name="ency_country">国と地域</string><string name="ency_country_desc">面積・人口・首都・行政区画</string><string name="ency_nature">自然地理</string><string name="ency_nature_desc">山脈・河川・湖沼・海洋・気候</string><string name="ency_people">人文地理</string><string name="ency_people_desc">民族・言語・文化・人口分布</string><string name="ency_history">歴史</string><string name="ency_history_desc">政権交代・領域の変化・歴史的事件</string><string name="ency_sources">データ出典</string><string name="ency_sources_desc">対象年・出典・ライセンス・信頼性</string>
 <string name="settings_title">設定</string><string name="settings_language_note">アプリの表示言語です。選択するとすぐに切り替わり、地名検索も選択した言語の名称を優先します。</string><string name="language_selected">選択中</string><string name="language_select">選択</string><string name="settings_version">アプリのバージョン：%1$s</string><string name="version_footer">時空地図 v%1$s · 継続的に更新</string>
 <string name="category_country">国</string>
@@ -85,7 +85,7 @@
     <string name="era_medieval">中世</string>
     <string name="era_early_modern">近世</string>
     <string name="era_modern">近現代</string>
-    <string name="year_bce">紀元前 %1$d 年</string>
-    <string name="year_ce">西暦 %1$d 年</string>
-    <string name="history_pending_desc">年表は紀元前10,000年から西暦2023年まで対応します。現在、CShapesの国家境界は1886～2019年のみで、古代領域とHYDE歴史人口ラスタは未統合です。</string>
+    
+    
+    
 </resources>
