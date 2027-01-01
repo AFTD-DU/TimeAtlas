@@ -52,6 +52,7 @@ def classify_key(key):
         return None
     item = match.groupdict()
     item["epoch"] = int(item["epoch"])
+    item["temporal_status"] = "estimate" if item["epoch"] <= 2020 else "projection"
     raw_resolution = item["resolution"].lower()
     item["resolution_unit"] = "arc-second" if raw_resolution.endswith("ss") or item["crs"] == "4326" else "metre"
     item["resolution"] = int(raw_resolution.removesuffix("ss"))
@@ -81,6 +82,10 @@ def build_inventory(objects):
         normalized.append({
             "crs": crs, "resolution": resolution, "resolution_unit": resolution_unit, "version": version,
             "epochs": epochs,
+            "epoch_semantics": [
+                {"epoch": year, "status": "estimate" if year <= 2020 else "projection"}
+                for year in epochs
+            ],
             "missing_expected_epochs": [year for year in EXPECTED_EPOCHS if year not in row["epochs"]],
             "object_count": row["object_count"], "total_bytes": row["bytes"],
             "keys": sorted(row["keys"]),
