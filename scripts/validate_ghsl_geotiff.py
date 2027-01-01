@@ -25,7 +25,54 @@ def download(url, destination):
     return size, digest.hexdigest()
 
 
-def inspect_raster(path):
+def scan_all_pixels(dataset, np):
+    """Scan all raster pixels in native block windows."""
+    total_pixels = dataset.width * dataset.height
+    nodata_pixels = zero_pixels = negative_pixels = non_finite_pixels = 0
+    valid_pixels = windows_scanned = 0
+    minimum = float("inf")
+    maximum = float("-inf")
+    total = 0.0
+    for _, window in dataset.block_windows(1):
+        block = dataset.read(1, window=window, masked=True)
+        data = np.asarray(block.data)
+        mask = np.ma.getmaskarray(block)
+        nodata_pixels += int(mask.sum())
+        values = data[~mask]
+        finite = np.isfinite(values)
+        non_finite_pixels += int((~finite).sum())
+        values = values[finite].astype(np.float64, copy=False)
+        negative_pixels += int((values < 0).sum())
+        zero_pixels += int((values == 0).sum())
+        valid = values[values >= 0]
+        if valid.size:
+            valid_pixels += int(valid.size)
+            minimum = min(minimum, float(valid.min()))
+            maximum = max(maximum, float(valid.max()))
+            total += float(valid.sum(dtype=np.float64))
+        windows_scanned += 1
+    return {
+        "scan_method": "native raster block windows",
+        "windows_scanned": windows_scanned,
+        "total_pixels": total_pixels,
+        "nodata_pixels": nodata_pixels,
+        "zero_pixels": zero_pixels,
+        "negative_valid_pixels": negative_pixels,
+        "non_finite_valid_pixels": non_finite_pixels,
+        "valid_nonnegative_pixels": valid_pixels,
+        "valid_min": None if valid_pixels == 0 else minimum,
+        "valid_max": None if valid_pixels == 0 else maximum,
+        "valid_sum": total,
+        "pixel_scan_passed": (
+            nodata_pixels + valid_pixels + negative_pixels + non_finite_pixels == total_pixels
+            and negative_pixels == 0
+            and non_finite_pixels == 0
+            and valid_pixels > 0
+        ),
+    }
+
+
+def inspect_raster(path, scan_all=False):
     import numpy as np
     import rasterio
 
@@ -45,7 +92,7 @@ def inspect_raster(path):
             raise RuntimeError(f"Raster bounds do not appear global: {bounds}")
         if float(values.min()) < 0:
             raise RuntimeError("Population count sample contains negative valid values")
-        return {
+        report = {
             "driver": dataset.driver,
             "crs": crs,
             "width": dataset.width,
@@ -61,16 +108,22 @@ def inspect_raster(path):
             "sample_max": float(values.max()),
             "sample_mean": float(values.mean()),
         }
+        if scan_all:
+            report["full_pixel_scan"] = scan_all_pixels(dataset, np)
+        return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="ghsl-sample-validation.json")
     parser.add_argument("--file", default="ghsl-sample.tif")
+    parser.add_argument("--scan-all", action="store_true", help="Scan every pixel in native block windows")
     args = parser.parse_args()
     url = S3_BASE + SAMPLE_KEY
     size, sha256 = download(url, args.file)
-    raster = inspect_raster(args.file)
+    raster = inspect_raster(args.file, scan_all=args.scan_all)
+    if args.scan_all and not raster["full_pixel_scan"]["pixel_scan_passed"]:
+        raise RuntimeError("Full-pixel scan found invalid population cells")
     report = {
         "dataset": "GHSL GHS-POP R2023A",
         "object_key": SAMPLE_KEY,
@@ -80,7 +133,8 @@ def main():
         "sha256": sha256,
         "validation": raster,
         "limitations": [
-            "This validates one 1 km 2020 GeoTIFF sample only, not all epochs or all pixels.",
+            "This validates one 1 km 2020 GeoTIFF sample only, not all epochs or all resolutions.",
+            "Full pixel coverage is verified only when --scan-all is supplied; otherwise statistics are sampled.",
             "The sampled statistics use a nearest-neighbour overview and are not a population total.",
             "No Android map layer or tile service is created by this validation."
         ]
