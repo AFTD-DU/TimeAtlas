@@ -207,7 +207,11 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
                     {"name": LAYER_NAME, "features": features},
                     default_options={"quantize_bounds": bounds, "extents": EXTENT},
                 )
-                # Quantization can collapse very short lines to zero-length paths.\n                # Count the actual encoded features separately from pre-encode inputs.\n                decoded_layer = mapbox_vector_tile.decode(payload).get(LAYER_NAME, {})\n                total_encoded_tile_features += len(decoded_layer.get("features", []))\n                target = output / str(zoom) / str(tile_x) / f"{tile_y}.pbf"
+                # Quantization can collapse very short lines to zero-length paths.
+                # Count the actual encoded features separately from pre-encode inputs.
+                decoded_layer = mapbox_vector_tile.decode(payload).get(LAYER_NAME, {})
+                total_encoded_tile_features += len(decoded_layer.get("features", []))
+                target = output / str(zoom) / str(tile_x) / f"{tile_y}.pbf"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(payload)
                 total_tiles += 1
@@ -235,7 +239,8 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
             "The HydroSHEDS product license and attribution must accompany any redistribution."
         ]
     }
-    (output / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "
+", encoding="utf-8")
     return metadata
 
 
