@@ -59,7 +59,8 @@
 - [ ] 图层开关、透明度、图例和数据说明
 - [x] 接入 Esri Hydro Reference Overlay 全球水文参考栅格图层（全球小比例尺综合参考，存在比例尺/区域限制）
 - [ ] 将 HydroRIVERS、HydroLAKES、HydroBASINS 制作为可按视野加载的全球水文矢量图层（数据产品已核验，应用切片/查询未接入）
-- [ ] 接入 Copernicus DEM GLO-90 点位高程查询；GLO-30 覆盖和访问资格逐项核实（DSM，不是裸地 DTM）；再评估坡度/坡向派生
+- [x] 接入 Copernicus DEM GLO-90 点位高程查询（经 Open-Meteo Elevation API；DSM，不是裸地 DTM）
+- [ ] 原生栅格瓦片、GLO-30 高分辨率覆盖核验及坡度/坡向派生
 
 ## 阶段四：全球人文地理
 - [x] 接入 WorldPop 2025 国家级人口总量与人口密度估算
