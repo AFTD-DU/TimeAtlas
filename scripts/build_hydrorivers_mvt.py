@@ -14,17 +14,28 @@ WEB_MERCATOR_LIMIT = 20037508.342789244
 MAX_LATITUDE = 85.0511287798066
 EXTENT = 4096
 LAYER_NAME = "hydrorivers"
-ATTRIBUTES = ("HYRIV_ID", "NEXT_DOWN", "HYBAS_L12", "LENGTH_KM", "CATCH_SKM", "ORD_STRA", "DIS_AV_CMS")
+ATTRIBUTES = (
+    "HYRIV_ID", "NEXT_DOWN", "MAIN_RIV", "HYBAS_L12",
+    "LENGTH_KM", "DIST_DN_KM", "DIST_UP_KM",
+    "CATCH_SKM", "UPLAND_SKM", "ENDORHEIC",
+    "DIS_AV_CMS", "ORD_STRA", "ORD_CLAS", "ORD_FLOW",
+)
 ATTRIBUTE_DEFINITIONS = {
-    "HYRIV_ID": {"description": "Unique source identifier for a river reach", "unit": None},
-    "NEXT_DOWN": {"description": "HYRIV_ID of the next downstream reach; 0 means no downstream connection", "unit": None},
-    "HYBAS_L12": {"description": "HydroBASINS level-12 sub-basin identifier containing this reach", "unit": None},
-    "LENGTH_KM": {"description": "Length of this river reach", "unit": "km"},
+    "HYRIV_ID": {"description": "Unique identifier for each river reach", "unit": None},
+    "NEXT_DOWN": {"description": "HYRIV_ID of the next downstream line segment; 0 means no downstream connection", "unit": None},
+    "MAIN_RIV": {"description": "HYRIV_ID of the most downstream reach of the connected river basin", "unit": None},
+    "HYBAS_L12": {"description": "HYBAS_ID of the corresponding HydroBASINS level-12 sub-basin", "unit": None},
+    "LENGTH_KM": {"description": "Length of the river reach segment", "unit": "km"},
+    "DIST_DN_KM": {"description": "Distance from the reach outlet to the final downstream location", "unit": "km"},
+    "DIST_UP_KM": {"description": "Distance from the reach outlet to the furthest upstream point", "unit": "km"},
     "CATCH_SKM": {"description": "Catchment area contributing directly to this reach", "unit": "km2"},
-    "ORD_STRA": {"description": "Strahler stream order", "unit": None},
-    "DIS_AV_CMS": {"description": "Long-term average discharge estimate (1971-2000)", "unit": "m3/s"},
+    "UPLAND_SKM": {"description": "Total directly connected upstream area to the reach pour point", "unit": "km2"},
+    "ENDORHEIC": {"description": "Indicator for endorheic inland basins without surface flow connection to the ocean; 0=no, 1=yes", "unit": None},
+    "DIS_AV_CMS": {"description": "Average long-term (1971-2000) discharge estimate for the river reach", "unit": "m3/s"},
+    "ORD_STRA": {"description": "Strahler river order", "unit": None},
+    "ORD_CLAS": {"description": "Classical river order; identifies tributary hierarchy and backbone rivers", "unit": None},
+    "ORD_FLOW": {"description": "Logarithmic river-flow size class", "unit": None},
 }
-
 
 def lonlat_to_tile(lon, lat, zoom):
     n = 1 << zoom
