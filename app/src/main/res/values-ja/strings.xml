@@ -130,4 +130,7 @@
 <string name="catalog_license_text">ライセンス詳細：%1$s</string>
 <string name="catalog_access_mode">アクセス方式：%1$s</string>
 <string name="catalog_checksum_state">チェックサム状態：%1$s</string>
+
+<string name="layer_ghsl_year">GHSL歴史人口の年</string>
+<string name="layer_ghsl_year_desc">全ラスター検査が完了し、プレビュータイルが公開された年のみ選択できます。</string>
 </resources>
