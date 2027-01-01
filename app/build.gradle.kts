@@ -12,8 +12,8 @@ android {
         applicationId = "cn.timeatlas.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.8.3"
+        versionCode = 13
+        versionName = "0.9.0"
     }
 
     buildTypes {
