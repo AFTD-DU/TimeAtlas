@@ -24,9 +24,9 @@ class FakeDataset:
 @unittest.skipIf(np is None, "NumPy is installed only in the dedicated GHSL workflow")
 class GhslFullRasterScanTests(unittest.TestCase):
     def test_builds_epoch_specific_official_object_keys(self):
-        self.assertIn('/1975/GHS_POP_E1975_', sample_key(1975))
-        self.assertIn('/2020/GHS_POP_E2020_', sample_key(2020))
-        self.assertIn('/2030/GHS_POP_E2030_', sample_key(2030))
+        epochs = (1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030)
+        for epoch in epochs:
+            self.assertIn(f'/{epoch}/GHS_POP_E{epoch}_', sample_key(epoch))
         with self.assertRaises(ValueError):
             sample_key(2022)
 
