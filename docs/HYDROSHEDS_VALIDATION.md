@@ -117,5 +117,17 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - GitHub Actions run：`53158634354` 成功；Artifact：`TimeAtlas-HydroBASINS-Europe-validation`（1,018 bytes，报告 JSON，保留 30 天）。
 - 真实检查结果：12 个级别全部存在；几何类型均为 ESRI Polygon（shape type 5）；每层均包含 `HYBAS_ID`、`NEXT_DOWN`、`NEXT_SINK`、`MAIN_BAS`、`SUB_AREA`、`UP_AREA`、`PFAF_ID` 等字段；SHP/SHX/DBF/PRJ 配套文件齐全，PRJ 可识别 WGS84；结构检查器报告 valid=true。
 - 各级 DBF 记录数：L1 1、L2 9、L3 50、L4 240、L5 674、L6 2,240、L7 7,820、L8 25,315、L9 66,964、L10 124,502、L11 137,347、L12 137,658。各级是嵌套尺度，跨级求和 502,820 不代表独立流域总数；最高细分层 L12 有 137,658 条记录。
-- 该次仅验证 ZIP 中各层的头信息、字段、记录数和投影，不等于 ID 唯一性、几何有效性、上下游引用、Pfafstetter 编码或父子层级拓扑已验证；这些仍需 Fiona/Shapely 全要素审计。
+- 随后的 Fiona/Shapely 全要素审计已完成，见下方详细结果。
 - HydroBASINS 产品页将其许可指向 HydroSHEDS v1 License Agreement；因此适用前述 EULA、不得独立分发、复制保护和署名门槛。未完成合规交付机制前不公开托管派生瓦片。
+
+
+## HydroBASINS 全要素几何与拓扑审计（2027-01-01）
+
+- Workflow：[HydroBASINS 欧洲全要素审计](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159203162)，成功；Artifact `TimeAtlas-HydroBASINS-Europe-validation`（3,229 bytes，保留至 2027-01-31）。
+- 审计范围：官方 Europe Standard 1—12 级共 12 个图层、502,820 条跨级记录；最高细分层 L12 为 137,658 条。跨级总和是嵌套层级重复覆盖，不代表独立流域数量。
+- 结构与标识：12 层全部读取；所有 HYBAS_ID 唯一、无缺失，ID 中编码的层级正确；PFAF_ID 唯一、长度与级别一致；父级 Pfafstetter 前缀全部匹配上一层；没有结构性错误。
+- 拓扑字段：在 Europe 区域文件内，NEXT_DOWN、NEXT_SINK、MAIN_BAS 的非零引用均解析到对应层的 HYBAS_ID，未解析引用数均为 0。该结果验证了数据表内部引用完整，不代表河网流向已用独立实测水文资料验证。
+- 几何质量：Shapely 检出 5,482 个无效源多边形（约占 502,820 条跨级记录的 1.09%）；其中主要原因为 Ring Self-intersection，另有少量 Interior is disconnected。L12 为 1,123 / 137,658（约 0.816%）。另有 1 条 L12 记录的 SUB_AREA 非正值。
+- 审计状态必须区分：`valid=true` 表示结构、ID 与 Pfafstetter/引用关系通过；`geometry_valid=false` 表示原始数据仍存在几何质量警告。没有对原始几何静默执行 make_valid，也没有把源数据“修复后有效”冒充为原始数据有效。
+- 后续处理策略：保留原始几何与审计报告；在单独的渲染/瓦片预处理步骤中评估 Shapely `make_valid`，记录修复前后几何类型、面积变化和失败样本，只有在结果仍为 Polygon/MultiPolygon 且质量检查通过时才可进入展示瓦片；原始属性和源 ID 不得改变。
+- HydroBASINS v1c 技术文档指出其为 15 arc-second HydroSHEDS 派生数据，并明确说明 Pfafstetter 1—12 级编码、NEXT_DOWN/NEXT_SINK/MAIN_BAS 字段语义，以及超过 60°N 区域的基础 DEM 质量限制。参见 [官方技术文档](https://data.hydrosheds.org/file/technical-documentation/HydroBASINS_TechDoc_v1c.pdf)。
