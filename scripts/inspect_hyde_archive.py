@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Inspect a HYDE 3.3 population ZIP without extracting raster cells.
+"""Inspect HYDE 3.3 ZIP archives and optionally scan ASCII-grid cells.
 
-The tool reads only the ASCII-grid headers of population rasters. It does not
-interpolate time steps or convert model estimates into census observations.
+Default mode reads raster headers only. --scan-values streams the raster body
+without extracting it to disk. The tool does not interpolate time steps or
+convert model estimates into census observations.
 """
 from __future__ import annotations
 
