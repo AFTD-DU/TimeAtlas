@@ -1,5 +1,12 @@
 # 更新日志
 
+## 历史时空范围扩展（2027-01-01，文档/数据规划更新）
+- 明确 TimeAtlas 历史时间轴目标为“史前至今”，不再以公元 1800 年或 CShapes 的 1886 年作为全局起点。
+- 新增 `docs/HISTORICAL_ATLAS_PLAN.md`，规定 BCE/CE 时间轴、无公元零年显示、史前考古文化与政治疆域分层、历史边界证据字段及验收样本。
+- 将 HYDE 3.3（10000 BCE—2023 CE，约 5 arc-minute）登记为首期长时段历史人口优先候选；数据属于模型重建，尚未接入 Android。
+- 明确 HYDE、GHSL 与 WorldPop 不得无说明拼接；CShapes 仍只表示 1886—2019 年近现代国家/属地边界。
+- 同步更新 README、路线图、数据实施规范、数据来源与机器可读数据目录；本次是文档和数据规划提交，不改变 Android 应用版本号，也不宣称新增地图功能已上线。
+
 ## 0.8.3（开发中）
 - 新增 Copernicus DEM GLO-90 单点高程查询：在地图选中地点后，可通过 Open-Meteo Elevation API 查询地表高程（米）。
 - 显示数据分辨率、DSM 语义及 Copernicus/Open-Meteo 来源说明。
