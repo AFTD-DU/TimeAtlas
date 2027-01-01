@@ -68,4 +68,10 @@
 <string name="history_no_data">해당 연도의 역사적 경계 데이터가 없습니다. 연결을 확인하거나 다른 연도를 선택하세요.</string>
 <string name="history_selected">선택한 영역: %1$s</string>
 <string name="history_error">역사적 경계를 불러오지 못했습니다: %1$s</string>
+<string name="elevation_title">Copernicus DEM 고도 조회</string>
+<string name="elevation_button">이 위치의 고도 조회</string>
+<string name="elevation_loading">고도 불러오는 중…</string>
+<string name="elevation_result">지표면 고도: %1$s m (GLO-90, 약 90 m 해상도)</string>
+<string name="elevation_error">고도 데이터를 사용할 수 없습니다. 연결을 확인하거나 나중에 다시 시도하세요.</string>
+<string name="elevation_attribution">데이터: Open-Meteo Elevation API를 통한 Copernicus DEM GLO-90(2021). DSM에는 건물과 식생이 포함됩니다.</string>
 </resources>
