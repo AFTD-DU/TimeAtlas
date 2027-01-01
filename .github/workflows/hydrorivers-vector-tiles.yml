@@ -47,7 +47,7 @@ jobs:
             --output hydrorivers-mvt \
             --bbox -5 42 25 60 \
             --min-zoom 3 --max-zoom 5
-      - name: 解码抽样验证 MVT 瓦片
+      - name: 解码并验证全部 MVT 瓦片
         run: |
           python - <<'PY'
           import json
@@ -60,21 +60,39 @@ jobs:
               raise SystemExit("MVT tile count does not match metadata")
           checked = 0
           decoded_features = 0
-          for path in tiles[:min(20, len(tiles))]:
+          missing_ids = 0
+          invalid_geometries = 0
+          property_keys = set(metadata["attributes"])
+          for path in tiles:
               decoded = mapbox_vector_tile.decode(path.read_bytes())
               layer = decoded.get("hydrorivers")
               if layer is None:
                   raise SystemExit(f"missing hydrorivers layer in {path}")
-              decoded_features += len(layer["features"])
+              for feature in layer["features"]:
+                  decoded_features += 1
+                  props = feature.get("properties") or {}
+                  if not props.get("HYRIV_ID"):
+                      missing_ids += 1
+                  if not set(props).issubset(property_keys):
+                      raise SystemExit(f"unexpected properties in {path}: {set(props) - property_keys}")
+                  geometry = feature.get("geometry") or {}
+                  if geometry.get("type") not in ("LineString", "MultiLineString"):
+                      invalid_geometries += 1
               checked += 1
           if checked == 0 or decoded_features == 0:
               raise SystemExit("No decodable HydroRIVERS features in sample tiles")
+          if missing_ids or invalid_geometries:
+              raise SystemExit(f"invalid features: missing_ids={missing_ids}, invalid_geometries={invalid_geometries}")
+          if metadata.get("encoded_feature_tile_instances") != decoded_features:
+              raise SystemExit("decoded feature count differs from build-time encoded feature count")
           report = {
               "metadata": metadata,
               "tile_files": len(tiles),
-              "sample_tiles_decoded": checked,
-              "sample_decoded_features": decoded_features,
-              "validation": "MVT protobuf decoding passed for up to 20 tiles"
+              "tiles_decoded": checked,
+              "decoded_feature_tile_instances": decoded_features,
+              "features_missing_hyriv_id": missing_ids,
+              "invalid_geometry_types": invalid_geometries,
+              "validation": "All MVT protobuf tiles decoded; every feature has HYRIV_ID and a line geometry."
           }
           (root / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
           print(json.dumps(report, ensure_ascii=False, indent=2))
