@@ -140,7 +140,7 @@
 | 3 | GHSL 官方对象清单与 2020 / 1 km GeoTIFF 样本验证 | 已完成：48 个对象清单与单个真实样本验证 |
 | 4 | GHSL XYZ PNG 低缩放级别瓦片原型 | 2020/1 km 样本构建成功；178 张瓦片已发布至 gh-pages，待 HTTP 与 Android 渲染验收 |
 | 5 | GHSL 瓦片托管与 Android MapLibre 栅格图层 | 发布工作流成功且 gh-pages 分支存在；Android 图层代码已修复，修复后 CI/实机验收待完成 |
-| 6 | HydroRIVERS 分区矢量瓦片与属性索引 | 未完成；需要解决许可、瓦片构建、要素属性和来源名称匹配 |
+| 6 | HydroRIVERS 分区矢量瓦片与属性索引 | 欧洲中部 z3—z5 MVT 原型已真实构建并完成 20/20 解码；Android 集成、点选查询、全球分区和许可核验未完成 |
 | 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | 未完成 |
 | 8 | 历史人口、县市统计、古代疆域与民族人口数据系统 | 按数据源许可和可验证性分阶段推进 |
 
@@ -205,6 +205,19 @@
 - [x] 保留原始河段 ID、上下游和流域关联字段白名单；不把 ID 当作河流名称。
 - [x] 新增瓦片索引、Web Mercator bounds、属性白名单离线测试。
 - [x] 新增独立 Actions：下载官方样本、构建欧洲中部 z3—z5 MVT、解码抽样并上传 Artifact。
-- [ ] 等待 Actions 完成并修复构建/几何/编码问题。
+- [x] 最新 Actions run `53157624002` 成功：20 张真实 MVT/PBF 瓦片生成并全部解码通过。
 - [ ] 验证 MVT 样本在 MapLibre 中渲染、点击后返回原始属性。
 - [ ] 核对 HydroRIVERS 许可和再分发条款后，再决定是否托管静态瓦片。
+
+
+## HydroRIVERS MVT 真实构建验收补充（2027-01-01）
+
+- 最新源码提交：`12b3cbe5fb555de59aabb7da47a5570e6ef917f5`。
+- MVT Actions run `53157624002`：成功；官方欧洲 Shapefile ZIP 下载、脚本/离线测试、真实 MVT 构建、抽样解码和 Artifact 上传全部通过。
+- 样本范围 WGS84 bbox `[-5, 42, 25, 60]`，zoom 3—5，extent 4096。
+- `metadata.json`：范围内源河段读取数 179,133；瓦片数 20；跨瓦片/级别要素实例 538,978；属性白名单 7 项。
+- `validation.json`：20/20 瓦片解码成功；解码要素实例 534,382。差异来自解码验证仅计入有效解码要素，不应将两者视为独立河段数。
+- Artifact `TimeAtlas-HydroRIVERS-Europe-MVT-preview`，15,955,221 bytes，保留至 2027-01-31。
+- Android CI run `53157623941` 成功，Debug APK Artifact `TimeAtlas-debug-apk`，32,975,117 bytes。
+- 许可门槛：HydroRIVERS 产品页明确写明科学、教育和商业用途可用，但将再分发等具体规定交由 HydroSHEDS License Agreement；在取得并核验该完整协议前，不将派生 MVT 推送到公开 gh-pages。见 `docs/HYDROSHEDS_VALIDATION.md`。
+- 下一阶段：补齐 MVT 要素属性校验、字段语义/单位元数据和可复现报告；然后在授权明确后接入 MapLibre VectorSource/LineLayer，完成地图点击查询。
