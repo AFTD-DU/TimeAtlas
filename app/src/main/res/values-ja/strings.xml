@@ -74,4 +74,18 @@
 <string name="elevation_result">地表標高：%1$s m（GLO-90、約90 m解像度）</string>
 <string name="elevation_error">標高データを利用できません。通信を確認して再試行してください。</string>
 <string name="elevation_attribution">データ：Copernicus DEM GLO-90（2021）、Open-Meteo Elevation API経由。DSMには建物や植生が含まれます。</string>
+    <string name="era_bce">紀元前</string>
+    <string name="era_ce">西暦</string>
+    <string name="year_input_label">年</string>
+    <string name="year_input_hint">年を入力</string>
+    <string name="year_go">移動</string>
+    <string name="year_invalid">1～%1$d年を入力してください</string>
+    <string name="era_prehistory">先史</string>
+    <string name="era_ancient">古代</string>
+    <string name="era_medieval">中世</string>
+    <string name="era_early_modern">近世</string>
+    <string name="era_modern">近現代</string>
+    <string name="year_bce">紀元前 %1$d 年</string>
+    <string name="year_ce">西暦 %1$d 年</string>
+    <string name="history_pending_desc">年表は紀元前10,000年から西暦2023年まで対応します。現在、CShapesの国家境界は1886～2019年のみで、古代領域とHYDE歴史人口ラスタは未統合です。</string>
 </resources>
