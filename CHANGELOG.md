@@ -3,7 +3,8 @@
 - geoBoundaries 官方 API 文档明确列出标准父级字段：ADM1/ADM2 使用 `ADM0_ID`，ADM2 另有 `ADM1_ID`；文档没有为 ADM3–ADM5 规定同样的标准父级字段。审计器因此将高层级缺少 `ADM{n-1}_ID` 归类为 `parent_linkage_not_documented`，而不是 `parent_field_missing`。
 - HTTP 404 父级图层现在单独标记为 `parent_layer_unavailable`；报告表区分未文档化字段、父级图层不可用和其他错误。
 - Actions run `53166726546` 的真实深度抽样成功（Artifact `18412925502`）：安哥拉 ADM3（558 要素）、奥地利 ADM4（7,850 要素）、中非 ADM5（202 要素）均未发现标准化父级 ID 字段，报告标记 `parent_linkage_not_documented`。
-- 后续需通过逐层 field dictionary 或 EPSG:6933 空间叠置检验 ADM3–ADM5 的父级关系，不能仅凭 ID 字段存在与否作结论。
+- 后续加入 EPSG:6933 等积投影与 STRtree 空间索引回退：安哥拉 ADM3 558/558、奥地利 ADM4 7,850/7,850 子级要素均与对应父级图层存在正面积相交；平均最佳父级覆盖率分别为 92.95% 和 99.60%。中非 ADM5 父级 ADM4 接口返回 HTTP 404，标记为不可用而非无匹配。
+- 这是三个国家/层级的抽样验收，不代表全球全部 ADM3–ADM5 已完成父级关联验证。
 
 
 - GitHub Actions run `53166173333` 成功，完成 geoBoundaries gbOpen ADM0/ADM3/ADM4/ADM5 元数据请求并上传 Artifact `18412745760`（JSON + Markdown 报告）。
