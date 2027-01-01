@@ -6,6 +6,7 @@ on:
     branches: ["main"]
     paths:
       - "scripts/inspect_ghsl_s3_inventory.py"
+      - "scripts/test_ghsl_s3_inventory.py"
       - "scripts/validate_ghsl_geotiff.py"
       - "scripts/build_ghsl_xyz_tiles.py"
       - "scripts/test_ghsl_xyz_tiles.py"
