@@ -219,3 +219,10 @@
 - 必须同时署名 Copernicus 与 Open-Meteo；应用明确说明这是 DSM（数字表面模型），建筑与植被会影响数值，不等同于裸地 DTM。
 - 当前只实现坐标点查询，不是地图高程栅格图层，不提供坡度/坡向，也不代表已完成原生 DEM 瓦片化。
 - API 文档：https://open-meteo.com/en/docs/elevation-api
+
+
+## GHSL GHS-POP 公共对象存储补充核验（2027-01-01）
+- AWS Open Data Registry 已登记匿名可读 S3 前缀：`s3://jrc-ghsl/ghs-pop/`，区域 `eu-central-1`，无需 AWS 账号即可用 `aws s3 ls --no-sign-request` 查看对象。该存储包含全球人口栅格产品，支持 100 m/1 km Mollweide 及 WGS84 3/30 arc-second 规格，时间范围 1975—2030、五年间隔。
+- 适合 TimeAtlas 第一阶段全球原型的是 WGS84 30 arc-second（约 1 km）数据；100 m 全球数据体量更大，需分区和视野级服务化。
+- WFP Source Cooperative 另有 GHSL 2025 epoch 的 3 arc-second COG 瓦片集合（348 个 10°×10°瓦片），其当前集合范围为纬度 -60.9° 至 89.1°，且只包含 2025 投影年；不能把它当作完整 1975—2030 历史全球覆盖。
+- 以上是已核验的下载/托管路径，不代表 TimeAtlas 已接入 GHSL。仍需建立可重复的数据下载、瓦片化、托管和 Android 年份切换链路。
