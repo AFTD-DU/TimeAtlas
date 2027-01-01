@@ -158,3 +158,5 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 ## 后续开发计划
 
 完整阶段目标、当前执行队列与验收标准见 [TimeAtlas 项目总计划](docs/PROJECT_PLAN.md)。水文数据检查规范见 [HydroSHEDS / HydroATLAS 验证文档](docs/HYDROSHEDS_VALIDATION.md)，人口数据清单规范见 [GHSL 验证文档](docs/GHSL_VALIDATION.md)。路线图中的勾选状态以实际代码与数据集成为准。
+
+- HydroRIVERS ↔ HydroBASINS L12 全量 ID 联查已通过：938,544 条河段的 HYBAS_L12 全部匹配，无缺失/未匹配引用。
