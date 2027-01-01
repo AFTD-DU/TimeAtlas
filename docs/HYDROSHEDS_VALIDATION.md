@@ -109,3 +109,13 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - `metadata.json`: 179,133 source features seen in bbox; 20 tile files; 538,978 feature-tile instances.
 - `validation.json`: 20/20 tiles decoded; 534,382 decoded feature instances; protobuf decoding passed.
 - 这只是欧洲中部局部样本的构建和编码验证，不证明全球覆盖、完整拓扑、地图端渲染或逐要素属性查询已通过。
+
+
+## HydroBASINS 欧洲区域真实样本结构验证（2027-01-01）
+
+- 官方下载：`https://data.hydrosheds.org/file/hydrobasins/standard/hybas_eu_lev01-12_v1c.zip`，来自 [HydroBASINS 产品页](https://www.hydrosheds.org/products/hydrobasins) 的 Europe / Standard / Levels 1–12 数据。
+- GitHub Actions run：`53158634354` 成功；Artifact：`TimeAtlas-HydroBASINS-Europe-validation`（1,018 bytes，报告 JSON，保留 30 天）。
+- 真实检查结果：12 个级别全部存在；几何类型均为 ESRI Polygon（shape type 5）；每层均包含 `HYBAS_ID`、`NEXT_DOWN`、`NEXT_SINK`、`MAIN_BAS`、`SUB_AREA`、`UP_AREA`、`PFAF_ID` 等字段；SHP/SHX/DBF/PRJ 配套文件齐全，PRJ 可识别 WGS84；结构检查器报告 valid=true。
+- 各级 DBF 记录数：L1 1、L2 9、L3 50、L4 240、L5 674、L6 2,240、L7 7,820、L8 25,315、L9 66,964、L10 124,502、L11 137,347、L12 137,658。各级是嵌套尺度，跨级求和 502,820 不代表独立流域总数；最高细分层 L12 有 137,658 条记录。
+- 该次仅验证 ZIP 中各层的头信息、字段、记录数和投影，不等于 ID 唯一性、几何有效性、上下游引用、Pfafstetter 编码或父子层级拓扑已验证；这些仍需 Fiona/Shapely 全要素审计。
+- HydroBASINS 产品页将其许可指向 HydroSHEDS v1 License Agreement；因此适用前述 EULA、不得独立分发、复制保护和署名门槛。未完成合规交付机制前不公开托管派生瓦片。
