@@ -1,4 +1,4 @@
-name: GHSL GHS-POP 公共数据清单审计
+name: GHSL GHS-POP 公共数据清单审计与瓦片原型
 
 on:
   workflow_dispatch:
@@ -6,6 +6,9 @@ on:
     branches: ["main"]
     paths:
       - "scripts/inspect_ghsl_s3_inventory.py"
+      - "scripts/validate_ghsl_geotiff.py"
+      - "scripts/build_ghsl_xyz_tiles.py"
+      - "scripts/test_ghsl_xyz_tiles.py"
       - ".github/workflows/ghsl-inventory.yml"
   schedule:
     - cron: "41 5 1 * *"
@@ -21,7 +24,7 @@ jobs:
   inventory:
     name: 抓取并审计 GHSL 公共对象清单
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: 获取源码
         uses: actions/checkout@v4
@@ -31,21 +34,28 @@ jobs:
           python-version: "3.x"
       - name: 检查脚本与离线测试
         run: |
-          python -m py_compile scripts/inspect_ghsl_s3_inventory.py scripts/validate_ghsl_geotiff.py
+          python -m py_compile scripts/inspect_ghsl_s3_inventory.py scripts/validate_ghsl_geotiff.py scripts/build_ghsl_xyz_tiles.py
           python -m unittest discover -s scripts -p 'test_ghsl_s3_inventory.py' -v
+          python -m unittest discover -s scripts -p 'test_ghsl_xyz_tiles.py' -v
       - name: 匿名抓取官方 S3 对象清单
         run: python scripts/inspect_ghsl_s3_inventory.py --fetch --output ghsl-inventory.json
-      - name: 安装 GeoTIFF 验证依赖
-        run: python -m pip install --upgrade rasterio numpy
+      - name: 安装 GeoTIFF 与 PNG 处理依赖
+        run: python -m pip install --upgrade rasterio numpy pillow
       - name: 下载并验证官方 1 km 样本
         run: python scripts/validate_ghsl_geotiff.py --output ghsl-sample-validation.json
-      - name: 上传清单与样本验证报告
+      - name: 构建 2020 年低缩放级别 XYZ PNG 瓦片原型
+        run: python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
+      - name: 打包瓦片预览
+        run: zip -qr ghsl-xyz-preview.zip ghsl-xyz-preview ghsl-tile-build.json
+      - name: 上传清单、样本和瓦片原型报告
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: TimeAtlas-GHSL-inventory-and-sample
+          name: TimeAtlas-GHSL-inventory-sample-and-tiles
           path: |
             ghsl-inventory.json
             ghsl-sample-validation.json
+            ghsl-tile-build.json
+            ghsl-xyz-preview.zip
           if-no-files-found: warn
           retention-days: 30
