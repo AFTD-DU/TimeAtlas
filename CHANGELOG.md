@@ -1,3 +1,10 @@
+## 未发布工程进展（2027-01-01，Android 编译修复与首页视觉升级）
+- 已定位 GHSL 接入后的 Android Kotlin 编译失败：两处调用缺少新增的 `ghslEnabled` 参数，且 MapLibre 11.8.0 的 `TileSet.bounds` 为不可访问属性。
+- 已修正地图图层调用参数，并移除不可写的 bounds 赋值；保留 XYZ 瓦片源和 zoom 0—4 限制。
+- 首页视觉升级：底部导航改用 Material Icons 并强化选中态；搜索框增加图标并统一圆角/表面颜色；品牌栏采用深海蓝渐变与独立徽标；地图容器圆角统一。
+- 本轮以 Material 3 的导航、色彩层级和触控清晰度为参考，未增加 UI 框架依赖。
+- GHSL 工作流 run `53155112126` 成功，瓦片发布步骤通过，`gh-pages` 分支已创建；Android run `53155112200` 因上述编译问题失败，修复提交 `f6b3b51` 的 CI 仍待验证。
+
 ## 未发布工程进展（2027-01-01，GHSL 地图接入）
 - 新增 MapLibre GHSL 2020/1 km 栅格图层与图层开关，瓦片源采用 XYZ、256 px、zoom 0—4，并设置全球 Web Mercator 范围。
 - GHSL 工作流增加将生成瓦片发布到 `gh-pages` 分支的步骤，目标地址为 GitHub Raw 静态瓦片路径；需以本次 Actions 成功和实际 HTTP 瓦片检查确认部署。
