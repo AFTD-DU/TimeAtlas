@@ -132,7 +132,8 @@
 ### GHSL 数据工程质量门槛（2027-01-01）
 - [x] 核验 JRC GHS-POP R2023A 官方产品页和 1975—2030 五年期范围。
 - [x] 核验 AWS Open Data Registry 公共 S3 bucket 与 CC BY 4.0 许可说明。
-- [x] 新增 S3 对象清单检查器及离线测试；不把 ETag 当作 SHA-256。\n- [x] 新增独立 GitHub Actions 清单抓取工作流（手动、每月、脚本变更触发），成功时上传 JSON Artifact。
+- [x] 新增 S3 对象清单检查器及离线测试；不把 ETag 当作 SHA-256。
+- [x] 真实抓取确认 48 个 GHS-POP 全球 GeoTIFF 对象，四种配置（100 m、1000 m、3 arc-second、30 arc-second）均覆盖 12 个时期；修正 4326 文件名后缀解析。\n- [x] 新增独立 GitHub Actions 清单抓取工作流（手动、每月、脚本变更触发），成功时上传 JSON Artifact。
 - [ ] 获取完整对象清单，确认实际可用的年份/坐标系/分辨率组合。
 - [ ] 下载选定低分辨率样本并完成 GeoTIFF 元数据与有效值验证。
 - [ ] 建立可按视野加载的 GHSL 栅格瓦片原型，接入 Android 时间轴。

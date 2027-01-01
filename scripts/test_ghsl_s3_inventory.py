@@ -8,12 +8,21 @@ class GhslS3InventoryTests(unittest.TestCase):
         self.assertEqual(item["epoch"], 1975)
         self.assertEqual(item["crs"], "EPSG:54009")
         self.assertEqual(item["resolution"], 100)
+        self.assertEqual(item["resolution_unit"], "metre")
         self.assertEqual(item["version"], "V1_0")
 
     def test_classifies_wgs84_arcsecond_key(self):
         item = classify_key("GHS_POP_E2030_GLOBE_R2023A_4326_30_V1_0.tif")
         self.assertEqual(item["crs"], "EPSG:4326")
         self.assertEqual(item["resolution"], 30)
+        self.assertEqual(item["resolution_unit"], "arc-second")
+
+    def test_classifies_wgs84_three_arcsecond_key(self):
+        item = classify_key("GHS_POP_E2000_GLOBE_R2023A_4326_3ss_V1_0.tif")
+        self.assertEqual(item["epoch"], 2000)
+        self.assertEqual(item["crs"], "EPSG:4326")
+        self.assertEqual(item["resolution"], 3)
+        self.assertEqual(item["resolution_unit"], "arc-second")
 
     def test_rejects_unexpected_epoch_or_product(self):
         self.assertIsNone(classify_key("GHS_POP_E2040_GLOBE_R2023A_54009_100_V1_0.tif"))

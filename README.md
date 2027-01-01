@@ -129,7 +129,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 
 ### GHSL 公共数据清单审计
-- 已新增独立 GitHub Actions 工作流，自动从 JRC 官方公共 S3 前缀抓取对象清单并生成 JSON 报告；首次运行成功后可在 Actions Artifact 中查看实际年份、坐标系、分辨率和对象大小。
+- 已新增独立 GitHub Actions 工作流，自动从 JRC 官方公共 S3 前缀抓取对象清单并生成 JSON 报告；首次成功审计取得 48 个对象，确认 100 m、1000 m、3 arc-second、30 arc-second 四种配置均有 12 个时期。
 - 工作流支持手动启动、每月定期运行，以及审计脚本变更后自动运行；它只审计对象目录，不代表 GeoTIFF 内容已验证或人口图层已集成。
 - [GHSL 清单审计工作流](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/ghsl-inventory.yml)
 

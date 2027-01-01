@@ -10,6 +10,8 @@ GHS-POP R2023A 是欧洲委员会联合研究中心（JRC）的全球居住人�
 - 公共 S3 bucket：`s3://jrc-ghsl/ghs-pop/`，区域 `eu-central-1`，可匿名列目录；无需 AWS 账号。
 - 数据许可：CC BY 4.0；再利用时必须保留署名与引用。
 
+实际公共对象目录审计（2027-01-01）确认 48 个 GHS-POP GeoTIFF 对象，包含四种全球配置，每种均覆盖 1975—2030 的 12 个时期：EPSG:54009 的 100 m、1000 m，以及 EPSG:4326 的 3 arc-second、30 arc-second。首次审计还发现文件名使用 `3ss` / `30ss` 后缀，已纳入解析规则。对象目录统计不代表栅格内容或逐像元全球有效覆盖已经验证。
+
 数据集文件名通常包含时期、坐标系、分辨率与版本，例如：
 `GHS_POP_E1975_GLOBE_R2023A_54009_100_V1_0.tif`。
 坐标系代码 `54009` 表示 World Mollweide，`4326` 表示 WGS84。分辨率数字含义依坐标系而定：100/1000 表示米制像元，3/30 表示 arc-second。实际对象命名和可用组合以 S3 清单为准。
@@ -35,9 +37,15 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 5. Android 接入前先构建 COG/栅格瓦片服务或区域缓存原型，并测试 NoData、重投影、跨日期对比和流量。
 6. GHSL 与 WorldPop、HYDE 分层展示；不得无说明拼接为同质人口时间序列。
 
-## 自动化清单抓取\n\n仓库工作流：`.github/workflows/ghsl-inventory.yml`。可在 GitHub Actions 中手动运行；也会每月执行一次，并在清单检查脚本变化时自动运行。成功时上传 `TimeAtlas-GHSL-inventory` Artifact（JSON，保留 30 天）。该工作流与 Android APK 构建分离。若 S3 请求失败，任务会失败并保留日志；不会将空清单当成有效结果。\n\n## 当前状态
+## 自动化清单抓取
+
+仓库工作流：`.github/workflows/ghsl-inventory.yml`。可在 GitHub Actions 中手动运行；也会每月执行一次，并在清单检查脚本变化时自动运行。成功时上传 `TimeAtlas-GHSL-inventory` Artifact（JSON，保留 30 天）。该工作流与 Android APK 构建分离。若 S3 请求失败，任务会失败并保留日志；不会将空清单当成有效结果。
+
+## 当前状态
 
 - 官方产品页、时期范围、数据值语义、坐标系/分辨率选项和公共 S3 来源：已核验。
 - S3 对象清单工具与离线测试：已加入仓库。
-- 已新增独立 GitHub Actions 清单抓取工作流（手动、每月及脚本变更触发），报告将作为 30 天 Artifact 保存；需以首次成功运行产物为准确认实际对象目录。\n- GeoTIFF 样本下载与栅格元数据验证：待执行。
+- [x] 2027-01-01 云端实际抓取 S3 清单：48 个 GeoTIFF 对象、4 种全球配置，每种覆盖 12 个时期；审计报告 Artifact 已保存。
+- [x] 修正解析器对 EPSG:4326 文件名 `3ss` / `30ss` 的识别，区分米与角秒单位。
+- GeoTIFF 样本下载与栅格元数据、有效像元验证：待执行。
 - GHSL Android 图层和人口热力图：尚未集成。

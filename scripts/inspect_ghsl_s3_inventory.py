@@ -15,7 +15,7 @@ DEFAULT_PREFIX = "ghs-pop/"
 EXPECTED_EPOCHS = (1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030)
 DATASET_RE = re.compile(
     r"GHS[_-]?POP[_-]?E(?P<epoch>1975|1980|1985|1990|1995|2000|2005|2010|2015|2020|2025|2030)"
-    r"[_-]GLOBE[_-]R2023A[_-](?P<crs>54009|4326)[_-](?P<resolution>100|1000|3|30)"
+    r"[_-]GLOBE[_-]R2023A[_-](?P<crs>54009|4326)[_-](?P<resolution>1000|100|30ss|3ss|3|30)"
     r"[_-]V(?P<major>\d+)[_-](?P<minor>\d+)", re.IGNORECASE
 )
 
@@ -52,7 +52,9 @@ def classify_key(key):
         return None
     item = match.groupdict()
     item["epoch"] = int(item["epoch"])
-    item["resolution"] = int(item["resolution"])
+    raw_resolution = item["resolution"].lower()
+    item["resolution_unit"] = "arc-second" if raw_resolution.endswith("ss") or item["crs"] == "4326" else "metre"
+    item["resolution"] = int(raw_resolution.removesuffix("ss"))
     item["version"] = f"V{item.pop('major')}_{item.pop('minor')}"
     item["crs"] = "EPSG:54009" if item["crs"] == "54009" else "EPSG:4326"
     return item
@@ -66,7 +68,7 @@ def build_inventory(objects):
         if parsed is None:
             ignored.append(obj["key"])
             continue
-        profile = (parsed["crs"], parsed["resolution"], parsed["version"])
+        profile = (parsed["crs"], parsed["resolution"], parsed["resolution_unit"], parsed["version"])
         row = profiles[profile]
         row["epochs"].add(parsed["epoch"])
         row["object_count"] += 1
@@ -74,10 +76,10 @@ def build_inventory(objects):
         row["keys"].append(obj["key"])
         total_bytes += obj["size_bytes"]
     normalized = []
-    for (crs, resolution, version), row in sorted(profiles.items()):
+    for (crs, resolution, resolution_unit, version), row in sorted(profiles.items()):
         epochs = sorted(row["epochs"])
         normalized.append({
-            "crs": crs, "resolution": resolution, "version": version,
+            "crs": crs, "resolution": resolution, "resolution_unit": resolution_unit, "version": version,
             "epochs": epochs,
             "missing_expected_epochs": [year for year in EXPECTED_EPOCHS if year not in row["epochs"]],
             "object_count": row["object_count"], "total_bytes": row["bytes"],

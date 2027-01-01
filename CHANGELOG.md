@@ -1,3 +1,9 @@
+## 未发布工程进展（2027-01-01，GHSL 清单实测与解析修正）
+- GitHub Actions 已成功匿名抓取 JRC 官方 GHSL 公共 S3 清单，读取 1 页完整对象目录并生成 Artifact。
+- 审计发现共 48 个 GHS-POP GeoTIFF 对象：EPSG:54009 的 100 m 与 1000 m，EPSG:4326 的 3 arc-second 与 30 arc-second；四种配置均覆盖 1975—2030 的 12 个时期。
+- 首次报告将 24 个 EPSG:4326 对象列为无法识别，原因是官方文件名使用 `3ss` / `30ss` 后缀。已修正解析器并增加 3 arc-second 回归测试，分辨率现在同时记录数值和单位（metre / arc-second）。
+- 目录清单不是栅格内容验证；GeoTIFF 下载、CRS/像元/NoData/有效值和 SHA-256 验证仍待执行。
+
 ## 未发布工程进展（2027-01-01，GHSL 清单自动化）
 - 新增独立工作流 `.github/workflows/ghsl-inventory.yml`：支持手动启动、每月定期执行，并在 GHSL 清单脚本或工作流变更时自动运行。
 - 工作流在 GitHub 托管运行器上匿名读取 JRC GHSL 公共 S3 对象清单，生成 `ghsl-inventory.json` 并上传为 30 天 Artifact；Android APK 构建不依赖此任务，数据服务暂时不可用也不会阻塞 Android 主构建。
