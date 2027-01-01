@@ -102,6 +102,7 @@ private fun TimeAtlasApp() {
     val navigationItems = listOf(
         Triple("map", R.string.nav_map, Icons.Filled.Public),
         Triple("layers", R.string.nav_layers, Icons.Filled.Layers),
+        Triple("data", R.string.nav_data, Icons.Filled.Storage),
         Triple("timeline", R.string.nav_timeline, Icons.Filled.Timeline),
         Triple("encyclopedia", R.string.nav_encyclopedia, Icons.Filled.MenuBook),
         Triple("settings", R.string.nav_settings, Icons.Filled.Settings)
@@ -338,6 +339,7 @@ private fun TimeAtlasApp() {
                         onGhslChanged = { ghslEnabled = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
+                    "data" -> DataCatalogScreen()
                     "timeline" -> HistoricalTimelinePage()
                     "admin" -> GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { page = "map" })
                     "encyclopedia" -> EncyclopediaPage(selectedLanguage)
