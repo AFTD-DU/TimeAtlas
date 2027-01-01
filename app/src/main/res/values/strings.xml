@@ -5,7 +5,7 @@
 <string name="search_hint">搜索国家、城市、河流或山脉</string><string name="search">搜索</string><string name="searching">搜索中…</string><string name="search_results">搜索结果</string><string name="no_results">没有找到结果，请更换关键词。</string><string name="search_failed">搜索暂时不可用，请检查网络后重试。</string><string name="located">已定位：%1$s</string><string name="world_map">世界 · 现代地理</string><string name="map_help">拖动、缩放地图；搜索地点后可直接定位。地图底图需要网络。</string><string name="layers_button">图层</string>
 <string name="layers_title">地图图层</string>
 <string name="layer_modern">现代地图</string><string name="layer_terrain">地形</string><string name="layer_water">河流与湖泊</string><string name="layer_population">人口</string><string name="layer_ethnic">民族</string><string name="layer_language">语言</string><string name="layer_history">历史疆域</string>
-<string name="timeline_title">历史时间轴</string><string name="timeline_subtitle">沿时间观察疆域与文明的变迁</string><string name="year_bce">公元前 %1$d 年</string><string name="year_ce">公元 %1$d 年</string><string name="year_min">公元前10000年</string><string name="year_max">公元2023年</string><string name="history_pending_title">历史疆域数据接入中</string><string name="history_pending_desc">当前时间轴为交互预览，年份变化尚未驱动历史边界。正式上线后将展示政权名称、疆域范围、史料依据与数据来源。</string>
+<string name="timeline_title">历史时间轴</string><string name="timeline_subtitle">沿时间观察疆域与文明的变迁</string><string name="year_bce">公元前 %1$d 年</string><string name="year_ce">公元 %1$d 年</string><string name="year_min">公元前10000年</string><string name="year_max">公元2023年</string><string name="history_pending_title">历史疆域数据接入中</string><string name="history_pending_desc">时间轴支持公元前10000年至公元2023年。当前 CShapes 国家疆域仅覆盖1886—2019年；古代疆域和 HYDE 历史人口栅格尚未接入。</string>
 <string name="ency_title">世界地理百科</string><string name="ency_subtitle">从一处地点，认识它所在的世界</string><string name="ency_country">国家与地区</string><string name="ency_country_desc">面积、人口、首府与行政区划</string><string name="ency_nature">自然地理</string><string name="ency_nature_desc">山脉、河流、湖泊、海洋与气候</string><string name="ency_people">人文地理</string><string name="ency_people_desc">民族、语言、文化与人口分布</string><string name="ency_history">历史沿革</string><string name="ency_history_desc">政权更替、疆域变化与历史事件</string><string name="ency_sources">数据来源</string><string name="ency_sources_desc">数据年份、出处、许可与可信度</string>
 <string name="settings_title">设置</string><string name="settings_language_note">界面语言。选择后应用将立即切换；地点搜索结果也会优先采用对应语言。</string><string name="language_selected">当前语言</string><string name="language_select">切换</string><string name="settings_version">应用版本：%1$s</string><string name="version_footer">时空地图 v%1$s · 持续更新</string>
 <string name="category_country">国家</string>
@@ -85,7 +85,7 @@
     <string name="era_medieval">中世纪</string>
     <string name="era_early_modern">近代</string>
     <string name="era_modern">现代</string>
-    <string name="year_bce">公元前 %1$d 年</string>
-    <string name="year_ce">公元 %1$d 年</string>
-    <string name="history_pending_desc">时间轴支持公元前10000年至公元2023年。当前 CShapes 国家疆域仅覆盖1886—2019年；古代疆域和 HYDE 历史人口栅格尚未接入。</string>
+    
+    
+    
 </resources>
