@@ -91,4 +91,15 @@
     <string name="layer_ghsl">GHSL historical population (2020 preview)</string>
     <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1 km sample · low-zoom visual preview only. Values are averages of source-cell population counts, not population density or regional totals.</string>
     <string name="ghsl_attribution">Data: JRC GHSL GHS-POP R2023A (2020, 1 km) · CC BY 4.0. Sample preview, zoom 0–4 only.</string>
+    <string name="layer_group_basemap">Base map</string>
+    <string name="layer_group_nature">Physical geography</string>
+    <string name="layer_group_population">Population</string>
+    <string name="layer_group_human">People &amp; history</string>
+    <string name="layer_status_base">Base layer</string>
+    <string name="layer_status_on">Enabled</string>
+    <string name="layer_status_available">Available</string>
+    <string name="layer_status_preview">Preview data</string>
+    <string name="layer_status_point">Point query</string>
+    <string name="layer_status_planned">In development</string>
+    <string name="layer_status_reference">Reference layer</string>
 </resources>
