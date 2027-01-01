@@ -1,3 +1,10 @@
+## 未发布工程进展（2027-01-02，首次全球行政区元数据覆盖审计）
+
+- GitHub Actions run `53166173333` 成功，完成 geoBoundaries gbOpen ADM0/ADM3/ADM4/ADM5 元数据请求并上传 Artifact `18412745760`（JSON + Markdown 报告）。
+- 本轮 ADM0 分母为 233 个 ISO-3 代码；ADM3 覆盖 60（25.8%）、ADM4 覆盖 18（7.7%）、ADM5 覆盖 3（1.3%）。记录数分别为 61、18、3；ADM3 有一个目录外代码 PRI，需后续核查。
+- 元数据质量诊断未发现重复 ISO-3、缺失 GeoJSON URL、许可或边界 ID；这不代表 GeoJSON 几何有效或父级 ID 匹配。
+- 后续工作流新增每层最多 1 条 GeoJSON 父级关联抽样，待 Actions run 完成后补充真实深度检查结论。
+
 ## 未发布工程进展（2027-01-02，行政区覆盖率审计增强）
 
 - `scripts/audit_admin_coverage.py` 新增 ADM3–ADM5 逐层元数据质量诊断，统计重复 ISO-3、唯一 ISO-3、缺失 GeoJSON URL、许可和边界 ID；原始记录仍保留，不把重复记录静默去重。
