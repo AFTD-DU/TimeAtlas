@@ -141,7 +141,7 @@
 | 4 | GHSL XYZ PNG 低缩放级别瓦片原型 | 2020/1 km 样本构建成功；178 张瓦片已发布至 gh-pages，待 HTTP 与 Android 渲染验收 |
 | 5 | GHSL 瓦片托管与 Android MapLibre 栅格图层 | 发布工作流成功且 gh-pages 分支存在；Android 图层代码已修复，修复后 CI/实机验收待完成 |
 | 6 | HydroRIVERS 分区矢量瓦片与属性索引 | 欧洲中部 z3—z5 MVT 原型已真实构建并完成 20/20 解码；Android 集成、点选查询、全球分区和许可核验未完成 |
-| 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | 未完成 |
+| 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | HydroBASINS 欧洲 1—12 级真实样本结构验证通过；全要素拓扑审计与 HydroLAKES 样本仍未完成 |
 | 8 | 历史人口、县市统计、古代疆域与民族人口数据系统 | 按数据源许可和可验证性分阶段推进 |
 
 ## 发布策略
@@ -221,3 +221,11 @@
 - Android CI run `53157623941` 成功，Debug APK Artifact `TimeAtlas-debug-apk`，32,975,117 bytes。
 - 许可门槛：已取得并审阅 HydroSHEDS v1.4 Appendix A。允许集成至衍生作品并向 End Users 分发，但须有至少同等保护的 EULA、禁止独立产品分发、保护数据免遭未授权复制/分发并落实 Exhibit B 署名。TimeAtlas 尚未满足 EULA 与访问保护条件，暂不公开托管 MVT。
 - 下一阶段：补齐 MVT 要素属性校验、字段语义/单位元数据和可复现报告；然后在授权明确后接入 MapLibre VectorSource/LineLayer，完成地图点击查询。
+
+
+## HydroBASINS 欧洲真实样本验证（2027-01-01）
+
+- 新增工作流 `.github/workflows/hydrobasins-sample.yml`，从官方地址下载 Europe Standard levels 1–12 ZIP。
+- Actions run `53158634354` 成功，确认 12 个 Polygon 图层、核心 ID/拓扑字段、SHP/SHX/DBF/PRJ 配套和 WGS84 投影。
+- L12 有 137,658 条记录；全部 12 级跨级记录数总和 502,820（嵌套层级不可当作独立流域数量）。
+- 目前是结构检查，不代表几何有效性、ID 唯一性、上下游引用或 Pfafstetter 层级关系通过。下一步增加全要素审计。
