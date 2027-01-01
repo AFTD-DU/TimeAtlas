@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 国家/行政区 | geoBoundaries CGAZ / gbOpen | CGAZ 全球 ADM0–ADM2；gbOpen ADM3–ADM5 按国家提供 | ADM3 60/233（25.8%）、ADM4 18/233（7.7%）、ADM5 3/233（1.3%）元数据记录；跨洲深度抽样 13 个国家 | 全球 ADM0 总览及按国家加载的 ADM1/ADM2–更深层级浏览已实现；各国覆盖不同 |
 | 流域 | HydroBASINS v1c | 九区域，全球主要陆地区域；不覆盖南极洲 | 九区域档案均下载；L12 共 1,034,083 条；结构/ID/Pfafstetter 检查 9/9 通过；L12 几何无效 6,932 条（约 0.67%） | 尚未接入独立流域矢量图层 |
-| 河流 | HydroRIVERS v1 | 全球约 850 万河段 | 仅欧洲区域真实文件：938,544 条；ID 唯一、线几何有效；914,359 条非零下游引用在欧洲区域文件内解析 | 仅欧洲局部 MVT 原型；未接入 Android |
+| 河流 | HydroRIVERS v1 | 全球约 850 万河段 | 九区域真实档案全部下载并通过审计：8,477,883 条记录，ID 唯一、0 无效几何/非线几何；8,321,721 条非零下游引用全部区域内解析 | 仅欧洲局部 MVT 原型；未接入 Android 全球河网 |
 | 湖泊/水库 | HydroLAKES v1 | 全球约 140 万个达到最小制图面积的水体 | 产品语义与许可已核验；真实档案尚未完成下载和全要素审计 | 未接入独立图层 |
 | 水文环境属性 | HydroATLAS v1 | 全球流域、河流、湖泊关联属性 | 产品与字段语义已核验；尚未下载并逐区验证 | 未接入 |
 | 现代/历史人口 | GHSL GHS-POP R2023A | 全球；1975—2030 五年期，分辨率/配置不同 | 48 个对象清单；1 km 样本 1975、2000、2010、2020 四期全像元扫描通过 | 仅 2020/1 km 低缩放全球预览瓦片；其余时期与分辨率未接入，实机渲染待验收 |
@@ -26,6 +26,23 @@
 ## HydroRIVERS 全球覆盖状态
 
 已新增 `.github/workflows/hydrorivers-global.yml`，按官方九区域代码 af/ar/as/au/eu/gr/na/sa/si 下载 HydroRIVERS v1 区域文件，并分别执行 Shapefile 结构、ID、几何和区域内下游引用检查。汇总器生成统一区域矩阵。首轮 Actions 尚在执行，暂不报告全球覆盖率或质量通过结论。官方技术文档说明 HydroRIVERS 同时提供全球文件和区域文件，区域代码包括上述九区。[HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf#page=4)。
+
+## HydroRIVERS 九区域真实审计结果
+
+| 区域代码 | 区域 | 河段数 |
+|---|---|---:|
+| af | 非洲 | 1,527,551 |
+| ar | 北美洲北极 | 324,078 |
+| as | 中亚与东南亚 | 1,428,959 |
+| au | 澳大利亚与大洋洲 | 836,472 |
+| eu | 欧洲与中东 | 938,544 |
+| gr | 格陵兰 | 137,088 |
+| na | 北美洲与加勒比 | 986,463 |
+| sa | 南美洲 | 1,620,963 |
+| si | 西伯利亚 | 677,765 |
+| **合计** | **九个区域** | **8,477,883** |
+
+9/9 区域通过要素级质量审计；HYRIV_ID 全部唯一，0 个无效几何、0 个非线几何。8,321,721 条非零 NEXT_DOWN 引用全部在各自区域文件内解析。报告：[HydroRIVERS 全球区域覆盖验证](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168971083)，Artifact `TimeAtlas-HydroRIVERS-global-summary`。这仍不是 Android 全球图层接入或独立水文观测验收。
 
 ## HydroBASINS 九区域真实记录数
 
