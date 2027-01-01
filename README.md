@@ -153,7 +153,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 
 ### 独立水文数据进展
-- 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异；已真实下载 HydroRIVERS 欧洲区域和 HydroBASINS 欧洲 1—12 级数据。
+- 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异；HydroRIVERS 与 HydroBASINS v1c 均已完成九区域真实下载和首轮质量审计。
 - HydroRIVERS MVT 欧洲中部 z3—z5 原型已通过 20/20 解码验证，14 项官方属性含单位/语义元数据；HydroBASINS 全量审计发现 5,482 个无效源多边形（约 1.09%），并确认 938,544 条河段的 HYBAS_L12 全部匹配 L12 子流域。
 - 这些数据尚未接入 Android。地图中的 OSM 水体与 Esri Hydro Reference Overlay 不能等同于 HydroSHEDS 原始数据。
 - HydroSHEDS 基础产品不保证逐条河流/湖泊/流域均有名称，TimeAtlas 将以原始 ID 为主，外部名称另行注明来源。
