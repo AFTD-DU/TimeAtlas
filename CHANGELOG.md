@@ -1,3 +1,9 @@
+## 未发布工程进展（2027-01-01，HydroRIVERS 全要素检查）
+- 新增 `scripts/validate_hydrosheds_features.py`，使用 Fiona + Shapely 对官方欧洲区域 HydroRIVERS 数据执行要素级审计；新增不依赖本机 GIS 库的 mock 回归测试。
+- GitHub Actions 全量遍历 938,544 条记录：`HYRIV_ID` 唯一且无空值；938,544 条几何均为有效 LineString；空几何、无效几何和非线几何均为 0。
+- 914,359 条非零 `NEXT_DOWN` 下游引用全部在欧洲区域数据中解析成功；`HYRIV_ID`、`NEXT_DOWN`、`HYBAS_L12` 字段齐全。
+- 这不是完整水文拓扑、河网物理正确性或全球覆盖证明；PMTiles/MVT 构建和 Android 地图集成尚未完成。
+
 ## 未发布工程进展（2027-01-01，HydroRIVERS 欧洲样本真实验证）
 - GitHub Actions 成功从 HydroSHEDS 官方链接下载欧洲区域 HydroRIVERS Shapefile ZIP，文件大小 67,648,957 bytes。
 - SHA-256：`500da7d36ceee0aa4c82dd625f5c53d80ba2f7ac14ad022cd3a6601bf55068e5`。

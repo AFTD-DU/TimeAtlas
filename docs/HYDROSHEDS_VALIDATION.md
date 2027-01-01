@@ -45,6 +45,16 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 
 仓库工作流 `.github/workflows/hydrosheds-sample.yml` 已从官方 HydroSHEDS 下载欧洲区域 HydroRIVERS Shapefile ZIP，并运行本仓库检查器。真实样本结果：文件 67,648,957 bytes；SHA-256 `500da7d36ceee0aa4c82dd625f5c53d80ba2f7ac14ad022cd3a6601bf55068e5`；包含 938,544 条河段记录；几何类型 PolyLine（SHP type 3）；DBF 包含 `HYRIV_ID`、`NEXT_DOWN`、`MAIN_RIV`、`LENGTH_KM`、`DIST_DN_KM`、`DIST_UP_KM`、`CATCH_SKM`、`UPLAND_SKM`、`ENDORHEIC`、`DIS_AV_CMS`、`ORD_STRA`、`ORD_CLAS`、`ORD_FLOW`、`HYBAS_L12`；PRJ 检测为 WGS84，SHP/SHX/DBF/PRJ 配套齐全，检查器报告 valid=true。检查通过只说明档案结构和关键字段符合预期；不代表拓扑、几何有效性、全球覆盖或属性数值已验证。
 
+## 已完成的真实要素级检查（欧洲区域样本）
+
+工作流 `HydroSHEDS 欧洲区域真实数据验证` 已进一步使用 Fiona + Shapely 遍历全部 938,544 条记录：
+- 938,544 个 `HYRIV_ID` 均唯一且非空；重复 ID、空 ID 均为 0。
+- 938,544 条几何均为 LineString；空几何、无效几何、非线几何均为 0。
+- `HYRIV_ID`、`NEXT_DOWN`、`HYBAS_L12` 三个必需字段齐全。
+- 914,359 条非零 `NEXT_DOWN` 引用全部在该欧洲区域文件中找到目标河段。
+
+这属于完整区域文件的要素级质量检查，不等于完整水文拓扑、流向物理正确性、几何位置精度或跨区域全球网络验证。报告 Artifact 仅保存 JSON 结果，不包含原始 ZIP。
+
 ## 接入验收顺序
 
 1. 从官方产品页下载，先保存来源 URL、下载时间、版本、SHA-256 和许可文本。
