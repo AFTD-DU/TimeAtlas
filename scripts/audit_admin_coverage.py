@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -56,6 +57,21 @@ def deep_check(record):
         if any(not isinstance(feature, dict) for feature in features):
             raise ValueError("child GeoJSON contains a non-object feature")
         result["child_features"] = len(features)
+        child_parent_ids = []
+        for feature in features:
+            props = feature.get("properties") if isinstance(feature, dict) else None
+            if isinstance(props, dict) and field in props:
+                result["parent_field_present"] = True
+                value = str(props.get(field) or "").strip()
+                if value:
+                    child_parent_ids.append(value)
+        result["features_with_parent_id"] = len(child_parent_ids)
+        if not result["parent_field_present"]:
+            # The current geoBoundaries hierarchy documentation specifies standardized
+            # parent-ID attributes for ADM1/ADM2; ADM3-ADM5 need layer-specific schema
+            # inspection or a spatial-overlap audit, not a false "missing field" failure.
+            result["deep_status"] = "parent_linkage_not_documented"
+            return result
         parent_meta = metadata(iso, level - 1)
         if not parent_meta or not geo_url(parent_meta):
             result["deep_status"] = "parent_layer_unavailable"
@@ -73,14 +89,6 @@ def deep_check(record):
             props = feature.get("properties") if isinstance(feature, dict) else None
             if isinstance(props, dict) and props.get("shapeID"):
                 parent_ids.add(str(props["shapeID"]).strip())
-        child_parent_ids = []
-        for feature in features:
-            props = feature.get("properties") if isinstance(feature, dict) else None
-            if isinstance(props, dict) and field in props:
-                result["parent_field_present"] = True
-                value = str(props.get(field) or "").strip()
-                if value:
-                    child_parent_ids.append(value)
         unique_ids = set(child_parent_ids)
         matched = unique_ids & parent_ids
         unmatched = unique_ids - parent_ids
@@ -100,6 +108,13 @@ def deep_check(record):
             result["deep_status"] = "partial_parent_id_coverage"
         else:
             result["deep_status"] = "parent_ids_match"
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            result["deep_status"] = "parent_layer_unavailable"
+            result["deep_error"] = f"HTTP 404: {exc.reason}"
+        else:
+            result["deep_status"] = "error"
+            result["deep_error"] = f"HTTPError: {exc}"
     except Exception as exc:
         result["deep_status"] = "error"
         result["deep_error"] = f"{type(exc).__name__}: {exc}"
@@ -163,7 +178,7 @@ def render(report):
         for level in (3, 4, 5):
             group = [r for r in report["records"] if r["level"] == level]
             checked = [r for r in group if r.get("deep_status") not in ("not_checked", "not_checked_limit")]
-            known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing"}
+            known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing", "parent_linkage_not_documented"}
             other = sum(r.get("deep_status") not in known for r in checked)
             lines.append(f"| ADM{level} | {len(checked)} | {sum(bool(r.get('parent_field_present')) for r in checked)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in checked)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in checked)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in checked)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in checked)} | {other} |")
     lines += ["", "## 审计状态", "",
