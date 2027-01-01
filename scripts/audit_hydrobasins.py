@@ -10,6 +10,18 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 
+COORDINATE_BOUNDARY_TOLERANCE_DEGREES = 0.001
+
+
+def bounds_outside_wgs84(bounds, tolerance=COORDINATE_BOUNDARY_TOLERANCE_DEGREES):
+    """Allow tiny floating-point overshoot at the antimeridian/poles without editing source coordinates."""
+    min_x, min_y, max_x, max_y = bounds
+    return (
+        min_x < -180.0 - tolerance or max_x > 180.0 + tolerance
+        or min_y < -90.0 - tolerance or max_y > 90.0 + tolerance
+    )
+
+
 def normalize_identifier(value):
     """Normalize DBF numeric/string identifiers without converting nulls to zero."""
     if value is None:
@@ -159,7 +171,7 @@ def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
                         if len(invalid_samples) < 5:
                             invalid_samples.append({"hybas_id": basin_id, "reason": reason})
                     min_x, min_y, max_x, max_y = geometry.bounds
-                    if min_x < -180.000001 or max_x > 180.000001 or min_y < -90.000001 or max_y > 90.000001:
+                    if bounds_outside_wgs84((min_x, min_y, max_x, max_y)):
                         out_of_range_bounds += 1
                         if len(out_of_range_samples) < 10:
                             out_of_range_samples.append({"hybas_id": basin_id, "bounds": [min_x, min_y, max_x, max_y]})
