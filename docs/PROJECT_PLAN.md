@@ -246,3 +246,11 @@
 - 保留 HydroRIVERS 官方 14 个属性字段，单位/语义定义进入 metadata.json。
 - 20 张 z3—z5 MVT 全部解码，534,382 个实际编码实例均有 HYRIV_ID 和线几何；预编码实例 538,978 单独统计。
 - Android 地图渲染、点选、属性面板和端到端 HydroBASINS 关联仍待完成。
+
+
+## HydroRIVERS 与 HydroBASINS L12 全量连接验收（2027-01-01）
+
+- Workflow `53159545260` 成功，官方 HydroRIVERS Europe 与 HydroBASINS Europe Standard ZIP 全量联查。
+- 938,544 条河段全部具有唯一 HYRIV_ID；HYBAS_L12 缺失 0、未匹配 0。
+- 137,658 个 HydroBASINS L12 子流域中，135,158 个至少关联一条 HydroRIVERS 河段；2,500 个无对应河段，需按 HydroRIVERS 的河网提取阈值解释，不标为错误。
+- 两份数据均为 EPSG:4326；使用官方 ID 连接而非几何近邻匹配。
