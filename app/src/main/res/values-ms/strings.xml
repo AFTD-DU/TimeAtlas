@@ -177,4 +177,7 @@
 <string name="catalog_not_measured">Belum diukur</string>
 <string name="catalog_not_available">Tidak tersedia</string>
 <string name="catalog_open_source">Buka sumber rasmi</string>
+<string name="catalog_license_text">Butiran lesen: %1$s</string>
+<string name="catalog_access_mode">Kaedah akses: %1$s</string>
+<string name="catalog_checksum_state">Status checksum: %1$s</string>
 </resources>
