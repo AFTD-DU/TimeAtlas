@@ -50,3 +50,15 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 5. 以地图视野加载瓦片，点选后按 ID 查询属性；高层级只加载概览，放大后再请求详细河段。
 6. 对全球查询做跨日期线、南北半球、内流区、冰川区和数据空缺测试。
 7. UI 分别展示数据产品、版本、原始 ID、属性单位、年份、缺失状态和许可；无名称不得显示臆造名称。
+
+
+## HydroSHEDS v2 的版本与覆盖范围注意事项（2027-01-01）
+
+官方产品目录和 FAQ 已说明：HydroSHEDS v2 的首批数据于 2026 年 7 月发布，目前公开区域为北美和南美；其首批公开内容属于基于 TanDEM-X 的核心栅格水文产品。不能据此声称全球 HydroSHEDS v2 已完成，也不能把 v2 核心栅格与 HydroRIVERS / HydroLAKES / HydroBASINS v1 二级矢量产品视为同一种数据。
+
+当前 TimeAtlas 的全球独立河流、湖泊和流域接入仍以官方 v1 二级矢量产品为第一阶段目标；后续按 HydroSHEDS v2 各区域的正式发布情况评估升级或并行展示。区域覆盖、数据版本、产品类型和许可必须逐项记录。
+
+官方参考：
+- [HydroSHEDS 数据产品目录](https://www.hydrosheds.org/products)
+- [HydroSHEDS FAQ](https://www.hydrosheds.org/faq)
+- [HydroSHEDS v2](https://www.hydrosheds.org/products/hydrosheds-v2)

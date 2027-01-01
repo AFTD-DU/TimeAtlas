@@ -126,3 +126,8 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - 已核验 HydroRIVERS、HydroLAKES、HydroBASINS 与 HydroATLAS 官方产品语义、覆盖阈值、属性和许可差异，并新增 Shapefile ZIP 离线结构检查器。
 - 目前尚未将这些原始矢量下载、瓦片化或接入 Android；地图中的 OSM 水体与 Esri Hydro Reference Overlay 不能等同于 HydroSHEDS 原始数据。
 - HydroSHEDS 基础产品不保证逐条河流/湖泊/流域均有名称，TimeAtlas 将以原始 ID 为主，外部名称另行注明来源。
+
+
+## 后续开发计划
+
+完整阶段目标、当前执行队列与验收标准见 [TimeAtlas 项目总计划](docs/PROJECT_PLAN.md)。水文数据检查规范见 [HydroSHEDS / HydroATLAS 验证文档](docs/HYDROSHEDS_VALIDATION.md)。路线图中的勾选状态以实际代码与数据集成为准。
