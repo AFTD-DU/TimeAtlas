@@ -59,3 +59,9 @@ TimeAtlas 将专题数据分为四层：
 5. 近现代 CShapes 保持 1886—2019 年范围与许可标注；古代疆域每个实体/时期有来源与置信等级。
 6. DEM 在已知测点做高程误差检查，区分 DSM/DTM。
 7. 八语言资源自动检查通过；母语审校和实体 Android 布局验收分别记录，不能互相替代。
+
+## GHSL 获取链路补充核验（2027-01-01）
+
+- AWS Open Data Registry 公布匿名访问前缀 `s3://jrc-ghsl/ghs-pop/`（区域 `eu-central-1`），包含 WGS84 3/30 arc-second 与 Mollweide 100 m/1 km 等规格。推荐第一阶段选 WGS84 30 arc-second 全球数据，便于移动端地理坐标渲染；处理后再构建 XYZ/COG 服务。
+- WFP Source Cooperative 的公开 COG 镜像集合当前只列出 2025 epoch、348 个 10°×10°瓦片，纬度范围 -60.9° 到 89.1°。它可用于测试 COG 读取，但不能代替完整 12 期 GHSL 时间序列。
+- 下一步需验证 S3 对象命名与下载体量，构建按 epoch 选择的处理工作流；产物须有色带、NoData 透明、预测期标识和 CC BY 4.0 署名。不能把 2025/2030 投影值伪装成历史实测。
