@@ -130,4 +130,7 @@
 <string name="catalog_license_text">License details: %1$s</string>
 <string name="catalog_access_mode">Access mode: %1$s</string>
 <string name="catalog_checksum_state">Checksum status: %1$s</string>
+
+<string name="layer_ghsl_year">GHSL historical population year</string>
+<string name="layer_ghsl_year_desc">Only epochs with completed full-raster checks and published preview tiles are available.</string>
 </resources>
