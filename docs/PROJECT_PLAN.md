@@ -254,3 +254,9 @@
 - 938,544 条河段全部具有唯一 HYRIV_ID；HYBAS_L12 缺失 0、未匹配 0。
 - 137,658 个 HydroBASINS L12 子流域中，135,158 个至少关联一条 HydroRIVERS 河段；2,500 个无对应河段，需按 HydroRIVERS 的河网提取阈值解释，不标为错误。
 - 两份数据均为 EPSG:4326；使用官方 ID 连接而非几何近邻匹配。
+
+
+## Android CI 最新验收（2027-01-01）
+
+- Workflow [run 53159999303](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159999303) 成功：八种语言与全部数据审计脚本检查通过，Gradle Debug APK 编译和 Artifact 上传成功。
+- APK Artifact `TimeAtlas-debug-apk`，32,975,122 bytes；本轮未修改 Android 页面或业务代码，实机地图渲染、点击查询和多屏幕适配仍待验证。
