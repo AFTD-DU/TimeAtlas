@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "status_definitions": {
     "integrated": "已在 Android 应用中接入并有对应代码",
     "verified_not_integrated": "数据源、范围或许可已核验，尚未接入应用",
@@ -41,8 +41,25 @@
       "value": "people per grid cell",
       "license": "CC BY 4.0 (AWS Open Data Registry); preserve European Commission/JRC attribution and dataset citation.",
       "url": "https://registry.opendata.aws/ghs-pop/",
-      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. Available CRS/resolution combinations vary. Public S3 listing is not proof of full raster validation. One 2020 1 km sample is validated; 178 zoom 0-4 XYZ preview tiles were generated and successfully published to the repository gh-pages branch by workflow run 53155112126. The MapLibre layer toggle and RasterSource are implemented. The first Android build run 53155112200 failed on two missing ghslEnabled arguments and a non-writable TileSet.bounds property; source fixes are committed in f6b3b51, but follow-up Android CI, HTTP tile response and device rendering remain unverified. Preview pixels are average-resampled visual values, not population density or regional totals; no other epochs are integrated.",
-      "access": "Public anonymous S3 listing/download: s3://jrc-ghsl/ghs-pop/ (eu-central-1); official product epochs 1975-2030 every five years. Repository inventory script inspects object keys without downloading rasters."
+      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. The public S3 inventory contains 48 GeoTIFF objects across four configurations and 12 epochs. The 1 km / EPSG:54009 samples for 1975, 2000, 2010 and 2020 each passed full-pixel scans (649,476,000 pixels per epoch; negative and non-finite values: 0). Only 2020 / 1 km has a generated global low-zoom preview (178 XYZ PNG tiles, zoom 0-4) and an Android MapLibre RasterSource/layer toggle; device rendering and other epochs/resolutions remain unverified. Preview pixels are average-resampled visual values, not population density or regional totals.",
+      "access": "Public anonymous S3 listing/download: s3://jrc-ghsl/ghs-pop/ (eu-central-1); official product epochs 1975-2030 every five years. Repository inventory script inspects object keys without downloading rasters.",
+      "verification": {
+        "last_audited": "2027-01-02",
+        "inventory_objects": 48,
+        "configurations": 4,
+        "epochs": 12,
+        "fully_scanned_1km_epochs": [
+          1975,
+          2000,
+          2010,
+          2020
+        ],
+        "pixels_per_epoch": 649476000,
+        "negative_or_nonfinite_pixels": 0,
+        "preview_tiles_2020_1km": 178,
+        "preview_zoom_range": "0-4",
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53164551813"
+      }
     },
     {
       "id": "hydrorivers_v1",
@@ -54,8 +71,19 @@
       "value": "river reach geometry; length, stream order, upstream/downstream distance and estimated long-term discharge",
       "license": "HydroSHEDS product license; preserve attribution and verify current agreement before redistribution",
       "url": "https://www.hydrosheds.org/products/hydrorivers",
-      "caveat": "Approximately 8.5 million reaches. Inclusion threshold: catchment >=10 km2 or mean flow >=0.1 m3/s. Not every stream. HydroSHEDS FAQ says individual feature names are not generally identifiable in the base product; use HYRIV_ID as identity, not as a name.",
-      "access": "Official regional/global Shapefile and Geodatabase downloads: https://www.hydrosheds.org/products/hydrorivers; archive inspector currently supports Shapefile ZIP only."
+      "caveat": "The source product is global (about 8.5 million reaches), but TimeAtlas has so far downloaded and audited only the Europe regional archive: 938,544 reaches, unique non-empty HYRIV_ID, valid LineString geometries, and 914,359 non-zero NEXT_DOWN references resolved within the Europe file. A Europe-only z3-z5 MVT preview was decoded successfully; no global HydroRIVERS regional coverage audit or Android layer integration is complete. Individual feature names are not generally available in the base product; use HYRIV_ID as identity, not as a name.",
+      "access": "Official regional/global Shapefile and Geodatabase downloads: https://www.hydrosheds.org/products/hydrorivers; archive inspector currently supports Shapefile ZIP only.",
+      "verification": {
+        "last_audited": "2027-01-01",
+        "verified_region": "eu",
+        "verified_reaches": 938544,
+        "unique_hyriv_id": true,
+        "valid_linestring_geometries": true,
+        "nonzero_next_down_references": 914359,
+        "regional_next_down_unresolved": 0,
+        "global_coverage_audited": false,
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040"
+      }
     },
     {
       "id": "hydrolakes_v1",
@@ -80,8 +108,34 @@
       "value": "sub-basin polygons, HYBAS_ID, Pfafstetter codes, area and upstream/downstream topology",
       "license": "HydroSHEDS product license; preserve attribution and verify current agreement before redistribution",
       "url": "https://www.hydrosheds.org/products/hydrobasins",
-      "caveat": "Highest breakdown is about 1.0 million sub-basins and excludes Antarctica. Standard and customized-with-lakes products differ. Base product does not provide a reliable name for every basin; use HYBAS_ID and Pfafstetter codes.",
-      "access": "Official downloads and technical documentation: https://www.hydrosheds.org/products/hydrobasins; archive inspector currently supports Shapefile ZIP only."
+      "caveat": "HydroBASINS v1c Standard has nine official regions (af/ar/as/au/eu/gr/na/sa/si) and excludes Antarctica. TimeAtlas successfully downloaded and structurally audited all nine regions: 1,034,083 L12 features in total. The nested 1-12 level total is 3,786,228 records and must not be interpreted as unique basins. All nine regions pass structural/ID/Pfafstetter checks after a 0.001 degree WGS84 boundary tolerance for floating-point overshoot near 180 degrees; source coordinates are not clamped or rewritten. All nine regions still contain some invalid source polygons: 6,932 at L12 (about 0.67%), so geometry_valid is false for every region. Cross-region downstream reference resolution and Android integration remain incomplete.",
+      "access": "Official downloads and technical documentation: https://www.hydrosheds.org/products/hydrobasins; archive inspector currently supports Shapefile ZIP only.",
+      "verification": {
+        "last_audited": "2027-01-02",
+        "official_regions": [
+          "af",
+          "ar",
+          "as",
+          "au",
+          "eu",
+          "gr",
+          "na",
+          "sa",
+          "si"
+        ],
+        "downloaded_regions": 9,
+        "structural_pass_regions": 9,
+        "geometry_valid_regions": 0,
+        "l12_features_total": 1034083,
+        "nested_levels_1_to_12_records": 3786228,
+        "invalid_l12_geometries": 6932,
+        "invalid_l12_geometry_rate": 0.0067035238,
+        "excludes_antarctica": true,
+        "coordinate_boundary_tolerance_degrees": 0.001,
+        "source_coordinates_modified": false,
+        "cross_region_topology_audited": false,
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168195201"
+      }
     },
     {
       "id": "geoepr_2023",
