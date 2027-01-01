@@ -53,7 +53,7 @@ internal fun applyLocalizedMapLabels(style: Style, languageTag: String) {
     }
 }
 
-internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean) {
+internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean, ghslYear: Int) {
     if (style.getSource(TIMEATLAS_HILLSHADE_SOURCE) == null) {
         runCatching {
             style.addSource(
@@ -80,19 +80,26 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         style.addLayer(RasterLayer(TIMEATLAS_HYDRO_LAYER, TIMEATLAS_HYDRO_SOURCE).withProperties(rasterOpacity(0.78f), visibility(if (hydroEnabled) "visible" else "none")))
     }
     style.getLayer(TIMEATLAS_HYDRO_LAYER)?.setProperties(visibility(if (hydroEnabled) "visible" else "none"))
-    if (style.getSource(TIMEATLAS_GHSL_SOURCE) == null) runCatching {
-        val tiles = TileSet("2.2.0", "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/2020/1km/{z}/{x}/{y}.png").apply {
-            minZoom = 0f
-            maxZoom = 4f
-            attribution = "JRC GHSL GHS-POP R2023A 2020 · CC BY 4.0"
+    // Only epochs with completed full-raster scans and published preview tiles are selectable.
+    val supportedGhslYears = listOf(1975, 2000, 2010, 2020)
+    supportedGhslYears.forEach { epoch ->
+        val sourceId = "${TIMEATLAS_GHSL_SOURCE}-$epoch"
+        val layerId = "${TIMEATLAS_GHSL_LAYER}-$epoch"
+        if (style.getSource(sourceId) == null) runCatching {
+            val tiles = TileSet("2.2.0", "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/$epoch/1km/{z}/{x}/{y}.png").apply {
+                minZoom = 0f
+                maxZoom = 4f
+                attribution = "JRC GHSL GHS-POP R2023A $epoch · CC BY 4.0"
+            }
+            style.addSource(RasterSource(sourceId, tiles, 256))
         }
-        style.addSource(RasterSource(TIMEATLAS_GHSL_SOURCE, tiles, 256))
-        val layer = RasterLayer(TIMEATLAS_GHSL_LAYER, TIMEATLAS_GHSL_SOURCE)
-            .withProperties(rasterOpacity(0.72f), visibility(if (ghslEnabled) "visible" else "none"))
-        val firstLabel = style.layers.filterIsInstance<SymbolLayer>().firstOrNull()
-        if (firstLabel != null) style.addLayerBelow(layer, firstLabel.id) else style.addLayer(layer)
+        if (style.getLayer(layerId) == null && style.getSource(sourceId) != null) runCatching {
+            val layer = RasterLayer(layerId, sourceId).withProperties(rasterOpacity(0.72f), visibility("none"))
+            val firstLabel = style.layers.filterIsInstance<SymbolLayer>().firstOrNull()
+            if (firstLabel != null) style.addLayerBelow(layer, firstLabel.id) else style.addLayer(layer)
+        }
+        style.getLayer(layerId)?.setProperties(visibility(if (ghslEnabled && epoch == ghslYear) "visible" else "none"))
     }
-    style.getLayer(TIMEATLAS_GHSL_LAYER)?.setProperties(visibility(if (ghslEnabled) "visible" else "none"))
 }
 internal fun applyGlottologLanguagePoints(style: Style, enabled: Boolean, geoJson: String? = null) {
     if (style.getSource(TIMEATLAS_LANGUAGE_SOURCE) == null && !geoJson.isNullOrBlank()) runCatching { style.addSource(GeoJsonSource(TIMEATLAS_LANGUAGE_SOURCE, geoJson)) }
