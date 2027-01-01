@@ -99,7 +99,8 @@ def inspect_archive(path: str) -> dict:
         "time_sampling_note": "1000-year intervals in BCE; 100-year intervals through 1700 CE; 10-year intervals through 1950; annual 1950-2023. Actual archive contents are authoritative.",
         "rasters": rasters,
         "issues": issues,
-        "ready_for_map_integration": bool(rasters) and not issues,
+        "archive_header_validation_passed": bool(rasters) and not issues,
+        "ready_for_map_integration": False,
         "warning": "HYDE values are model reconstructions, not historical census observations. This report validates archive headers only; it does not verify scientific accuracy or redistribution rights.",
     }
 
