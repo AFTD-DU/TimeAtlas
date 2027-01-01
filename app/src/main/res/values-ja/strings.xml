@@ -68,4 +68,10 @@
 <string name="history_no_data">この年の歴史的境界データがありません。通信を確認するか別の年を選択してください。</string>
 <string name="history_selected">選択した地域：%1$s</string>
 <string name="history_error">歴史的境界の読み込みに失敗しました：%1$s</string>
+<string name="elevation_title">Copernicus DEM 標高検索</string>
+<string name="elevation_button">この地点の標高を検索</string>
+<string name="elevation_loading">標高を取得中…</string>
+<string name="elevation_result">地表標高：%1$s m（GLO-90、約90 m解像度）</string>
+<string name="elevation_error">標高データを利用できません。通信を確認して再試行してください。</string>
+<string name="elevation_attribution">データ：Copernicus DEM GLO-90（2021）、Open-Meteo Elevation API経由。DSMには建物や植生が含まれます。</string>
 </resources>
