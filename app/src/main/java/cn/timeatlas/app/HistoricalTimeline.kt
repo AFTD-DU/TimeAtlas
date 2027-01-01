@@ -30,7 +30,7 @@ private suspend fun fetchCShapesAtYear(context: android.content.Context, year: I
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
         connection.readTimeout = 45000
-        connection.setRequestProperty("User-Agent", "TimeAtlas/0.9.0 (Android; https://github.com/AFTD-DU/TimeAtlas)")
+        connection.setRequestProperty("User-Agent", "TimeAtlas/0.9.1 (Android; https://github.com/AFTD-DU/TimeAtlas)")
         connection.setRequestProperty("Accept", "application/geo+json, application/json")
         val code = connection.responseCode
         if (code !in 200..299) throw IllegalStateException("CShapes HTTP $code")
@@ -75,7 +75,6 @@ internal fun HistoricalTimelinePage() {
                 finally { loading = false }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (loading) stringResource(R.string.history_loading) else stringResource(R.string.history_load_button)) }
-        if (!hasCShapesData) Text(stringResource(R.string.history_data_range), color = Color.Gray, fontSize = 12.sp)
         if (error.isNotBlank()) Text(stringResource(R.string.history_error, error), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
         if (featureCount > 0) {
             Text("$featureCount · $yearLabel", color = Color(0xFF1F6670), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
