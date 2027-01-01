@@ -11,6 +11,7 @@ class HydroRIVERSGlobalSummaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "eu-status.json").write_text(json.dumps({"region": "eu", "status": "downloaded"}))
+            (root / "eu-basins-status.json").write_text(json.dumps({"region": "eu", "status": "downloaded"}))
             (root / "eu-basins-join.json").write_text(json.dumps({
                 "region_code": "eu", "valid": True,
                 "basin_feature_count": 30, "river_feature_count": 100,
@@ -33,6 +34,7 @@ class HydroRIVERSGlobalSummaryTests(unittest.TestCase):
             self.assertEqual(report["valid_region_count"], 1)
             self.assertEqual(report["record_count_total"], 100)
             self.assertEqual(report["downstream_links_outside_region_total"], 10)
+            self.assertEqual(report["regions"][4]["basins_download_status"], "downloaded")
             self.assertEqual(report["basin_join_valid_region_count"], 1)
             self.assertEqual(report["basin_join_matched_total"], 100)
             self.assertEqual(report["basin_join_unmatched_total"], 0)
