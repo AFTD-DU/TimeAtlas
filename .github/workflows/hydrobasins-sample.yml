@@ -6,6 +6,8 @@ on:
     branches: ["main"]
     paths:
       - "scripts/inspect_hydrosheds_archive.py"
+      - "scripts/audit_hydrobasins.py"
+      - "scripts/test_audit_hydrobasins.py"
       - ".github/workflows/hydrobasins-sample.yml"
 
 permissions:
@@ -27,6 +29,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 运行审计辅助函数单元测试
+        run: |
+          python -m py_compile scripts/audit_hydrobasins.py scripts/test_audit_hydrobasins.py
+          python -m unittest discover -s scripts -p "test_audit_hydrobasins.py" -v
       - name: 下载官方 HydroBASINS 欧洲标准分区数据
         run: |
           curl --fail --location --retry 3 --retry-delay 2 \
