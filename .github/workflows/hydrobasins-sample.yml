@@ -69,6 +69,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TimeAtlas-HydroBASINS-Europe-validation
-          path: |\n            hydrobasins-report.json\n            hydrobasins-audit.json
+          path: |
+            hydrobasins-report.json
+            hydrobasins-audit.json
           if-no-files-found: error
           retention-days: 30
