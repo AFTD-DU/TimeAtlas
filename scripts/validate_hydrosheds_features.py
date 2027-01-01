@@ -19,7 +19,7 @@ def _number(value):
         return None
 
 
-def validate_archive(archive_path):
+def validate_archive(archive_path, region='unspecified'):
     import fiona
     from shapely.geometry import shape
 
@@ -104,6 +104,7 @@ def validate_archive(archive_path):
             reports.append(report)
     return {
         "product": "HydroRIVERS v1",
+        "region_code": region.lower(),
         "archive": Path(archive_path).name,
         "layers": reports,
         "valid": bool(reports) and all(item["valid"] for item in reports),
@@ -119,8 +120,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive")
     parser.add_argument("--output", default="hydrosheds-feature-validation.json")
+    parser.add_argument("--region", default="unspecified", help="HydroRIVERS region code: af/ar/as/au/eu/gr/na/sa/si")
     args = parser.parse_args()
-    report = validate_archive(args.archive)
+    report = validate_archive(args.archive, args.region)
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not report["valid"]:
