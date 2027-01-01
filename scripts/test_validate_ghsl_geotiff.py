@@ -3,7 +3,7 @@ try:
     import numpy as np
 except ImportError:
     np = None
-from validate_ghsl_geotiff import scan_all_pixels
+from validate_ghsl_geotiff import scan_all_pixels, sample_key
 
 
 class FakeDataset:
@@ -23,6 +23,13 @@ class FakeDataset:
 
 @unittest.skipIf(np is None, "NumPy is installed only in the dedicated GHSL workflow")
 class GhslFullRasterScanTests(unittest.TestCase):
+    def test_builds_epoch_specific_official_object_keys(self):
+        self.assertIn('/1975/GHS_POP_E1975_', sample_key(1975))
+        self.assertIn('/2020/GHS_POP_E2020_', sample_key(2020))
+        self.assertIn('/2030/GHS_POP_E2030_', sample_key(2030))
+        with self.assertRaises(ValueError):
+            sample_key(2022)
+
     def test_scans_every_pixel_and_distinguishes_nodata_from_zero(self):
         result = scan_all_pixels(FakeDataset(), np)
         self.assertTrue(result["pixel_scan_passed"])
