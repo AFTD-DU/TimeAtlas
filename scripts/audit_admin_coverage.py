@@ -331,10 +331,10 @@ def render(report):
         if codes:
             lines.append(f"- ADM{level} 重复 ISO-3：{', '.join(codes)}")
     lines += ["", "## 国家/地区明细", "",
-              "| ISO-3 | 国家/地区 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
-              "|---|---|---:|---:|---:|---|---|"]
+              "| ISO-3 | 国家/地区 | 区域 | 层级 | 单元数 | 代表年份 | 许可 | 父级字段状态 |",
+              "|---|---|---|---:|---:|---:|---|---|"]
     for r in sorted(report["records"], key=lambda x: (x["level"], x["name"], x["iso3"])):
-        lines.append(f"| {r['iso3']} | {r['name']} | ADM{r['level']} | {r['adm_unit_count']:,} | {r['year'] or '—'} | {(r['license'] or '未提供').replace('|', '/')} | {r.get('deep_status', 'not_checked')} |")
+        lines.append(f"| {r['iso3']} | {r['name']} | {r.get('region', '其他/未分类')} | ADM{r['level']} | {r['adm_unit_count']:,} | {r['year'] or '—'} | {(r['license'] or '未提供').replace('|', '/')} | {r.get('deep_status', 'not_checked')} |")
     lines += ["", "## 使用限制", "",
               "- 元数据存在只代表接口登记了该层级，不代表 GeoJSON 一定可下载、可绘制或能按父级正确过滤。",
               "- 深度检查优先使用数据中可用的父级 ID；未提供标准父级 ID 时，按 EPSG:6933 等积投影计算子级与父级的正面积相交，并报告最佳父级覆盖率。空间重叠仅验证几何关联，不等同于法定行政归属或边界准确性的人工确认。",
