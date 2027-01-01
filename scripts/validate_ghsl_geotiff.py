@@ -6,7 +6,15 @@ import json
 import urllib.request
 from pathlib import Path
 
-SAMPLE_KEY = "ghs-pop/r2023a/54009/1000m/2020/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0.tif"
+SAMPLE_KEY_TEMPLATE = "ghs-pop/r2023a/54009/1000m/{epoch}/GHS_POP_E{epoch}_GLOBE_R2023A_54009_1000_V1_0.tif"
+
+
+def sample_key(epoch):
+    """Build the official 1 km / EPSG:54009 object key for a supported epoch."""
+    allowed = (1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030)
+    if epoch not in allowed:
+        raise ValueError(f"Unsupported GHSL epoch: {epoch}")
+    return SAMPLE_KEY_TEMPLATE.format(epoch=epoch)
 S3_BASE = "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/"
 
 
@@ -118,22 +126,26 @@ def main():
     parser.add_argument("--output", default="ghsl-sample-validation.json")
     parser.add_argument("--file", default="ghsl-sample.tif")
     parser.add_argument("--scan-all", action="store_true", help="Scan every pixel in native block windows")
+    parser.add_argument("--epoch", type=int, default=2020, help="GHSL epoch (1975-2030, five-year steps)")
     args = parser.parse_args()
-    url = S3_BASE + SAMPLE_KEY
+    object_key = sample_key(args.epoch)
+    url = S3_BASE + object_key
     size, sha256 = download(url, args.file)
     raster = inspect_raster(args.file, scan_all=args.scan_all)
     if args.scan_all and not raster["full_pixel_scan"]["pixel_scan_passed"]:
         raise RuntimeError("Full-pixel scan found invalid population cells")
     report = {
         "dataset": "GHSL GHS-POP R2023A",
-        "object_key": SAMPLE_KEY,
+        "epoch": args.epoch,
+        "temporal_status": "estimate" if args.epoch <= 2020 else "projection",
+        "object_key": object_key,
         "source_url": url,
         "license": "CC BY 4.0 (retain European Commission/JRC attribution)",
         "file_size_bytes": size,
         "sha256": sha256,
         "validation": raster,
         "limitations": [
-            "This validates one 1 km 2020 GeoTIFF sample only, not all epochs or all resolutions.",
+            f"This validates one 1 km {args.epoch} GeoTIFF sample only, not all epochs or all resolutions.",
             "Full pixel coverage is verified only when --scan-all is supplied; otherwise statistics are sampled.",
             "The sampled statistics use a nearest-neighbour overview and are not a population total.",
             "No Android map layer or tile service is created by this validation."
