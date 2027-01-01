@@ -130,4 +130,7 @@
 <string name="catalog_license_text">Détails de licence : %1$s</string>
 <string name="catalog_access_mode">Mode d’accès : %1$s</string>
 <string name="catalog_checksum_state">État de la somme de contrôle : %1$s</string>
+
+<string name="layer_ghsl_year">Année de population historique GHSL</string>
+<string name="layer_ghsl_year_desc">Seules les périodes ayant passé le contrôle raster complet et disposant de tuiles publiées sont disponibles.</string>
 </resources>
