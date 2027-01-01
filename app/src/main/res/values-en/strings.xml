@@ -127,4 +127,7 @@
 <string name="catalog_not_measured">Not measured</string>
 <string name="catalog_not_available">Not available</string>
 <string name="catalog_open_source">Open official source</string>
+<string name="catalog_license_text">License details: %1$s</string>
+<string name="catalog_access_mode">Access mode: %1$s</string>
+<string name="catalog_checksum_state">Checksum status: %1$s</string>
 </resources>
