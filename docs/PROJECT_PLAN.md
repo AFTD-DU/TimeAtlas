@@ -189,3 +189,11 @@
 - Android CI run `53156669486` 对提交 `f6b3b51` 成功：Python 检查、Gradle Debug APK 编译和 Artifact 上传全部通过。
 - Artifact：`TimeAtlas-debug-apk`，约 32.96 MB；未完成用户设备安装、地图瓦片加载与 UI 实机验收。
 - 随后的图层页分组/卡片/八语言改造发生在该构建之后，必须等待新的 Android CI，不得引用旧 run 作为本次改造的构建证明。
+
+
+## 自适应导航（2027-01-01）
+
+- [x] 紧凑窗口保留底部 NavigationBar。
+- [x] 窗口宽度达到 600 dp 时切换 NavigationRail，主内容区域随之调整。
+- [ ] 在手机横屏、平板、多窗口和折叠屏设备上验证窗口宽度策略。
+- [ ] 评估采用 Compose Material 3 Adaptive NavigationSuite 的版本兼容性与必要性。
