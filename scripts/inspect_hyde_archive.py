@@ -7,7 +7,9 @@ interpolate time steps or convert model estimates into census observations.
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import math
 import re
 import sys
 import zipfile
@@ -67,7 +69,53 @@ def read_ascii_header(raw: bytes) -> dict[str, float]:
     return header
 
 
-def inspect_archive(path: str) -> dict:
+def scan_ascii_values(stream: io.TextIOBase, header: dict[str, float]) -> dict:
+    """Stream all ASCII-grid cells and report structural/value anomalies."""
+    expected_cells = int(header["ncols"]) * int(header["nrows"])
+    nodata = header["nodata_value"]
+    cell_count = nodata_count = zero_count = negative_count = non_finite_count = 0
+    valid_min = math.inf
+    valid_max = -math.inf
+    valid_sum = 0.0
+    for line_number, line in enumerate(stream, start=7):
+        for token in line.split():
+            try:
+                value = float(token)
+            except ValueError as exc:
+                raise ValueError(f"Invalid numeric cell at data line {line_number}: {token!r}") from exc
+            cell_count += 1
+            if not math.isfinite(value):
+                non_finite_count += 1
+                continue
+            if value == nodata:
+                nodata_count += 1
+                continue
+            if value < 0:
+                negative_count += 1
+                continue
+            if value == 0:
+                zero_count += 1
+            valid_min = min(valid_min, value)
+            valid_max = max(valid_max, value)
+            valid_sum += value
+    valid_count = cell_count - nodata_count - negative_count - non_finite_count
+    return {
+        "expected_cell_count": expected_cells,
+        "actual_cell_count": cell_count,
+        "cell_count_matches": cell_count == expected_cells,
+        "nodata_cell_count": nodata_count,
+        "zero_cell_count": zero_count,
+        "negative_cell_count": negative_count,
+        "non_finite_cell_count": non_finite_count,
+        "valid_cell_count": valid_count,
+        "valid_min": None if valid_count == 0 else valid_min,
+        "valid_max": None if valid_count == 0 else valid_max,
+        "valid_sum": valid_sum,
+        "values_valid": cell_count == expected_cells and negative_count == 0 and non_finite_count == 0,
+    }
+
+
+def inspect_archive(path: str, scan_values: bool = False) -> dict:
     rasters = []
     issues = []
     with zipfile.ZipFile(path) as archive:
@@ -79,8 +127,15 @@ def inspect_archive(path: str) -> dict:
                 continue
             year, era = parsed
             try:
-                with archive.open(info) as stream:
-                    header = read_ascii_header(stream.read(2048))
+                value_scan = None
+                with archive.open(info) as raw_stream:
+                    if scan_values:
+                        with io.TextIOWrapper(raw_stream, encoding="ascii", errors="strict") as stream:
+                            header_lines = [stream.readline() for _ in range(6)]
+                            header = read_ascii_header("".join(header_lines).encode("ascii"))
+                            value_scan = scan_ascii_values(stream, header)
+                    else:
+                        header = read_ascii_header(raw_stream.read(2048))
                 mismatches = {
                     key: {"expected": expected, "actual": header[key]}
                     for key, expected in EXPECTED.items()
@@ -98,6 +153,7 @@ def inspect_archive(path: str) -> dict:
                     "uncompressed_bytes": info.file_size,
                     "header": header,
                     "grid_valid": not bool(mismatches),
+                    **({"value_scan": value_scan} if value_scan is not None else {}),
                 })
             except (UnicodeDecodeError, ValueError, OSError) as exc:
                 issues.append({"file": info.filename, "error": str(exc)})
@@ -112,6 +168,8 @@ def inspect_archive(path: str) -> dict:
         "rasters": rasters,
         "issues": issues,
         "archive_header_validation_passed": bool(rasters) and not issues,
+        "value_scan_requested": scan_values,
+        "archive_value_scan_passed": (bool(rasters) and not issues and all(item.get("value_scan", {}).get("values_valid", False) for item in rasters)) if scan_values else None,
         "ready_for_map_integration": False,
         "warning": "HYDE values are model reconstructions, not historical census observations. This report validates archive headers only; it does not verify scientific accuracy or redistribution rights. Era is inferred from period archive names (yearBC_pop.zip/yearAD_pop.zip) when raster filenames contain only a numeric year.",
     }
@@ -121,9 +179,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", help="Path to a HYDE population ZIP archive")
     parser.add_argument("--output", help="Write JSON report to this path")
+    parser.add_argument("--scan-values", action="store_true", help="Stream every raster cell to validate cell count and population-value anomalies")
     args = parser.parse_args()
     try:
-        report = inspect_archive(args.archive)
+        report = inspect_archive(args.archive, scan_values=args.scan_values)
     except (OSError, zipfile.BadZipFile) as exc:
         print(f"Cannot read ZIP archive: {exc}", file=sys.stderr)
         return 2
@@ -133,7 +192,10 @@ def main() -> int:
             handle.write(rendered + "\n")
     else:
         print(rendered)
-    return 0 if report["raster_count"] and not report["issues"] else 1
+    passed = report["raster_count"] and not report["issues"]
+    if args.scan_values:
+        passed = passed and report["archive_value_scan_passed"]
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
