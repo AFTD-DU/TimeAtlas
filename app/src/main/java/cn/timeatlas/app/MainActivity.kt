@@ -86,6 +86,7 @@ private fun TimeAtlasApp() {
     var populationYear by remember { mutableIntStateOf(2025) }
     var populationYearMenu by remember { mutableStateOf(false) }
     var hydroEnabled by remember { mutableStateOf(false) }
+    var ghslEnabled by remember { mutableStateOf(false) }
     var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -150,7 +151,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, languageEnabled = languageEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -266,10 +267,12 @@ private fun TimeAtlasApp() {
                         terrainEnabled = terrainEnabled,
                         waterEnabled = waterEnabled,
                         hydroEnabled = hydroEnabled,
+                        ghslEnabled = ghslEnabled,
                         languageEnabled = languageEnabled,
                         onTerrainChanged = { terrainEnabled = it },
                         onWaterChanged = { waterEnabled = it },
                         onHydroChanged = { hydroEnabled = it },
+                        onGhslChanged = { ghslEnabled = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
                     "timeline" -> HistoricalTimelinePage()
@@ -436,6 +439,7 @@ private fun MapPanel(
     terrainEnabled: Boolean,
     waterEnabled: Boolean,
     hydroEnabled: Boolean,
+    ghslEnabled: Boolean,
     languageEnabled: Boolean,
     onMapReady: (MapLibreMap) -> Unit
 ) {
@@ -466,7 +470,7 @@ private fun MapPanel(
             mapLibreMap = map
             map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                     .target(LatLng(20.0, 0.0)).zoom(1.5).build()
                 styleReady = true
@@ -474,7 +478,7 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, languageEnabled) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, languageEnabled) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
@@ -492,10 +496,12 @@ private fun LayerPage(
     terrainEnabled: Boolean,
     waterEnabled: Boolean,
     hydroEnabled: Boolean,
+    ghslEnabled: Boolean,
     languageEnabled: Boolean,
     onTerrainChanged: (Boolean) -> Unit,
     onWaterChanged: (Boolean) -> Unit,
     onHydroChanged: (Boolean) -> Unit,
+    onGhslChanged: (Boolean) -> Unit,
     onLanguageChanged: (Boolean) -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState())) {
@@ -524,6 +530,8 @@ private fun LayerPage(
         )
         Spacer(Modifier.height(10.dp))
         LayerSwitchCard(title = stringResource(R.string.layer_hydro), description = stringResource(R.string.layer_hydro_desc), checked = hydroEnabled, onCheckedChange = onHydroChanged)
+        Spacer(Modifier.height(10.dp))
+        LayerSwitchCard(title = stringResource(R.string.layer_ghsl), description = stringResource(R.string.layer_ghsl_desc), checked = ghslEnabled, onCheckedChange = onGhslChanged)
         Spacer(Modifier.height(10.dp))
         LayerSwitchCard(title = stringResource(R.string.layer_language), description = stringResource(R.string.layer_language_desc), checked = languageEnabled, onCheckedChange = onLanguageChanged)
         Spacer(Modifier.height(10.dp))

@@ -88,4 +88,7 @@
     
     
     
+    <string name="layer_ghsl">GHSL historical population (2020 preview)</string>
+    <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1 km sample · low-zoom visual preview only. Values are averages of source-cell population counts, not population density or regional totals.</string>
+    <string name="ghsl_attribution">Data: JRC GHSL GHS-POP R2023A (2020, 1 km) · CC BY 4.0. Sample preview, zoom 0–4 only.</string>
 </resources>

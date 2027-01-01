@@ -1,4 +1,18 @@
-## 未发布工程进展（2027-01-01，GHSL XYZ 栅格瓦片原型）\n- 新增 `scripts/build_ghsl_xyz_tiles.py`：从官方 2020 年 1 km GHS-POP GeoTIFF 生成 EPSG:3857 XYZ PNG 预览瓦片，默认缩放级别 0—4，并输出构建元数据报告。\n- 新增不依赖 Rasterio/NumPy/Pillow 的离线单元测试，覆盖 XYZ 边界、瓦片范围校验、透明 NoData/零值、颜色映射和瓦片数量。\n- GHSL 独立 Actions 工作流扩展为下载/验证样本后生成瓦片 ZIP Artifact；Android CI 同步运行新脚本语法和离线测试。\n- GHSL Actions run `53153723262` 成功：341 个理论瓦片中生成 178 张有效 PNG（zoom 0:1、1:4、2:12、3:37、4:124），163 张无有效正人口像元的透明瓦片被跳过；瓦片 ZIP 为 5,379,161 bytes，Artifact ID `18407650884`。\n- Android 主 CI run `53153723257` 的离线测试、Debug APK 编译和上传均成功。\n- 瓦片使用平均重采样，仅用于低缩放级别视觉预览；不是聚合人口总量或人口密度。尚未托管瓦片服务，也未接入 Android。\n\n## 未发布工程进展（2027-01-01，HydroRIVERS 全要素检查）
+## 未发布工程进展（2027-01-01，GHSL 地图接入）
+- 新增 MapLibre GHSL 2020/1 km 栅格图层与图层开关，瓦片源采用 XYZ、256 px、zoom 0—4，并设置全球 Web Mercator 范围。
+- GHSL 工作流增加将生成瓦片发布到 `gh-pages` 分支的步骤，目标地址为 GitHub Raw 静态瓦片路径；需以本次 Actions 成功和实际 HTTP 瓦片检查确认部署。
+- 八种语言新增 GHSL 图层名称、数据语义说明和署名信息。
+- 该图层仅为 2020 年 1 km 单样本的低缩放级别视觉预览；平均重采样值不是人口密度或区域人口总量，尚无年份切换、像元查询和全时期覆盖。
+
+## 未发布工程进展（2027-01-01，GHSL XYZ 栅格瓦片原型）
+- 新增 `scripts/build_ghsl_xyz_tiles.py`：从官方 2020 年 1 km GHS-POP GeoTIFF 生成 EPSG:3857 XYZ PNG 预览瓦片，默认缩放级别 0—4，并输出构建元数据报告。
+- 新增不依赖 Rasterio/NumPy/Pillow 的离线单元测试，覆盖 XYZ 边界、瓦片范围校验、透明 NoData/零值、颜色映射和瓦片数量。
+- GHSL 独立 Actions 工作流扩展为下载/验证样本后生成瓦片 ZIP Artifact；Android CI 同步运行新脚本语法和离线测试。
+- GHSL Actions run `53153723262` 成功：341 个理论瓦片中生成 178 张有效 PNG（zoom 0:1、1:4、2:12、3:37、4:124），163 张无有效正人口像元的透明瓦片被跳过；瓦片 ZIP 为 5,379,161 bytes，Artifact ID `18407650884`。
+- Android 主 CI run `53153723257` 的离线测试、Debug APK 编译和上传均成功。
+- 瓦片使用平均重采样，仅用于低缩放级别视觉预览；不是聚合人口总量或人口密度。尚未托管瓦片服务，也未接入 Android。
+
+## 未发布工程进展（2027-01-01，HydroRIVERS 全要素检查）
 - 新增 `scripts/validate_hydrosheds_features.py`，使用 Fiona + Shapely 对官方欧洲区域 HydroRIVERS 数据执行要素级审计；新增不依赖本机 GIS 库的 mock 回归测试。
 - GitHub Actions 全量遍历 938,544 条记录：`HYRIV_ID` 唯一且无空值；938,544 条几何均为有效 LineString；空几何、无效几何和非线几何均为 0。
 - 914,359 条非零 `NEXT_DOWN` 下游引用全部在欧洲区域数据中解析成功；`HYRIV_ID`、`NEXT_DOWN`、`HYBAS_L12` 字段齐全。

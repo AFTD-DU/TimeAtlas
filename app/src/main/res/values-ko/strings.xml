@@ -88,4 +88,7 @@
     
     
     
+    <string name="layer_ghsl">GHSL 과거 인구(2020 미리보기)</string>
+    <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1km 샘플 · 낮은 확대 수준의 시각적 미리보기 전용입니다. 값은 원본 픽셀 인구수의 평균이며 인구 밀도나 지역 총계가 아닙니다.</string>
+    <string name="ghsl_attribution">데이터: JRC GHSL GHS-POP R2023A(2020, 1km) · CC BY 4.0. 샘플 미리보기이며 확대 수준 0~4만 지원합니다.</string>
 </resources>

@@ -88,4 +88,7 @@
     
     
     
+    <string name="layer_ghsl">GHSL-Bevölkerung (Vorschau 2020)</string>
+    <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1-km-Stichprobe · nur visuelle Vorschau bei kleinen Zoomstufen. Werte sind gemittelte Bevölkerungszahlen der Quellpixel, keine Bevölkerungsdichte und keine regionalen Summen.</string>
+    <string name="ghsl_attribution">Daten: JRC GHSL GHS-POP R2023A (2020, 1 km) · CC BY 4.0. Stichprobenvorschau, nur Zoom 0–4.</string>
 </resources>

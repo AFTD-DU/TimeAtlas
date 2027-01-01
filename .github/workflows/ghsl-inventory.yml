@@ -14,7 +14,7 @@ on:
     - cron: "41 5 1 * *"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ghsl-inventory-${{ github.ref }}
@@ -47,6 +47,15 @@ jobs:
         run: python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
       - name: 打包瓦片预览
         run: zip -qr ghsl-xyz-preview.zip ghsl-xyz-preview ghsl-tile-build.json
+      - name: 发布低缩放级别瓦片到 gh-pages 分支
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./ghsl-xyz-preview
+          destination_dir: ghsl/2020/1km
+          keep_files: true
+          commit_message: "发布 GHSL 2020 1km XYZ 预览瓦片"
       - name: 上传清单、样本和瓦片原型报告
         if: always()
         uses: actions/upload-artifact@v4

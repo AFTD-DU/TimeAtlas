@@ -138,8 +138,8 @@
 | 1 | 最近 Android CI 与 Debug APK 构建验证 | 已完成：最新文档同步提交对应的 run 53152406290 成功，编译和上传步骤均通过 |
 | 2 | HydroRIVERS 欧洲官方数据下载与全要素质量审计 | 已完成区域样本：938,544 条河段；ID 唯一、几何有效；914,359 条非零下游引用在区域文件内解析成功 |
 | 3 | GHSL 官方对象清单与 2020 / 1 km GeoTIFF 样本验证 | 已完成：48 个对象清单与单个真实样本验证 |
-| 4 | GHSL XYZ PNG 低缩放级别瓦片原型 | 已加入脚本、离线测试与独立 Actions 流水线；等待最新工作流验证并审阅 Artifact |
-| 5 | GHSL 瓦片托管与 Android MapLibre 栅格图层 | 未开始；需先确认瓦片输出、托管方案、缓存和流量策略 |
+| 4 | GHSL XYZ PNG 低缩放级别瓦片原型 | 已完成真实样本构建；本轮新增 gh-pages 发布与 MapLibre 图层代码，待 Actions/HTTP/Android 验证 |
+| 5 | GHSL 瓦片托管与 Android MapLibre 栅格图层 | 已加入 gh-pages 静态发布步骤、RasterSource 和图层开关；部署、渲染与缓存验收待完成 |
 | 6 | HydroRIVERS 分区矢量瓦片与属性索引 | 未完成；需要解决许可、瓦片构建、要素属性和来源名称匹配 |
 | 7 | HydroLAKES / HydroBASINS 官方样本下载与关联验证 | 未完成 |
 | 8 | 历史人口、县市统计、古代疆域与民族人口数据系统 | 按数据源许可和可验证性分阶段推进 |
@@ -154,3 +154,10 @@
 - 数据许可按 AWS Open Data Registry 标注 CC BY 4.0，保留 JRC 署名与引用；GHS-POP 的值是每格人口数，不是人口密度；2025/2030 是短期预测。
 - 已新增 `scripts/inspect_ghsl_s3_inventory.py` 与离线测试，可分页读取 S3 对象目录并核验文件名中的时期/CRS/分辨率/版本。
 - 已完成完整 S3 对象清单抓取和 2020 年 1 km GeoTIFF 单样本下载/验证；已新增 XYZ PNG 低缩放级别瓦片预览脚本、离线测试和独立 Actions 构建流水线。真实瓦片 Artifact 尚待审阅；在线托管和 Android 栅格图层仍未接入。
+
+
+## GHSL 2020 样本地图接入推进（2027-01-01）
+- MapLibre 端新增 GHSL 2020/1 km RasterSource 与 RasterLayer，使用 XYZ URL、256 px 瓦片、zoom 0—4 和全球 Web Mercator bounds。
+- 图层页增加可开关的 GHSL 历史人口预览，并在地图信息区显示数据归属；八种语言资源同步增加说明。
+- GHSL Actions 工作流增加向 `gh-pages` 分支发布静态瓦片的步骤。该发布和 Android 构建必须成功，且实际 Raw URL 可访问后，才将数据层标记为已接入。
+- 仅为 2020 年 1 km 样本视觉预览；无年份切换、点选数值、其他时期和高分辨率覆盖。平均重采样像元不可作为人口密度或区域总量。

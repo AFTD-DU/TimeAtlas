@@ -41,7 +41,7 @@
       "value": "people per grid cell",
       "license": "CC BY 4.0 (AWS Open Data Registry); preserve European Commission/JRC attribution and dataset citation.",
       "url": "https://registry.opendata.aws/ghs-pop/",
-      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. Available CRS/resolution combinations vary. Public S3 listing is an access path, not proof that every epoch/profile has complete global coverage. One 2020 1 km sample is validated. An XYZ PNG preview-tile generator was successfully run for zoom 0-4, writing 178 PNG tiles and skipping 163 transparent tiles; output is a visual average, not aggregate population or density. Tiles are not hosted and no Android layer is integrated.",
+      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. Available CRS/resolution combinations vary. Public S3 listing is not proof of full raster validation. One 2020 1 km sample is validated; 178 zoom 0-4 XYZ preview tiles were generated from it. MapLibre layer and gh-pages publishing workflow have been added but remain pending deployment, HTTP tile checks and Android build/runtime verification. Preview pixels are average-resampled visual values, not population density or regional totals; no other epochs are integrated.",
       "access": "Public anonymous S3 listing/download: s3://jrc-ghsl/ghs-pop/ (eu-central-1); official product epochs 1975-2030 every five years. Repository inventory script inspects object keys without downloading rasters."
     },
     {

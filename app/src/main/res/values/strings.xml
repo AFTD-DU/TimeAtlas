@@ -88,4 +88,7 @@
     
     
     
+    <string name="layer_ghsl">GHSL 历史人口（2020 预览）</string>
+    <string name="layer_ghsl_desc">JRC GHS-POP R2023A · 1 km 样本 · 仅低缩放级别视觉预览；值为源像元人口数的平均重采样，不是人口密度或区域总人口。</string>
+    <string name="ghsl_attribution">数据：JRC GHSL GHS-POP R2023A（2020，1 km）· CC BY 4.0。仅 zoom 0–4 样本预览。</string>
 </resources>

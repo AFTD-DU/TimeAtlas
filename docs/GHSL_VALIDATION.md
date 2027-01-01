@@ -55,7 +55,7 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 - 当前仅验证一个时期/分辨率的单个文件和抽样窗口；其他 47 个对象、全量像元质量、行政区汇总一致性与 Android 图层仍待完成。
 
 
-## XYZ PNG 瓦片预览原型（开发中）
+## XYZ PNG 瓦片预览与 Android 接入（开发中）
 
 新增 `scripts/build_ghsl_xyz_tiles.py`，将已验证的官方 2020 年 1 km / EPSG:54009 GeoTIFF 生成 EPSG:3857、256×256 PNG、XYZ 目录结构的低缩放级别预览瓦片。默认 zoom 0—4，共 341 个理论瓦片；无有效人口像元的瓦片不写出。脚本同时生成 JSON 报告，记录源数据语义、缩放范围、瓦片数量、重采样方式、颜色分级和限制。
 
@@ -72,6 +72,14 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 - 源零值与 NoData 在 PNG 中均透明；因此透明像元不能反推为“人口为零”，必须结合源栅格/NoData 语义。
 - 颜色映射采用源 1 km 像元人口计数的对数分级，仅为视觉编码，不改变源数据值。
 - 独立 GHSL Actions 工作流会在下载并验证真实样本后构建 zoom 0—4 瓦片并上传 ZIP Artifact；Android 主 CI 只运行纯离线测试，不安装 GIS/图像依赖。
-- Artifact 构建成功仍不代表已建立在线瓦片服务器、全球全部时期瓦片、完整像元质量审计或 Android 地图集成。不得把预览瓦片当作分析级数据。
+- GHSL 工作流现增加将生成的 XYZ 瓦片发布到仓库 `gh-pages` 分支，Android MapLibre 代码已加入 2020/1 km 图层开关；须待本次 Actions 发布成功并检查实际瓦片 URL、Android 编译与运行后，才能认定接入链路通过。不得把预览瓦片当作分析级数据。
 
-真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。\n\n状态：脚本、离线测试、独立 CI 工作流和真实样本瓦片构建均已验证。该结果仍只针对 2020 年 1 km 单个 GeoTIFF 样本；在线瓦片托管、所有时期生成、地图视觉/性能实机验收和 Android MapLibre 图层集成尚未完成。
+真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。
+
+状态：脚本、离线测试、独立 CI 工作流和真实样本瓦片构建均已验证。该结果仍只针对 2020 年 1 km 单个 GeoTIFF 样本；在线瓦片托管、所有时期生成、地图视觉/性能实机验收和 Android MapLibre 图层集成尚未完成。
+
+
+### Android 图层接入状态
+- MapLibre RasterSource 使用 XYZ 模板地址，TileSet 限制 minzoom=0、maxzoom=4，并保留全球 Web Mercator bounds 与 GHSL 署名。
+- 图层开关已加入图层页，八种语言资源均补充了名称、语义说明和数据归属。
+- 当前瓦片只来自 2020 年 1 km 样本；无年份切换、点击像元值查询和全时期覆盖。部署和构建结果仍以 Actions 与运行时检查为准。

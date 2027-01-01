@@ -15,11 +15,14 @@ import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
 import org.maplibre.android.style.layers.PropertyFactory.textField
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.sources.RasterSource
+import org.maplibre.android.style.sources.TileSet
 
 private const val TIMEATLAS_HILLSHADE_SOURCE = "timeatlas-world-hillshade-source"
 private const val TIMEATLAS_HILLSHADE_LAYER = "timeatlas-world-hillshade"
 private const val TIMEATLAS_HYDRO_SOURCE = "timeatlas-hydro-reference-source"
 private const val TIMEATLAS_HYDRO_LAYER = "timeatlas-hydro-reference"
+private const val TIMEATLAS_GHSL_SOURCE = "timeatlas-ghsl-2020-source"
+private const val TIMEATLAS_GHSL_LAYER = "timeatlas-ghsl-2020-layer"
 private const val TIMEATLAS_LANGUAGE_SOURCE = "timeatlas-glottolog-source"
 private const val TIMEATLAS_LANGUAGE_LAYER = "timeatlas-glottolog-points"
 
@@ -50,7 +53,7 @@ internal fun applyLocalizedMapLabels(style: Style, languageTag: String) {
     }
 }
 
-internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean) {
+internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean) {
     if (style.getSource(TIMEATLAS_HILLSHADE_SOURCE) == null) {
         runCatching {
             style.addSource(
@@ -77,6 +80,20 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         style.addLayer(RasterLayer(TIMEATLAS_HYDRO_LAYER, TIMEATLAS_HYDRO_SOURCE).withProperties(rasterOpacity(0.78f), visibility(if (hydroEnabled) "visible" else "none")))
     }
     style.getLayer(TIMEATLAS_HYDRO_LAYER)?.setProperties(visibility(if (hydroEnabled) "visible" else "none"))
+    if (style.getSource(TIMEATLAS_GHSL_SOURCE) == null) runCatching {
+        val tiles = TileSet("2.2.0", "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/2020/1km/{z}/{x}/{y}.png").apply {
+            minZoom = 0f
+            maxZoom = 4f
+            bounds = arrayOf(-180f, -85.051129f, 180f, 85.051129f)
+            attribution = "JRC GHSL GHS-POP R2023A 2020 · CC BY 4.0"
+        }
+        style.addSource(RasterSource(TIMEATLAS_GHSL_SOURCE, tiles, 256))
+        val layer = RasterLayer(TIMEATLAS_GHSL_LAYER, TIMEATLAS_GHSL_SOURCE)
+            .withProperties(rasterOpacity(0.72f), visibility(if (ghslEnabled) "visible" else "none"))
+        val firstLabel = style.layers.filterIsInstance<SymbolLayer>().firstOrNull()
+        if (firstLabel != null) style.addLayerBelow(layer, firstLabel.id) else style.addLayer(layer)
+    }
+    style.getLayer(TIMEATLAS_GHSL_LAYER)?.setProperties(visibility(if (ghslEnabled) "visible" else "none"))
 }
 internal fun applyGlottologLanguagePoints(style: Style, enabled: Boolean, geoJson: String? = null) {
     if (style.getSource(TIMEATLAS_LANGUAGE_SOURCE) == null && !geoJson.isNullOrBlank()) runCatching { style.addSource(GeoJsonSource(TIMEATLAS_LANGUAGE_SOURCE, geoJson)) }

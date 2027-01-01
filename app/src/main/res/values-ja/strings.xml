@@ -88,4 +88,7 @@
     
     
     
+    <string name="layer_ghsl">GHSL 歴史人口（2020年プレビュー）</string>
+    <string name="layer_ghsl_desc">JRC GHS-POP R2023A・1 kmサンプル・低ズーム時の視覚プレビューのみ。値は元ピクセルの人口数の平均であり、人口密度や地域合計ではありません。</string>
+    <string name="ghsl_attribution">データ：JRC GHSL GHS-POP R2023A（2020年、1 km）・CC BY 4.0。サンプルプレビュー、ズーム0～4のみ。</string>
 </resources>
