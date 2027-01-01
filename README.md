@@ -146,14 +146,14 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ### HydroSHEDS 真实数据验证
 - 已从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP 并完成全要素检查：938,544 条河段 ID 唯一、几何有效，914,359 条非零下游引用均解析成功；SHA-256 已记录。
-- 最新 MVT 工作流 run `53157624002` 成功：欧洲中部 bbox（-5,42,25,60）、z3—z5 生成 20 张 PBF 瓦片；读取范围内 179,133 条源河段，跨瓦片/级别共形成 538,978 个要素实例；20/20 瓦片解码通过，解码得到 534,382 个要素实例。Artifact 约 15.96 MB，保留 7 项原始属性。
-- MVT 仍是区域原型；未发布到 gh-pages，未接入 Android。HydroRIVERS 产品页允许商业使用，但具体再分发限制仍需结合技术文档所指向的正式 License Agreement 核对，当前不公开托管衍生瓦片。
+- 最新 MVT 工作流 run `53159320040` 成功：欧洲中部 bbox（-5,42,25,60）、z3—z5 生成 20 张 PBF 瓦片；读取范围内 179,133 条源河段，跨瓦片/级别共形成 538,978 个要素实例；20/20 瓦片解码通过，解码得到 534,382 个要素实例。Artifact 约 15.96 MB，保留 7 项原始属性。
+- MVT 仍是区域原型；未发布到 gh-pages，未接入 Android。HydroSHEDS v1 许可要求衍生作品交付时附带 EULA、不得独立分发并保护数据不被未授权复制，当前尚未完成合规交付机制。
 
 ## 最新自动化构建
 
 - Android CI：[`53157623941`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157623941) — 成功，Debug APK Artifact 已上传。
 - HydroRIVERS MVT：[`53157624002`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157624002) — 成功，20 张真实数据瓦片均通过解码抽样。
-- 两个工作流对应提交：`12b3cbe5fb555de59aabb7da47a5570e6ef917f5`。
+- 两个工作流对应提交：`5f6948257951da5c4f3f69687a355c41f6a86d55`。
 
 ## 后续开发计划
 
