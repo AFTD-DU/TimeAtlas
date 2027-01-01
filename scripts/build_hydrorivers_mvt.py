@@ -230,7 +230,11 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
         "source_features_seen_in_bbox": source_features or 0,
         "tile_count": total_tiles,
         "feature_tile_instances": total_tile_features,
+        "encoded_feature_tile_instances": total_encoded_tile_features,
         "attributes": list(ATTRIBUTES),
+        "attribute_definitions": ATTRIBUTE_DEFINITIONS,
+        "citation": "Lehner, B., Grill G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. Hydrological Processes, 27(15): 2171–2186. https://doi.org/10.1002/hyp.9740",
+        "attribution": "HydroRIVERS v1 / HydroSHEDS; modified by TimeAtlas for regional XYZ vector-tile preview.",
         "limitations": [
             "This is a bounded Europe regional prototype, not a global HydroRIVERS tileset.",
             "The source omits streams below its published catchment/flow thresholds.",
@@ -239,8 +243,7 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
             "The HydroSHEDS product license and attribution must accompany any redistribution."
         ]
     }
-    (output / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "
-", encoding="utf-8")
+    (output / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return metadata
 
 
