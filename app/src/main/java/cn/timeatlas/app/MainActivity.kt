@@ -564,7 +564,7 @@ private fun MapPanel(
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
-        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
         if (languageEnabled) runCatching {
             val geoJson = fetchGlottologGeoJson(context.applicationContext)
             applyGlottologLanguagePoints(style, true, geoJson)
