@@ -124,4 +124,18 @@
 <string name="elevation_result">Ketinggian permukaan: %1$s m (GLO-90, resolusi kira-kira 90 m)</string>
 <string name="elevation_error">Data ketinggian tidak tersedia. Semak sambungan atau cuba lagi kemudian.</string>
 <string name="elevation_attribution">Data: Copernicus DEM GLO-90 (2021) melalui Open-Meteo Elevation API. DSM merangkumi bangunan dan tumbuh-tumbuhan.</string>
+    <string name="era_bce">SM</string>
+    <string name="era_ce">M</string>
+    <string name="year_input_label">Tahun</string>
+    <string name="year_input_hint">Masukkan tahun</string>
+    <string name="year_go">Pergi</string>
+    <string name="year_invalid">Masukkan tahun dari 1 hingga %1$d</string>
+    <string name="era_prehistory">Prasejarah</string>
+    <string name="era_ancient">Zaman purba</string>
+    <string name="era_medieval">Zaman pertengahan</string>
+    <string name="era_early_modern">Awal moden</string>
+    <string name="era_modern">Moden</string>
+    <string name="year_bce">%1$d SM</string>
+    <string name="year_ce">%1$d M</string>
+    <string name="history_pending_desc">Garis masa meliputi 10,000 SM hingga 2023 M. Sempadan negara CShapes kini hanya meliputi 1886–2019; wilayah purba dan raster penduduk sejarah HYDE belum disepadukan.</string>
 </resources>
