@@ -1,0 +1,70 @@
+name: HydroBASINS 欧洲区域真实数据检查
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/inspect_hydrosheds_archive.py"
+      - ".github/workflows/hydrobasins-sample.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrobasins-sample-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: 下载并检查 HydroBASINS 欧洲 1-12 级样本
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 下载官方 HydroBASINS 欧洲标准分区数据
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (compatible; TimeAtlasHydroBASINS/1.0)" \
+            --referer "https://www.hydrosheds.org/products/hydrobasins" \
+            "https://data.hydrosheds.org/file/hydrobasins/standard/hybas_eu_lev01-12_v1c.zip" \
+            --output hybas_eu_lev01-12_v1c.zip
+      - name: 检查 Shapefile 层、记录数、字段与投影
+        run: |
+          python scripts/inspect_hydrosheds_archive.py hydrobasins hybas_eu_lev01-12_v1c.zip > hydrobasins-report.json
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          report = json.loads(Path("hydrobasins-report.json").read_text())
+          if not report.get("valid"):
+              raise SystemExit(json.dumps(report, ensure_ascii=False, indent=2))
+          layers = report.get("layers", [])
+          level_names = set()
+          for layer in layers:
+              name = layer["shapefile"].lower()
+              match = re.search(r"lev(\d{2})", name)
+              if match:
+                  level_names.add(int(match.group(1)))
+          expected = set(range(1, 13))
+          if level_names and level_names != expected:
+              raise SystemExit(f"expected levels 1-12, got {sorted(level_names)}")
+          if len(layers) < 12:
+              raise SystemExit(f"expected at least 12 shapefile layers, got {len(layers)}")
+          report["verified_levels"] = sorted(level_names)
+          report["validation"] = "Official European HydroBASINS archive structure, polygon geometry types, ID fields, companion files and WGS84 projection checks passed."
+          Path("hydrobasins-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: 上传检查报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroBASINS-Europe-validation
+          path: hydrobasins-report.json
+          if-no-files-found: error
+          retention-days: 30
