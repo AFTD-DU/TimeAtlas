@@ -51,7 +51,7 @@ def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
         "errors": [],
         "warnings": [],
         "limitations": [
-            "Europe regional files may omit downstream targets located in another HydroBASINS region.",
+            "Regional files may omit downstream targets located in another HydroBASINS region.",
             "This audit checks source polygon validity and selected attribute relationships, not hydrological correctness against independent observations."
         ],
     }
@@ -94,6 +94,7 @@ def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
             wrong_geometry_types = 0
             out_of_range_bounds = 0
             invalid_level_ids = 0
+            out_of_range_samples = []
             invalid_pfaf_lengths = 0
             missing_parent_codes = 0
             nonpositive_area = 0
@@ -160,6 +161,8 @@ def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
                     min_x, min_y, max_x, max_y = geometry.bounds
                     if min_x < -180.000001 or max_x > 180.000001 or min_y < -90.000001 or max_y > 90.000001:
                         out_of_range_bounds += 1
+                        if len(out_of_range_samples) < 10:
+                            out_of_range_samples.append({"hybas_id": basin_id, "bounds": [min_x, min_y, max_x, max_y]})
 
             downstream_missing = sum(value not in ids for value in next_down)
             sink_missing = sum(value not in ids for value in next_sink)
@@ -184,6 +187,7 @@ def audit_archive(archive_path: str, region: str = 'unspecified') -> dict:
                 "empty_geometries": empty_geometries,
                 "wrong_geometry_types": wrong_geometry_types,
                 "out_of_range_bounds": out_of_range_bounds,
+                "out_of_range_samples": out_of_range_samples,
                 "nonpositive_sub_area": nonpositive_area,
                 "next_down_references": len(next_down),
                 "next_down_unresolved_in_region_file": downstream_missing,
