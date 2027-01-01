@@ -221,3 +221,9 @@
 - [x] 20/20 瓦片通过 protobuf 解码，534,382 个实际编码实例均包含 HYRIV_ID 与线几何。
 - [ ] 完成 HydroRIVERS.HYBAS_L12 与 HydroBASINS L12.HYBAS_ID 全量连接审计。
 - [ ] 在满足 HydroSHEDS 许可交付要求后接入 Android MapLibre。
+
+
+### HydroRIVERS / HydroBASINS 全量 ID 连接（2027-01-01）
+- [x] 对官方欧洲区域两份数据进行全量 ID 连接：938,544 条河段 HYBAS_L12 全部匹配，0 缺失、0 未匹配。
+- [x] 识别 135,158 个有关联河段的子流域；2,500 个子流域没有符合 HydroRIVERS 阈值的河段，作为正常数据状态保留。
+- [ ] 将该 ID 连接关系接入地图点选与流域详情查询。
