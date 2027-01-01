@@ -93,6 +93,7 @@ private fun TimeAtlasApp() {
     var populationYearMenu by remember { mutableStateOf(false) }
     var hydroEnabled by remember { mutableStateOf(false) }
     var ghslEnabled by remember { mutableStateOf(false) }
+    var ghslYear by remember { mutableIntStateOf(2020) }
     var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -215,7 +216,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, languageEnabled = languageEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -332,11 +333,13 @@ private fun TimeAtlasApp() {
                         waterEnabled = waterEnabled,
                         hydroEnabled = hydroEnabled,
                         ghslEnabled = ghslEnabled,
+                        ghslYear = ghslYear,
                         languageEnabled = languageEnabled,
                         onTerrainChanged = { terrainEnabled = it },
                         onWaterChanged = { waterEnabled = it },
                         onHydroChanged = { hydroEnabled = it },
                         onGhslChanged = { ghslEnabled = it },
+                        onGhslYearChanged = { ghslYear = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
                     "data" -> DataCatalogScreen()
@@ -518,6 +521,7 @@ private fun MapPanel(
     waterEnabled: Boolean,
     hydroEnabled: Boolean,
     ghslEnabled: Boolean,
+    ghslYear: Int,
     languageEnabled: Boolean,
     onMapReady: (MapLibreMap) -> Unit
 ) {
@@ -548,7 +552,7 @@ private fun MapPanel(
             mapLibreMap = map
             map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                     .target(LatLng(20.0, 0.0)).zoom(1.5).build()
                 styleReady = true
@@ -556,7 +560,7 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, languageEnabled) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, languageEnabled) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
@@ -575,11 +579,13 @@ private fun LayerPage(
     waterEnabled: Boolean,
     hydroEnabled: Boolean,
     ghslEnabled: Boolean,
+    ghslYear: Int,
     languageEnabled: Boolean,
     onTerrainChanged: (Boolean) -> Unit,
     onWaterChanged: (Boolean) -> Unit,
     onHydroChanged: (Boolean) -> Unit,
     onGhslChanged: (Boolean) -> Unit,
+    onGhslYearChanged: (Int) -> Unit,
     onLanguageChanged: (Boolean) -> Unit
 ) {
     Column(
@@ -607,6 +613,24 @@ private fun LayerPage(
         LayerSectionHeader(stringResource(R.string.layer_group_population))
         LayerSwitchCard(stringResource(R.string.layer_ghsl), stringResource(R.string.layer_ghsl_desc),
             stringResource(R.string.layer_status_preview), Icons.Filled.Groups, ghslEnabled, onGhslChanged)
+        var ghslYearMenu by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.layer_ghsl_year), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.layer_ghsl_year_desc), color = Color(0xFF68777A), fontSize = 11.sp)
+            }
+            Box {
+                OutlinedButton(onClick = { ghslYearMenu = true }) { Text(ghslYear.toString()) }
+                DropdownMenu(expanded = ghslYearMenu, onDismissRequest = { ghslYearMenu = false }) {
+                    listOf(1975, 2000, 2010, 2020).forEach { epoch ->
+                        DropdownMenuItem(text = { Text(epoch.toString()) }, onClick = {
+                            onGhslYearChanged(epoch)
+                            ghslYearMenu = false
+                        })
+                    }
+                }
+            }
+        }
         LayerInfoCard(stringResource(R.string.layer_population), stringResource(R.string.layer_population_desc),
             stringResource(R.string.layer_status_point), Icons.Filled.People)
 
