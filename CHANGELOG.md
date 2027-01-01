@@ -1,5 +1,10 @@
 # 更新日志
 
+## 未发布跨产品水文关联开发（2027-01-02）
+- 新增 `scripts/audit_hydrorivers_hybasins_join.py`：逐区将 HydroRIVERS 的 `HYBAS_L12` 与对应 HydroBASINS L12 的 `HYBAS_ID` 精确匹配，输出匹配、空值、未匹配计数和样本。
+- 扩展 HydroRIVERS 九区域工作流：同一矩阵任务下载对应 HydroBASINS 区域 ZIP，执行河段—流域 ID 联查，并把结果加入全球汇总器；真实联查结果待本轮 Actions 完成后写入目录。
+
+
 ## 未发布工程进展（2027-01-02，ADM3+ 父级字段语义校正）
 
 - geoBoundaries 官方 API 文档明确列出标准父级字段：ADM1/ADM2 使用 `ADM0_ID`，ADM2 另有 `ADM1_ID`；文档没有为 ADM3–ADM5 规定同样的标准父级字段。审计器因此将高层级缺少 `ADM{n-1}_ID` 归类为 `parent_linkage_not_documented`，而不是 `parent_field_missing`。
