@@ -15,9 +15,9 @@
       "coverage": "10000 BCE-2023 CE; temporal sampling varies by period",
       "resolution": "5 arc-minutes global gridded reconstruction",
       "value": "total, urban and rural population; population density; land use",
-      "license": "CC BY 4.0 (recheck package license and attribution)",
+      "license": "CC BY 4.0 per OWID snapshot metadata; verify original DOI/package rights statement before redistribution",
       "url": "https://doi.org/10.24416/UU01-AEZZIT",
-      "caveat": "Historical model reconstruction, not census observations. Time steps are not uniformly annual. Keep scenarios, uncertainty, source version and grid resolution visible. Do not silently splice with GHSL or WorldPop."
+      "caveat": "Historical model reconstruction, not census observations. Time steps are not uniformly annual. Keep scenarios, uncertainty, source version and grid resolution visible. Do not silently splice with GHSL or WorldPop. License metadata differs across secondary catalogs; verify the original DOI landing page and package files before bundling or redistributing."
     },
     {
       "id": "worldpop_global2_r2025a",
