@@ -74,4 +74,18 @@
 <string name="elevation_result">Altitude de surface : %1$s m (GLO-90, résolution d’environ 90 m)</string>
 <string name="elevation_error">Données d’altitude indisponibles. Vérifiez la connexion ou réessayez plus tard.</string>
 <string name="elevation_attribution">Données : Copernicus DEM GLO-90 (2021) via l’API Elevation d’Open-Meteo. Le MNS inclut bâtiments et végétation.</string>
+    <string name="era_bce">av. J.-C.</string>
+    <string name="era_ce">apr. J.-C.</string>
+    <string name="year_input_label">Année</string>
+    <string name="year_input_hint">Saisir une année</string>
+    <string name="year_go">Aller</string>
+    <string name="year_invalid">Saisissez une année de 1 à %1$d</string>
+    <string name="era_prehistory">Préhistoire</string>
+    <string name="era_ancient">Antiquité</string>
+    <string name="era_medieval">Moyen Âge</string>
+    <string name="era_early_modern">Époque moderne</string>
+    <string name="era_modern">Période contemporaine</string>
+    <string name="year_bce">%1$d av. J.-C.</string>
+    <string name="year_ce">ap. J.-C. %1$d</string>
+    <string name="history_pending_desc">La chronologie couvre de 10 000 av. J.-C. à 2023 apr. J.-C. Les frontières nationales CShapes ne couvrent actuellement que 1886–2019 ; les territoires anciens et les rasters historiques HYDE ne sont pas encore intégrés.</string>
 </resources>
