@@ -1,0 +1,51 @@
+name: TimeAtlas 数据目录质量检查
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "docs/data-catalog.json"
+      - "docs/data-catalog.schema.json"
+      - "scripts/check_data_catalog.py"
+      - "scripts/test_data_catalog.py"
+      - "scripts/check_locales.py"
+      - "app/src/main/java/cn/timeatlas/app/DataCatalogScreen.kt"
+      - "app/src/main/res/**/strings.xml"
+      - ".github/workflows/data-catalog.yml"
+  pull_request:
+    paths:
+      - "docs/data-catalog.json"
+      - "docs/data-catalog.schema.json"
+      - "scripts/check_data_catalog.py"
+      - "scripts/test_data_catalog.py"
+      - "scripts/check_locales.py"
+      - "app/src/main/java/cn/timeatlas/app/DataCatalogScreen.kt"
+      - "app/src/main/res/**/strings.xml"
+      - ".github/workflows/data-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-catalog-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: 校验目录、测试与多语言资源
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 校验机器可读数据目录
+        run: python scripts/check_data_catalog.py
+      - name: 校验目录回归测试
+        run: python -m unittest discover -s scripts -p 'test_data_catalog.py' -v
+      - name: 校验八种语言资源
+        run: python scripts/check_locales.py
