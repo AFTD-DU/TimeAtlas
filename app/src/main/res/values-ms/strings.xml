@@ -29,8 +29,8 @@
     <string name="timeline_subtitle">Terokai perubahan wilayah dan tamadun mengikut peredaran masa</string>
     <string name="year_bce">%1$d SM</string>
     <string name="year_ce">%1$d M</string>
-    <string name="year_min">3000 SM</string>
-    <string name="year_max">2026 M</string>
+    <string name="year_min">10,000 SM</string>
+    <string name="year_max">2023 M</string>
     <string name="history_pending_title">Data sempadan sejarah sedang dibangunkan</string>
     <string name="history_pending_desc">Garis masa ini masih merupakan pratonton interaksi; perubahan tahun belum mengemas kini sempadan sejarah. Versi akan datang akan memaparkan nama entiti politik, keluasan wilayah, bukti sejarah dan sumber data.</string>
     <string name="ency_title">Atlas geografi dunia</string>
@@ -113,7 +113,7 @@
 <string name="admin_shortcut">Negara / Pentadbiran</string>
 <string name="history_load_button">Muatkan sempadan bagi tahun ini</string>
 <string name="history_loading">Sedang memuatkan sempadan sejarah…</string>
-<string name="history_data_range">Liputan: 1886–2019; memaparkan sempadan negara yang sah pada tarikh dipilih.</string>
+<string name="history_data_range">Julat garis masa: 10,000 SM hingga 2023 M. Sempadan negara CShapes hanya meliputi 1886–2019; raster penduduk sejarah HYDE belum disepadukan.</string>
 <string name="history_attribution">CShapes 2.0 · CC BY-NC-SA 4.0 · Untuk kegunaan bukan komersial sahaja; atribusi dan perkongsian serupa diperlukan.</string>
 <string name="history_no_data">Tiada sempadan sejarah dipulangkan bagi tahun ini. Semak sambungan atau pilih tahun lain.</string>
 <string name="history_selected">Entiti dipilih: %1$s</string>
