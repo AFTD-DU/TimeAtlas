@@ -12,6 +12,42 @@ from pathlib import Path
 BASE = "https://www.geoboundaries.org/api/current/gbOpen"
 UA = "TimeAtlas-AdminCoverageAudit/1.0 (https://github.com/AFTD-DU/TimeAtlas)"
 
+# Global ISO-3 groups diversify QA samples; they do not define data coverage.
+REGION_ISO3 = {
+ '非洲': set('DZA AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COD COG CIV DJI EGY GNQ ERI SWZ ETH GAB GMB GHA GIN GNB KEN LSO LBR LBY MDG MWI MLI MRT MUS MAR MOZ NAM NER NGA RWA STP SEN SYC SLE SOM ZAF SSD SDN TZA TGO TUN UGA ZMB ZWE'.split()),
+ '亚洲': set('AFG ARM AZE BHR BGD BTN BRN KHM CHN CYP GEO IND IDN IRN IRQ ISR JPN JOR KAZ KWT KGZ LAO LBN MYS MDV MNG MMR NPL PRK OMN PAK PSE PHL QAT SAU SGP KOR LKA SYR TWN TJK THA TLS TUR TKM ARE UZB VNM YEM'.split()),
+ '欧洲': set('ALB AND AUT BLR BEL BIH BGR HRV CZE DNK EST FIN FRA DEU GRC HUN ISL IRL ITA LVA LIE LTU LUX MLT MDA MCO MNE NLD MKD NOR POL PRT ROU RUS SMR SRB SVK SVN ESP SWE CHE UKR GBR VAT'.split()),
+ '北美洲': set('ATG BHS BRB BLZ CAN CRI CUB DMA DOM SLV GRD GTM HTI HND JAM MEX NIC PAN KNA LCA VCT TTO USA'.split()),
+ '南美洲': set('ARG BOL BRA CHL COL ECU GUY PRY PER SUR URY VEN'.split()),
+ '大洋洲': set('AUS FJI KIR MHL FSM NRU NZL PLW PNG WSM SLB TON TUV VUT'.split()),
+}
+
+def continent_for_iso(iso3):
+    code = str(iso3 or '').strip().upper()
+    return next((region for region, codes in REGION_ISO3.items() if code in codes), '其他/未分类')
+
+def select_stratified_samples(records, sample_per_region=1):
+    selected = []
+    for level in (3, 4, 5):
+        best_by_iso = {}
+        for record in records:
+            if record.get('level') != level or not record.get('geojson_url'):
+                continue
+            code = record.get('iso3', '')
+            old = best_by_iso.get(code)
+            rank = (record.get('adm_unit_count', 0), record.get('boundary_id', ''))
+            old_rank = (old.get('adm_unit_count', 0), old.get('boundary_id', '')) if old else None
+            if old is None or rank > old_rank:
+                best_by_iso[code] = record
+        buckets = {}
+        for record in best_by_iso.values():
+            buckets.setdefault(record.get('region') or continent_for_iso(record.get('iso3')), []).append(record)
+        for region in sorted(buckets):
+            ordered = sorted(buckets[region], key=lambda r: (-r.get('adm_unit_count', 0), r.get('iso3', ''), r.get('boundary_id', '')))
+            selected.extend(ordered[:sample_per_region])
+    return selected
+
+
 
 def fetch_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
@@ -312,6 +348,7 @@ def main():
     parser.add_argument("--output-dir", default="reports")
     parser.add_argument("--deep", action="store_true")
     parser.add_argument("--limit", type=int, default=0, help="Maximum deep-download checks per level; metadata coverage always includes all records")
+    parser.add_argument("--sample-per-region", type=int, default=0, help="Deep-check largest countries per world region and ADM level; 0 disables stratified sampling")
     args = parser.parse_args()
     records, errors = [], []
     country_names = {}
@@ -343,7 +380,7 @@ def main():
                     count = 0
                 records.append({
                     "iso3": iso, "name": str(item.get("boundaryName") or iso),
-                    "level": level, "adm_unit_count": count,
+                    "region": continent_for_iso(iso), "level": level, "adm_unit_count": count,
                     "year": str(item.get("boundaryYearRepresented") or item.get("boundaryYear") or ""),
                     "license": str(item.get("boundaryLicense") or item.get("licenseDetail") or ""),
                     "source": str(item.get("boundarySource") or ""),
@@ -355,10 +392,13 @@ def main():
         except Exception as exc:
             errors.append({"level": level, "error": f"{type(exc).__name__}: {exc}"})
     if args.deep:
-        selected = []
-        for level in (3, 4, 5):
-            group = [r for r in records if r["level"] == level]
-            selected.extend(group[:args.limit] if args.limit > 0 else group)
+        if args.sample_per_region > 0:
+            selected = select_stratified_samples(records, args.sample_per_region)
+        else:
+            selected = []
+            for level in (3, 4, 5):
+                group = [r for r in records if r["level"] == level]
+                selected.extend(group[:args.limit] if args.limit > 0 else group)
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(deep_check, selected))
         result_by_key = {}
@@ -379,7 +419,7 @@ def main():
             missing_by_level[str(level)] = sorted(set(country_codes) - present)
     diagnostics = metadata_diagnostics(records)
     report = {"generated_at": datetime.now(timezone.utc).isoformat(),
-              "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit,
+              "source": BASE, "deep_audit": args.deep, "limit_per_level": args.limit, "sample_per_region": args.sample_per_region,
               "audit_status": "complete" if all(endpoint_status.values()) and not errors else "partial",
               "endpoint_status": endpoint_status,
               "country_codes": country_codes, "country_names": country_names,
