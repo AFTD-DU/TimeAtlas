@@ -114,7 +114,8 @@
       "value": "state and dependent-territory boundaries",
       "license": "CC BY-NC-SA 4.0",
       "url": "https://icr.ethz.ch/data/cshapes/",
-      "caveat": "Already used by HistoricalTimeline.kt; does not cover ancient dynasties or empires."
+      "caveat": "CShapes 2.0 includes independent states and dependencies with distinct political status codes; it is not an actual-control dataset or an ancient polity atlas. Android queries the dataset through the ldproxy demonstration OGC API, which is an access endpoint rather than the data producer and has no production availability guarantee. Map feature identity/name fields are fid/statename. License CC BY-NC-SA 4.0.",
+      "integration": "HistoricalTimeline.kt requests a dated boundary snapshot for 1886-2019 from https://demo.ldproxy.net/cshapes using datetime=YYYY-01-01; AdminBoundaryMap uses fid for feature identity and statename for display. Endpoint availability is separate from the ETH Zurich dataset provenance."
     },
     {
       "id": "copernicus_dem_glo90",
