@@ -14,7 +14,7 @@ REGION_NAMES = {
 
 def summarize(input_dir):
     root = Path(input_dir)
-    statuses, audits = {}, {}
+    statuses, audits, joins = {}, {}, {}
     for path in root.glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -27,10 +27,12 @@ def summarize(input_dir):
             statuses[code] = data
         elif path.name.endswith("-features.json"):
             audits[code] = data
+        elif path.name.endswith("-basins-join.json"):
+            joins[code] = data
 
     regions = []
     for code in EXPECTED_REGIONS:
-        status, audit = statuses.get(code, {}), audits.get(code, {})
+        status, audit, join = statuses.get(code, {}), audits.get(code, {}), joins.get(code, {})
         layers = audit.get("layers", [])
         regions.append({
             "code": code, "name": REGION_NAMES[code],
@@ -45,6 +47,12 @@ def summarize(input_dir):
             "downstream_links_nonzero": sum(x.get("downstream_links_nonzero", 0) for x in layers),
             "downstream_links_resolving_inside_region": sum(x.get("downstream_links_resolving_inside_region", 0) for x in layers),
             "downstream_links_not_in_regional_file": sum(x.get("downstream_links_not_in_regional_file", 0) for x in layers),
+            "basin_join_valid": join.get("valid"),
+            "basin_feature_count": join.get("basin_feature_count"),
+            "river_features_joined": join.get("river_feature_count"),
+            "basin_join_matched": join.get("matched_hybas_l12_references", 0),
+            "basin_join_unmatched": join.get("unmatched_hybas_l12_references", 0),
+            "basin_join_null": join.get("null_hybas_l12_references", 0),
             "errors": audit.get("errors", []),
         })
     downloaded = sum(x["download_status"] == "downloaded" for x in regions)
@@ -60,6 +68,10 @@ def summarize(input_dir):
         "downstream_links_total": sum(x["downstream_links_nonzero"] for x in regions),
         "downstream_links_local_total": sum(x["downstream_links_resolving_inside_region"] for x in regions),
         "downstream_links_outside_region_total": sum(x["downstream_links_not_in_regional_file"] for x in regions),
+        "basin_join_valid_region_count": sum(x["basin_join_valid"] is True for x in regions),
+        "basin_join_matched_total": sum(x["basin_join_matched"] for x in regions),
+        "basin_join_unmatched_total": sum(x["basin_join_unmatched"] for x in regions),
+        "basin_join_null_total": sum(x["basin_join_null"] for x in regions),
         "regions": regions,
         "limitations": [
             "HydroRIVERS source product is global but the nine regional archives are audited independently.",
@@ -82,11 +94,13 @@ def render(report):
         f"- 非零下游引用：{report['downstream_links_total']:,}",
         f"- 区域内可解析：{report['downstream_links_local_total']:,}",
         f"- 区域文件内未解析：{report['downstream_links_outside_region_total']:,}（可能属于其他区域）",
-        "", "| 区域 | 下载 | 质量通过 | 记录数 | 无效几何 | 非线几何 | 区域内未解析下游引用 |",
-        "|---|---|---|---:|---:|---:|---:|",
+        f"- HYBAS_L12 ↔ HYBAS_ID 分区联查通过区域：{report['basin_join_valid_region_count']}/9",
+        f"- 流域关联匹配：{report['basin_join_matched_total']:,}；未匹配：{report['basin_join_unmatched_total']:,}；空值：{report['basin_join_null_total']:,}",
+        "", "| 区域 | 下载 | 河段质量 | 记录数 | 无效几何 | 非线几何 | 下游未解析 | 流域关联未匹配 |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
     ]
     for x in report["regions"]:
-        lines.append(f"| {x['name']} ({x['code']}) | {x['download_status']} | {x['valid']} | {x['record_count']:,} | {x['invalid_geometries']:,} | {x['non_line_geometries']:,} | {x['downstream_links_not_in_regional_file']:,} |")
+        lines.append(f"| {x['name']} ({x['code']}) | {x['download_status']} | {x['valid']} | {x['record_count']:,} | {x['invalid_geometries']:,} | {x['non_line_geometries']:,} | {x['downstream_links_not_in_regional_file']:,} | {x['basin_join_unmatched']:,} |")
     lines += ["", "## 使用限制", ""] + [f"- {x}" for x in report["limitations"]]
     return "\n".join(lines) + "\n"
 
