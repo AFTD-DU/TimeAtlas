@@ -1,4 +1,4 @@
-## 未发布工程进展（2027-01-01，HydroRIVERS 全要素检查）
+## 未发布工程进展（2027-01-01，GHSL XYZ 栅格瓦片原型）\n- 新增 `scripts/build_ghsl_xyz_tiles.py`：从官方 2020 年 1 km GHS-POP GeoTIFF 生成 EPSG:3857 XYZ PNG 预览瓦片，默认缩放级别 0—4，并输出构建元数据报告。\n- 新增不依赖 Rasterio/NumPy/Pillow 的离线单元测试，覆盖 XYZ 边界、瓦片范围校验、透明 NoData/零值、颜色映射和瓦片数量。\n- GHSL 独立 Actions 工作流扩展为下载/验证样本后生成瓦片 ZIP Artifact；Android CI 同步运行新脚本语法和离线测试。\n- 瓦片使用平均重采样，仅用于低缩放级别视觉预览；不是聚合人口总量或人口密度。当前尚未证明真实工作流成功、尚未托管瓦片服务，也未接入 Android。\n\n## 未发布工程进展（2027-01-01，HydroRIVERS 全要素检查）
 - 新增 `scripts/validate_hydrosheds_features.py`，使用 Fiona + Shapely 对官方欧洲区域 HydroRIVERS 数据执行要素级审计；新增不依赖本机 GIS 库的 mock 回归测试。
 - GitHub Actions 全量遍历 938,544 条记录：`HYRIV_ID` 唯一且无空值；938,544 条几何均为有效 LineString；空几何、无效几何和非线几何均为 0。
 - 914,359 条非零 `NEXT_DOWN` 下游引用全部在欧洲区域数据中解析成功；`HYRIV_ID`、`NEXT_DOWN`、`HYBAS_L12` 字段齐全。

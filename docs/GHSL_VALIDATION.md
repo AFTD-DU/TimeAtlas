@@ -53,3 +53,25 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 - [x] 修正解析器对 EPSG:4326 文件名 `3ss` / `30ss` 的识别，区分米与角秒单位。
 - [x] 官方 1 km / 2020 GeoTIFF 样本已下载并完成 SHA-256、CRS、尺寸、分辨率、NoData 与抽样像元检查。文件 283,202,782 bytes；SHA-256 `e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`；ESRI:54009、36082×18000、Float64、1000 m、NoData=-200；512×512 最近邻抽样有 62,240 个有效像元，样本值范围 0—14,823.84375。
 - 当前仅验证一个时期/分辨率的单个文件和抽样窗口；其他 47 个对象、全量像元质量、行政区汇总一致性与 Android 图层仍待完成。
+
+
+## XYZ PNG 瓦片预览原型（开发中）
+
+新增 `scripts/build_ghsl_xyz_tiles.py`，将已验证的官方 2020 年 1 km / EPSG:54009 GeoTIFF 生成 EPSG:3857、256×256 PNG、XYZ 目录结构的低缩放级别预览瓦片。默认 zoom 0—4，共 341 个理论瓦片；无有效人口像元的瓦片不写出。脚本同时生成 JSON 报告，记录源数据语义、缩放范围、瓦片数量、重采样方式、颜色分级和限制。
+
+运行示例：
+
+```bash
+python -m pip install rasterio numpy pillow
+python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
+```
+
+实现约束：
+- 输入限定为单波段、1 km、EPSG:54009 且声明 NoData 的 GHS-POP 样本。
+- 使用平均重采样生成低缩放级别视觉预览；每个输出像元表示源 1 km 人口计数的视觉平均值，不是该瓦片像元覆盖范围内的总人口，也不是人口密度。
+- 源零值与 NoData 在 PNG 中均透明；因此透明像元不能反推为“人口为零”，必须结合源栅格/NoData 语义。
+- 颜色映射采用源 1 km 像元人口计数的对数分级，仅为视觉编码，不改变源数据值。
+- 独立 GHSL Actions 工作流会在下载并验证真实样本后构建 zoom 0—4 瓦片并上传 ZIP Artifact；Android 主 CI 只运行纯离线测试，不安装 GIS/图像依赖。
+- Artifact 构建成功仍不代表已建立在线瓦片服务器、全球全部时期瓦片、完整像元质量审计或 Android 地图集成。不得把预览瓦片当作分析级数据。
+
+状态：脚本、离线测试和 CI 工作流已提交；真实瓦片生成结果需以最新 GHSL Actions 运行和 Artifact 为准。
