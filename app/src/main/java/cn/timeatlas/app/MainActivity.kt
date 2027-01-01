@@ -97,6 +97,7 @@ private fun TimeAtlasApp() {
 
     fun locate(place: PlaceResult) {
         selected = place
+        elevationText = ""
         map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.latitude, place.longitude), 6.0), 900)
         results = emptyList()
         message = context.getString(R.string.located, place.name)
