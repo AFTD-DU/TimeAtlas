@@ -50,3 +50,16 @@
 - 已完成：首页品牌栏、图标化底部导航、导航选中态、搜索框样式、地图画布圆角第一轮统一。
 - 开发中：图层、时间轴、百科、行政区详情和设置页的统一组件化与视觉整理。
 - 待验证：Android 构建、实机截图、字体缩放、横屏/平板布局、对比度与触控目标。
+
+
+## 自适应界面与图层页（2027-01-01）
+
+- Android 官方建议根据窗口宽度类别和设备姿态调整导航：紧凑窗口保留底部导航，展开窗口使用 Navigation Rail 或导航套件，并在需要时采用列表-详情双栏。
+- 参考：[Compose Material 3 Adaptive](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive)、[Android 自适应应用入门](https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps)。
+- TimeAtlas 当前仍以手机竖屏为主要目标，本轮先完善图层页的信息分组和状态可见性，不急于引入新依赖；后续在确认 Compose BOM/Adaptive 版本兼容后再做导航栏/rail 自适应。
+
+### 图层页视觉改造
+- 图层按基础底图、自然地理、人口专题、人文与历史分组。
+- 卡片统一图标容器、圆角、间距、说明和状态标签。
+- 明确区分已启用、可开启、预览数据、点位查询、参考图层和建设中，避免把尚未上线的专题误认为已接入。
+- 八种语言新增分组标题和状态标签。
