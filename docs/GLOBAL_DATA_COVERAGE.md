@@ -25,7 +25,7 @@
 
 ## HydroRIVERS 全球覆盖状态
 
-已新增 `.github/workflows/hydrorivers-global.yml`，按官方九区域代码 af/ar/as/au/eu/gr/na/sa/si 下载 HydroRIVERS v1 区域文件，并分别执行 Shapefile 结构、ID、几何和区域内下游引用检查。汇总器生成统一区域矩阵。首轮 Actions 尚在执行，暂不报告全球覆盖率或质量通过结论。官方技术文档说明 HydroRIVERS 同时提供全球文件和区域文件，区域代码包括上述九区。[HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf#page=4)。
+已完成 `.github/workflows/hydrorivers-global.yml` 九区域真实下载和审计：9/9 区域通过，合计 8,477,883 条河段，0 个无效几何、0 个非线几何；8,321,721 条非零 NEXT_DOWN 引用全部区域内解析。汇总报告：[Actions run 53168971083](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168971083)，Artifact `TimeAtlas-HydroRIVERS-global-summary`。官方技术文档说明 HydroRIVERS 同时提供全球文件和区域文件，区域代码包括上述九区。[HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf#page=4)。
 
 ## HydroRIVERS 九区域真实审计结果
 
