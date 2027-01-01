@@ -96,6 +96,8 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - HydroRIVERS 技术文档 v1.0 第 7 页 4.1 节再次说明可用于商业/非商业用途，并引用 HydroSHEDS License Agreement。该许可的完整文本可在官方 [HydroSHEDS Technical Documentation v1.4（Appendix A）](https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4.pdf) 中核验。
 - 网站 [Terms of Use](https://www.hydrosheds.org/terms-of-use) 第 16—18 行说明各数据产品适用各自产品页和技术文档中的专门许可；网站材料通用限制不能直接替代数据产品许可。
 - Appendix A 第 2.1.1 条允许为集成到衍生作品而使用、复制和展示 Licensed Materials；第 2.1.2 条允许将嵌入 Derivative Works 的材料分发给 End Users，但必须附带至少同等保护的 End User License Agreement，且不得作为 stand-alone product 分发；第 2.1.3 条要求 EULA 包含反向工程/拆解限制，并以保护机密信息同等程度防止未经授权复制或分发；第 2.2 条要求遵守 Exhibit B 署名。
+- Exhibit B 要求在交付给 End User 的产品文档或元数据中，以合理醒目的方式展示指定版权声明：产品包含 HydroSHEDS v1 数据库，© World Wildlife Fund, Inc. (2006–2022)，经许可使用；WWF 未评估 TimeAtlas 对数据所作的修改与整合，因此不对其准确性、完整性、时效性或适用性作保证。声明还要求列明相关第三方权利方与科学引用，完整原文见官方 PDF。
+- 协议第 10.7 条另要求 Licensee 保存至少两年的活动记录，并允许 WWF 或其指定方审计相关记录；协议还包含赔偿、责任限制、终止和适用法律条款。这些义务意味着公开分发前应由项目维护方审查自身是否能够承担，而不能仅在地图角落增加一个 attribution 字样就视为合规。
 - 许可文本已取得并审阅，但 TimeAtlas 还没有符合要求的终端用户许可协议（EULA）、防止未经授权复制/分发的措施和完整归属展示。因此暂不将 MVT 推送到公开 gh-pages，不作为独立瓦片产品分发；仅保留限期 30 天的 CI Artifact 用于工程验证。后续可考虑联系 WWF/HydroSHEDS 确认云端瓦片服务是否满足许可，或实现经审查的 EULA 与访问控制。
 
 ## MVT 真实构建报告
