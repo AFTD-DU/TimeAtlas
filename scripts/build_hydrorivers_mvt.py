@@ -57,12 +57,11 @@ def _tile_index_y(y, zoom):
 
 def tile_range_for_mercator_bounds(bounds, zoom):
     min_x, min_y, max_x, max_y = bounds
-    return (
-        _tile_index_x(min_x, zoom),
-        _tile_index_y(max_y, zoom),
-        _tile_index_x(max_x, zoom),
-        _tile_index_y(min_y, zoom),
-    )
+    x0 = _tile_index_x(min_x, zoom)
+    y0 = _tile_index_y(max_y, zoom)
+    x1 = x0 if max_x == min_x else _tile_index_x(math.nextafter(max_x, -math.inf), zoom)
+    y1 = y0 if max_y == min_y else _tile_index_y(math.nextafter(min_y, math.inf), zoom)
+    return x0, y0, x1, y1
 
 
 def clean_properties(properties):
