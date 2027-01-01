@@ -14,10 +14,10 @@
 ## 近期工程进展（2027-01-01）
 
 - GHSL 2020 / 1 km 预览瓦片已由独立 GitHub Actions 成功构建并发布至 `gh-pages` 分支；仅为单年份、单分辨率的低缩放视觉预览，不是完整历史人口热力图。
-- Android 端已加入 GHSL 图层开关与 RasterSource。首次构建暴露的 Kotlin 参数调用和 MapLibre TileSet 属性兼容问题已在提交 `f6b3b51` 修复，修复后的 CI 仍待验证。
+- Android 端已加入 GHSL 图层开关与 RasterSource；相关 Kotlin / MapLibre API 编译修复已通过后续 Android CI。GHSL 目前仍是 2020 / 1 km 低缩放预览，实机渲染待验收。
 - 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
-- 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换，当前构建待验证。
-- 当前没有因本次界面调整发布新版本；云端 Debug 构建通过后仍需实机检查地图渲染、触控和不同屏幕尺寸。
+- 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
+- 最新提交 `12b3cbe5` 的 Android CI（run `53157623941`）成功，APK Artifact 约 32.98 MB；仍需实机检查地图渲染、触控和不同屏幕尺寸。
 
 ## 项目简介
 
@@ -145,7 +145,15 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - 已加入官方 1 km / 2020 样本下载与验证步骤，并新增 XYZ PNG 低缩放级别（0—4）瓦片原型生成流水线；采用平均重采样用于视觉预览，瓦片像元不是人口总量或人口密度。真实工作流已成功构建并上传瓦片 Artifact（178 张有效瓦片）；尚未托管在线服务或接入 Android。
 
 ### HydroSHEDS 真实数据验证
-- 已从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP 并完成全要素检查：938,544 条河段 ID 唯一、几何有效，914,359 条非零下游引用均解析成功；SHA-256 已记录。完整水文拓扑与 Android 图层仍待完成。
+- 已从官方来源下载 HydroRIVERS 欧洲区域 Shapefile ZIP 并完成全要素检查：938,544 条河段 ID 唯一、几何有效，914,359 条非零下游引用均解析成功；SHA-256 已记录。
+- 最新 MVT 工作流 run `53157624002` 成功：欧洲中部 bbox（-5,42,25,60）、z3—z5 生成 20 张 PBF 瓦片；读取范围内 179,133 条源河段，跨瓦片/级别共形成 538,978 个要素实例；20/20 瓦片解码通过，解码得到 534,382 个要素实例。Artifact 约 15.96 MB，保留 7 项原始属性。
+- MVT 仍是区域原型；未发布到 gh-pages，未接入 Android。HydroRIVERS 产品页允许商业使用，但具体再分发限制仍需结合技术文档所指向的正式 License Agreement 核对，当前不公开托管衍生瓦片。
+
+## 最新自动化构建
+
+- Android CI：[`53157623941`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157623941) — 成功，Debug APK Artifact 已上传。
+- HydroRIVERS MVT：[`53157624002`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53157624002) — 成功，20 张真实数据瓦片均通过解码抽样。
+- 两个工作流对应提交：`12b3cbe5fb555de59aabb7da47a5570e6ef917f5`。
 
 ## 后续开发计划
 
