@@ -79,6 +79,8 @@ private fun TimeAtlasApp() {
     var waterEnabled by remember { mutableStateOf(true) }
     var climateText by remember { mutableStateOf("") }
     var climateLoading by remember { mutableStateOf(false) }
+    var elevationText by remember { mutableStateOf("") }
+    var elevationLoading by remember { mutableStateOf(false) }
     var populationText by remember { mutableStateOf("") }
     var populationLoading by remember { mutableStateOf(false) }
     var populationYear by remember { mutableIntStateOf(2025) }
@@ -215,6 +217,24 @@ private fun TimeAtlasApp() {
                                             }
                                             if (populationText.isNotBlank()) Text(populationText, color = Ink, fontSize = 11.sp)
                                             Text(stringResource(R.string.population_point_disclaimer), color = Color.Gray, fontSize = 10.sp)
+
+                                            Button(modifier = Modifier.fillMaxWidth(), enabled = !elevationLoading, onClick = {
+                                                val place = selected ?: return@Button
+                                                scope.launch {
+                                                    elevationLoading = true
+                                                    elevationText = ""
+                                                    try {
+                                                        val metres = fetchCopernicusElevation(place.latitude, place.longitude)
+                                                        elevationText = context.getString(R.string.elevation_result, String.format(Locale.getDefault(), "%,.1f", metres))
+                                                    } catch (_: Exception) {
+                                                        elevationText = context.getString(R.string.elevation_error)
+                                                    } finally { elevationLoading = false }
+                                                }
+                                            }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)) {
+                                                Text(if (elevationLoading) stringResource(R.string.elevation_loading) else stringResource(R.string.elevation_button), fontSize = 11.sp)
+                                            }
+                                            if (elevationText.isNotBlank()) Text(elevationText, color = Ink, fontSize = 11.sp)
+                                            Text(stringResource(R.string.elevation_attribution), color = Color.Gray, fontSize = 10.sp)
                                         }
                                         Spacer(Modifier.height(5.dp))
                                         Button(enabled = !climateLoading, onClick = {
