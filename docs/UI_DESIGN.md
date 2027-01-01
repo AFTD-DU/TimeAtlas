@@ -56,10 +56,13 @@
 
 - Android 官方建议根据窗口宽度类别和设备姿态调整导航：紧凑窗口保留底部导航，展开窗口使用 Navigation Rail 或导航套件，并在需要时采用列表-详情双栏。
 - 参考：[Compose Material 3 Adaptive](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive)、[Android 自适应应用入门](https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps)。
-- TimeAtlas 当前仍以手机竖屏为主要目标，本轮先完善图层页的信息分组和状态可见性，不急于引入新依赖；后续在确认 Compose BOM/Adaptive 版本兼容后再做导航栏/rail 自适应。
+- TimeAtlas 采用不新增依赖的基础自适应策略：窗口宽度达到 600 dp 时使用 NavigationRail，较窄窗口保留底部 NavigationBar；后续再评估完整 Material 3 Adaptive NavigationSuite。
 
 ### 图层页视觉改造
 - 图层按基础底图、自然地理、人口专题、人文与历史分组。
 - 卡片统一图标容器、圆角、间距、说明和状态标签。
 - 明确区分已启用、可开启、预览数据、点位查询、参考图层和建设中，避免把尚未上线的专题误认为已接入。
 - 八种语言新增分组标题和状态标签。
+
+
+当前已实现：按 `LocalConfiguration.screenWidthDp >= 600` 在底部导航和 NavigationRail 之间切换。该阈值为基础适配策略，仍需平板、横屏和分屏实机验证。
