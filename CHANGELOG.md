@@ -320,3 +320,15 @@
 - 接入 MapLibre 在线地图。
 - 建立中文地图、图层、时间轴、百科页面框架。
 - 配置 GitHub Actions 自动构建 Debug APK。
+
+
+## 0.9.2 开发迭代补充（2027-01-01）
+
+### 验证
+- 修复 XYZ MVT 瓦片边界浮点精度回归：使用相对瓦片跨度的 epsilon，避免世界坐标尺度下 `nextafter` 无法改变减法结果的问题。
+- HydroRIVERS 欧洲中部真实数据 MVT 构建通过：z3—z5 共 20 张 PBF；范围内读取 179,133 条河段，生成 538,978 个跨瓦片/级别要素实例；20 张瓦片全部成功解码。
+- Android Debug APK 最新 CI 构建成功，Artifact 已上传；本次无应用版本号变更。
+
+### 限制
+- HydroRIVERS 仅完成区域瓦片生成与解码验证，尚未托管、接入 Android 或完成点击属性查询。
+- HydroRIVERS 许可页面允许商业使用，但再分发约束引用了单独 License Agreement；在获得并核对完整条款前不公开镜像衍生瓦片。
