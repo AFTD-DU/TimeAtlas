@@ -47,6 +47,8 @@ jobs:
         run: python -m unittest discover -s scripts -p 'test_validate_ghsl_geotiff.py' -v
       - name: 下载并验证官方 1 km 样本
         run: python scripts/validate_ghsl_geotiff.py --scan-all --output ghsl-sample-validation.json
+      - name: 下载并全像元验证 1975 年历史估算样本
+        run: python scripts/validate_ghsl_geotiff.py --epoch 1975 --file ghsl-sample-1975.tif --output ghsl-1975-validation.json --scan-all
       - name: 构建 2020 年低缩放级别 XYZ PNG 瓦片原型
         run: python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
       - name: 打包瓦片预览
@@ -68,6 +70,7 @@ jobs:
           path: |
             ghsl-inventory.json
             ghsl-sample-validation.json
+            ghsl-1975-validation.json
             ghsl-tile-build.json
             ghsl-xyz-preview.zip
           if-no-files-found: warn
