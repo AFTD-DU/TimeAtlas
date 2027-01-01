@@ -28,6 +28,12 @@
 - 无重叠子级仅代表空间关系未匹配，不能直接断定源数据错误；需要检查跨海岛屿、边界版本、数据覆盖和几何差异。
 - 最新报告：https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168123523。
 
+
+### HydroRIVERS 全球区域审计
+- 新增九区域并行工作流，按官方区域代码 af、ar、as、au、eu、gr、na、sa、si 下载 HydroRIVERS v1 区域 ZIP。
+- 每个区域检查 ZIP/SHP 结构、HYRIV_ID 唯一性、几何有效性、线几何类型和 NEXT_DOWN 区域内引用；下载失败单独记录。
+- 汇总器将区域内未解析的下游引用标记为可能的跨区引用，不直接判为全球拓扑断裂。首次运行结果待 Actions 完成。
+
 ## 产品目标
 
 ### 全球数据覆盖矩阵
