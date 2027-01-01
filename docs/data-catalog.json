@@ -134,7 +134,8 @@
         "coordinate_boundary_tolerance_degrees": 0.001,
         "source_coordinates_modified": false,
         "cross_region_topology_audited": false,
-        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168195201"
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561",
+        "summary_artifact": "TimeAtlas-HydroBASINS-global-summary"
       }
     },
     {
