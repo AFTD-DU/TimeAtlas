@@ -45,8 +45,21 @@ class DeepCheckTests(unittest.TestCase):
             {"type": "FeatureCollection", "features": [{"properties": {"shapeID": "parent-1"}}]},
         ]
         result = audit.deep_check(self.record())
-        self.assertEqual(result["deep_status"], "parent_field_missing")
+        self.assertEqual(result["deep_status"], "parent_linkage_not_documented")
         self.assertEqual(result["parent_ids_matching_parent_layer"], 0)
+
+    @patch.object(audit, "fetch_json")
+    def test_parent_layer_404_is_unavailable_not_generic_error(self, fetch):
+        import urllib.error
+        fetch.side_effect = [
+            {"type": "FeatureCollection", "features": [
+                {"properties": {"ADM2_ID": "parent-1"}}
+            ]},
+            urllib.error.HTTPError("https://example.test/parent", 404, "Not Found", {}, None),
+        ]
+        result = audit.deep_check(self.record())
+        self.assertEqual(result["deep_status"], "parent_layer_unavailable")
+        self.assertIn("404", result["deep_error"])
 
     @patch.object(audit, "fetch_json")
     def test_malformed_child_geojson_is_error(self, fetch):
