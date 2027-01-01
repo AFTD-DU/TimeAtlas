@@ -24,6 +24,15 @@ ATTRIBUTE_DEFINITIONS = {
     "ORD_STRA": {"description": "Strahler stream order", "unit": None},
     "DIS_AV_CMS": {"description": "Long-term average discharge estimate (1971-2000)", "unit": "m3/s"},
 }
+ATTRIBUTE_DEFINITIONS = {
+    "HYRIV_ID": {"description": "Unique source identifier for a river reach", "unit": None},
+    "NEXT_DOWN": {"description": "HYRIV_ID of the next downstream reach; 0 means no downstream connection", "unit": None},
+    "HYBAS_L12": {"description": "HydroBASINS level-12 sub-basin identifier containing this reach", "unit": None},
+    "LENGTH_KM": {"description": "Length of this river reach", "unit": "km"},
+    "CATCH_SKM": {"description": "Catchment area contributing directly to this reach", "unit": "km2"},
+    "ORD_STRA": {"description": "Strahler stream order", "unit": None},
+    "DIS_AV_CMS": {"description": "Long-term average discharge estimate (1971-2000)", "unit": "m3/s"},
+}
 
 
 def lonlat_to_tile(lon, lat, zoom):
@@ -198,7 +207,7 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
                     {"name": LAYER_NAME, "features": features},
                     default_options={"quantize_bounds": bounds, "extents": EXTENT},
                 )
-                target = output / str(zoom) / str(tile_x) / f"{tile_y}.pbf"
+                # Quantization can collapse very short lines to zero-length paths.\n                # Count the actual encoded features separately from pre-encode inputs.\n                decoded_layer = mapbox_vector_tile.decode(payload).get(LAYER_NAME, {})\n                total_encoded_tile_features += len(decoded_layer.get("features", []))\n                target = output / str(zoom) / str(tile_x) / f"{tile_y}.pbf"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(payload)
                 total_tiles += 1
