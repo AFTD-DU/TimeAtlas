@@ -141,4 +141,15 @@
     <string name="layer_ghsl">Populasi sejarah GHSL (pratonton 2020)</string>
     <string name="layer_ghsl_desc">Sampel JRC GHS-POP R2023A · 1 km · pratonton visual pada zum rendah sahaja. Nilai ialah purata bilangan penduduk piksel sumber, bukan kepadatan penduduk atau jumlah wilayah.</string>
     <string name="ghsl_attribution">Data: JRC GHSL GHS-POP R2023A (2020, 1 km) · CC BY 4.0. Pratonton sampel, zum 0–4 sahaja.</string>
+    <string name="layer_group_basemap">Peta asas</string>
+    <string name="layer_group_nature">Geografi fizikal</string>
+    <string name="layer_group_population">Penduduk</string>
+    <string name="layer_group_human">Masyarakat &amp; sejarah</string>
+    <string name="layer_status_base">Lapisan asas</string>
+    <string name="layer_status_on">Diaktifkan</string>
+    <string name="layer_status_available">Tersedia</string>
+    <string name="layer_status_preview">Data pratonton</string>
+    <string name="layer_status_point">Pertanyaan titik</string>
+    <string name="layer_status_planned">Dalam pembangunan</string>
+    <string name="layer_status_reference">Lapisan rujukan</string>
 </resources>
