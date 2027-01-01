@@ -127,4 +127,7 @@
 <string name="catalog_not_measured">측정 안 됨</string>
 <string name="catalog_not_available">제공되지 않음</string>
 <string name="catalog_open_source">공식 출처 열기</string>
+<string name="catalog_license_text">라이선스 세부 정보: %1$s</string>
+<string name="catalog_access_mode">접근 방식: %1$s</string>
+<string name="catalog_checksum_state">체크섬 상태: %1$s</string>
 </resources>
