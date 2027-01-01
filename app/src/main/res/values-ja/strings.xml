@@ -91,4 +91,15 @@
     <string name="layer_ghsl">GHSL 歴史人口（2020年プレビュー）</string>
     <string name="layer_ghsl_desc">JRC GHS-POP R2023A・1 kmサンプル・低ズーム時の視覚プレビューのみ。値は元ピクセルの人口数の平均であり、人口密度や地域合計ではありません。</string>
     <string name="ghsl_attribution">データ：JRC GHSL GHS-POP R2023A（2020年、1 km）・CC BY 4.0。サンプルプレビュー、ズーム0～4のみ。</string>
+    <string name="layer_group_basemap">ベースマップ</string>
+    <string name="layer_group_nature">自然地理</string>
+    <string name="layer_group_population">人口</string>
+    <string name="layer_group_human">人文・歴史</string>
+    <string name="layer_status_base">ベースレイヤー</string>
+    <string name="layer_status_on">有効</string>
+    <string name="layer_status_available">利用可能</string>
+    <string name="layer_status_preview">プレビュー データ</string>
+    <string name="layer_status_point">地点照会</string>
+    <string name="layer_status_planned">開発中</string>
+    <string name="layer_status_reference">参照レイヤー</string>
 </resources>
