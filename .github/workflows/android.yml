@@ -27,7 +27,8 @@ jobs:
       - name: 检查八种语言资源与审计脚本语法
         run: |
           python scripts/check_locales.py
-          python -m py_compile scripts/audit_admin_coverage.py scripts/test_admin_coverage.py
+          python scripts/check_data_catalog.py
+          python -m py_compile scripts/audit_admin_coverage.py scripts/test_admin_coverage.py scripts/check_data_catalog.py
           python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: 配置 Java 17
         uses: actions/setup-java@v4
