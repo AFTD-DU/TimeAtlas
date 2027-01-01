@@ -12,7 +12,7 @@ class GhslS3InventoryTests(unittest.TestCase):
         self.assertEqual(item["version"], "V1_0")
 
     def test_classifies_wgs84_arcsecond_key(self):
-        item = classify_key("GHS_POP_E2030_GLOBE_R2023A_4326_30_V1_0.tif")
+        item = classify_key("GHS_POP_E2030_GLOBE_R2023A_4326_30ss_V1_0.tif")
         self.assertEqual(item["crs"], "EPSG:4326")
         self.assertEqual(item["resolution"], 30)
         self.assertEqual(item["resolution_unit"], "arc-second")

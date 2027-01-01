@@ -1,3 +1,8 @@
+## 未发布工程进展（2027-01-01，GHSL GeoTIFF 样本验证自动化）
+- 新增 `scripts/validate_ghsl_geotiff.py`：从官方公共 S3 下载 1 km / 2020 GHS-POP 样本，计算 SHA-256，并使用 Rasterio 验证 CRS、栅格尺寸、像元大小、范围、NoData 和抽样有效值。
+- GHSL Actions 工作流现在在清单审计通过后执行样本下载与验证，合并上传清单和样本 JSON 报告；样本不打入 APK。
+- 单个样本的抽样统计不代表完整栅格统计，也不证明其他时期/分辨率的内容质量；待审阅真实 Artifact 后再决定地图瓦片实现。
+
 ## 未发布工程进展（2027-01-01，GHSL 清单实测与解析修正）
 - GitHub Actions 已成功匿名抓取 JRC 官方 GHSL 公共 S3 清单，读取 1 页完整对象目录并生成 Artifact。
 - 审计发现共 48 个 GHS-POP GeoTIFF 对象：EPSG:54009 的 100 m 与 1000 m，EPSG:4326 的 3 arc-second 与 30 arc-second；四种配置均覆盖 1975—2030 的 12 个时期。

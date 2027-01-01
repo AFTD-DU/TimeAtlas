@@ -16,6 +16,10 @@ GHS-POP R2023A 是欧洲委员会联合研究中心（JRC）的全球居住人�
 `GHS_POP_E1975_GLOBE_R2023A_54009_100_V1_0.tif`。
 坐标系代码 `54009` 表示 World Mollweide，`4326` 表示 WGS84。分辨率数字含义依坐标系而定：100/1000 表示米制像元，3/30 表示 arc-second。实际对象命名和可用组合以 S3 清单为准。
 
+## GeoTIFF 样本验证
+
+`scripts/validate_ghsl_geotiff.py` 在独立 Actions 工作流中下载官方 1 km、2020 年样本，计算 SHA-256，并使用 Rasterio 检查驱动、CRS、栅格尺寸、波段、数据类型、NoData、像元大小、范围及最多 512×512 的最近邻抽样有效值统计。报告作为 Artifact 保存。该抽样不是全栅格统计，也不证明其他时期/分辨率或每个像元均有效；文件仅在 GitHub 托管运行器临时处理，不进入 APK。
+
 ## 本仓库工具
 
 `scripts/inspect_ghsl_s3_inventory.py` 可以读取一页或多页 S3 ListObjectsV2 XML，或直接匿名列出官方公共 S3 前缀并自动跟进 continuation token；识别时期、坐标系、分辨率和版本；汇总各产品配置的时期覆盖、对象数和字节数，并标出缺失时期与无法识别的对象名。
@@ -47,5 +51,5 @@ python scripts/inspect_ghsl_s3_inventory.py --fetch --require-all-epochs
 - S3 对象清单工具与离线测试：已加入仓库。
 - [x] 2027-01-01 云端实际抓取 S3 清单：48 个 GeoTIFF 对象、4 种全球配置，每种覆盖 12 个时期；审计报告 Artifact 已保存。
 - [x] 修正解析器对 EPSG:4326 文件名 `3ss` / `30ss` 的识别，区分米与角秒单位。
-- GeoTIFF 样本下载与栅格元数据、有效像元验证：待执行。
+- [ ] 官方 1 km / 2020 GeoTIFF 样本下载、SHA-256 和栅格元数据/抽样像元验证：已加入自动化工作流，等待该工作流完成并审阅报告。
 - GHSL Android 图层和人口热力图：尚未集成。
