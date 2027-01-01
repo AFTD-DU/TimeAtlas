@@ -238,3 +238,11 @@
 - NEXT_DOWN、NEXT_SINK、MAIN_BAS 在欧洲区域文件内的非零引用均可解析。
 - 发现 5,482 个无效源多边形（Ring Self-intersection 为主），占跨级记录约 1.09%；L12 为 1,123 个；另有 1 条 L12 SUB_AREA 非正值。
 - 结构拓扑审计通过不代表几何质量全通过。下一步在独立的预处理步骤评估 make_valid，保留原始数据并报告修复结果，不能静默改写源文件。
+
+
+## HydroRIVERS MVT 官方 14 字段验收（2027-01-01）
+
+- Actions run `53159320040` 成功，Artifact 21,850,702 bytes。
+- 保留 HydroRIVERS 官方 14 个属性字段，单位/语义定义进入 metadata.json。
+- 20 张 z3—z5 MVT 全部解码，534,382 个实际编码实例均有 HYRIV_ID 和线几何；预编码实例 538,978 单独统计。
+- Android 地图渲染、点选、属性面板和端到端 HydroBASINS 关联仍待完成。
