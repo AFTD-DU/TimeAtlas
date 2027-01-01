@@ -68,4 +68,10 @@
 <string name="history_no_data">No se devolvieron fronteras históricas para este año. Comprueba la conexión o elige otro año.</string>
 <string name="history_selected">Entidad seleccionada: %1$s</string>
 <string name="history_error">No se pudieron cargar las fronteras históricas: %1$s</string>
+<string name="elevation_title">Elevación Copernicus DEM</string>
+<string name="elevation_button">Consultar elevación aquí</string>
+<string name="elevation_loading">Consultando elevación…</string>
+<string name="elevation_result">Elevación de superficie: %1$s m (GLO-90, resolución aprox. de 90 m)</string>
+<string name="elevation_error">Los datos de elevación no están disponibles. Comprueba la conexión o inténtalo más tarde.</string>
+<string name="elevation_attribution">Datos: Copernicus DEM GLO-90 (2021) mediante Open-Meteo Elevation API. El DSM incluye edificios y vegetación.</string>
 </resources>
