@@ -6,6 +6,8 @@ on:
     branches: ["main"]
     paths:
       - "scripts/validate_hydrosheds_features.py"
+      - "scripts/audit_hydrorivers_hybasins_join.py"
+      - "scripts/test_audit_hydrorivers_hybasins_join.py"
       - "scripts/test_hydrosheds_features.py"
       - "scripts/inspect_hydrosheds_archive.py"
       - "scripts/summarize_hydrorivers_regions.py"
@@ -46,8 +48,9 @@ jobs:
           python-version: "3.12"
       - name: 运行审计脚本与离线测试
         run: |
-          python -m py_compile scripts/inspect_hydrosheds_archive.py scripts/validate_hydrosheds_features.py scripts/summarize_hydrorivers_regions.py
+          python -m py_compile scripts/inspect_hydrosheds_archive.py scripts/validate_hydrosheds_features.py scripts/audit_hydrorivers_hybasins_join.py scripts/summarize_hydrorivers_regions.py
           python -m unittest discover -s scripts -p 'test_hydrosheds_features.py' -v
+          python -m unittest discover -s scripts -p 'test_audit_hydrorivers_hybasins_join.py' -v
           python -m unittest discover -s scripts -p 'test_summarize_hydrorivers_regions.py' -v
       - name: 下载官方 HydroRIVERS 区域数据
         id: download
@@ -70,6 +73,22 @@ jobs:
       - name: 全要素 ID、几何和区域内下游引用审计
         if: steps.download.outputs.available == 'true'
         run: python scripts/validate_hydrosheds_features.py "HydroRIVERS_v10_${{ matrix.code }}_shp.zip" --region "${{ matrix.code }}" --output "hydrorivers-${{ matrix.code }}-features.json"
+      - name: 下载匹配区域的 HydroBASINS v1c 数据
+        id: download_basins
+        shell: bash
+        run: |
+          url="https://data.hydrosheds.org/file/hydrobasins/standard/hybas_${{ matrix.code }}_lev01-12_v1c.zip"
+          if curl --fail --location --retry 2 --retry-delay 2 --user-agent "TimeAtlasHydroRIVERS/1.0" --referer "https://www.hydrosheds.org/products/hydrobasins" "$url" --output "hybas_${{ matrix.code }}_lev01-12_v1c.zip"; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"downloaded","source_url":"'"$url"'"}' > "hydrorivers-${{ matrix.code }}-basins-status.json"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"source_file_unavailable","source_url":"'"$url"'"}' > "hydrorivers-${{ matrix.code }}-basins-status.json"
+          fi
+      - name: HydroRIVERS HYBAS_L12 与 HydroBASINS HYBAS_ID 分区联查
+        if: steps.download.outputs.available == 'true' && steps.download_basins.outputs.available == 'true'
+        run: |
+          python scripts/audit_hydrorivers_hybasins_join.py "HydroRIVERS_v10_${{ matrix.code }}_shp.zip" "hybas_${{ matrix.code }}_lev01-12_v1c.zip" --region "${{ matrix.code }}" --output "hydrorivers-${{ matrix.code }}-basins-join.json"
       - name: 上传区域审计报告
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,6 +98,8 @@ jobs:
             hydrorivers-${{ matrix.code }}-status.json
             hydrorivers-${{ matrix.code }}-archive.json
             hydrorivers-${{ matrix.code }}-features.json
+            hydrorivers-${{ matrix.code }}-basins-status.json
+            hydrorivers-${{ matrix.code }}-basins-join.json
           if-no-files-found: warn
           retention-days: 30
 
