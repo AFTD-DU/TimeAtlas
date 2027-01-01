@@ -130,4 +130,7 @@
 <string name="catalog_license_text">Lizenzdetails: %1$s</string>
 <string name="catalog_access_mode">Zugriffsart: %1$s</string>
 <string name="catalog_checksum_state">Prüfsummenstatus: %1$s</string>
+
+<string name="layer_ghsl_year">GHSL-Jahr der historischen Bevölkerung</string>
+<string name="layer_ghsl_year_desc">Nur Zeitstände mit vollständiger Rasterprüfung und veröffentlichten Vorschaukacheln sind verfügbar.</string>
 </resources>
