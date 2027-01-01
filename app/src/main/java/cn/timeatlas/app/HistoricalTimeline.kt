@@ -123,7 +123,7 @@ internal fun HistoricalTimelinePage() {
         if (featureCount > 0) {
             Text("$featureCount · $yearLabel", color = Color(0xFF1F6670), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             if (selectedCountry.isNotBlank()) Text(stringResource(R.string.history_selected, selectedCountry), color = Color(0xFF182A35), fontSize = 12.sp)
-            AdminBoundaryMap(geoJson = geoJson!!, modifier = Modifier.fillMaxWidth().height(420.dp), idProperty = "fid", labelProperty = "name", fitBounds = false, languageTag = "en") { _, name -> selectedCountry = name }
+            AdminBoundaryMap(geoJson = geoJson!!, modifier = Modifier.fillMaxWidth().height(420.dp), idProperty = "fid", labelProperty = "statename", fitBounds = false, languageTag = "en") { _, name -> selectedCountry = name }
         }
         Text(stringResource(R.string.history_attribution), color = Color.Gray, fontSize = 10.sp)
     }
