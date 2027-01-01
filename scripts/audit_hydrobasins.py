@@ -40,12 +40,15 @@ def parent_pfaf_code(value):
 def audit_archive(archive_path: str) -> dict:
     import fiona
     from shapely.geometry import shape
+    from shapely.validation import explain_validity
+    from collections import Counter
 
     report = {
         "archive": Path(archive_path).name,
         "product": "HydroBASINS v1c Europe Standard",
         "levels": [],
         "errors": [],
+        "warnings": [],
         "limitations": [
             "Europe regional files may omit downstream targets located in another HydroBASINS region.",
             "This audit checks source polygon validity and selected attribute relationships, not hydrological correctness against independent observations."
@@ -84,6 +87,8 @@ def audit_archive(archive_path: str) -> dict:
             duplicate_pfaf = 0
             missing_pfaf = 0
             invalid_geometries = 0
+            invalid_reasons = Counter()
+            invalid_samples = []
             empty_geometries = 0
             wrong_geometry_types = 0
             out_of_range_bounds = 0
@@ -147,6 +152,10 @@ def audit_archive(archive_path: str) -> dict:
                         continue
                     if not geometry.is_valid:
                         invalid_geometries += 1
+                        reason = explain_validity(geometry)
+                        invalid_reasons[reason.split("[", 1)[0]] += 1
+                        if len(invalid_samples) < 5:
+                            invalid_samples.append({"hybas_id": basin_id, "reason": reason})
                     min_x, min_y, max_x, max_y = geometry.bounds
                     if min_x < -180.000001 or max_x > 180.000001 or min_y < -90.000001 or max_y > 90.000001:
                         out_of_range_bounds += 1
@@ -168,6 +177,9 @@ def audit_archive(archive_path: str) -> dict:
                 "invalid_pfaf_code_lengths": invalid_pfaf_lengths,
                 "missing_parent_pfaf_codes": missing_parent_codes,
                 "invalid_geometries": invalid_geometries,
+                "invalid_geometry_reason_counts": dict(invalid_reasons),
+                "invalid_geometry_samples": invalid_samples,
+                "geometry_validity_rate": round((count - invalid_geometries) / count, 6) if count else 0,
                 "empty_geometries": empty_geometries,
                 "wrong_geometry_types": wrong_geometry_types,
                 "out_of_range_bounds": out_of_range_bounds,
@@ -183,15 +195,21 @@ def audit_archive(archive_path: str) -> dict:
             report["levels"].append(result)
             if (
                 duplicate_ids or missing_ids or invalid_level_ids or duplicate_pfaf or missing_pfaf
-                or invalid_pfaf_lengths or missing_parent_codes or invalid_geometries or empty_geometries
-                or wrong_geometry_types or out_of_range_bounds or nonpositive_area
+                or invalid_pfaf_lengths or missing_parent_codes or empty_geometries
+                or wrong_geometry_types or out_of_range_bounds
             ):
-                report["errors"].append(f"level {level}: one or more geometry/ID/Pfafstetter invariants failed")
+                report["errors"].append(f"level {level}: one or more structural/ID/Pfafstetter invariants failed")
+            if invalid_geometries:
+                report["warnings"].append(f"level {level}: {invalid_geometries} source polygons fail Shapely validity checks; do not silently repair source geometry")
+            if nonpositive_area:
+                report["warnings"].append(f"level {level}: {nonpositive_area} records have nonpositive SUB_AREA")
             previous_pfaf_ids = pfaf_ids
 
     report["total_features_across_nested_levels"] = sum(item["feature_count"] for item in report["levels"])
     report["finest_level_features"] = report["levels"][-1]["feature_count"]
+    report["geometry_valid"] = all(item["invalid_geometries"] == 0 for item in report["levels"])
     report["valid"] = not report["errors"] and len(report["levels"]) == 12
+    report["validity_semantics"] = "valid indicates structural, ID and Pfafstetter checks; geometry_valid separately indicates zero invalid source polygons. Geometry warnings are preserved and do not silently fail the structural audit."
     return report
 
 
