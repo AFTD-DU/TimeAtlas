@@ -37,6 +37,94 @@ def geo_url(item):
     return str(item.get("simplifiedGeometryGeoJSON") or item.get("gjDownloadURL") or "").strip()
 
 
+def spatial_parent_check(child_features, parent_features):
+    """Check positive-area parent overlap using the geoBoundaries EPSG:6933 method."""
+    from pyproj import Transformer
+    from shapely.geometry import shape
+    from shapely.ops import transform as transform_geometry
+    from shapely.strtree import STRtree
+
+    transformer = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True)
+    project = lambda geometry: transform_geometry(transformer.transform, geometry)
+    parent_geometries = []
+    invalid_parent_geometries = 0
+    for feature in parent_features:
+        try:
+            geometry = shape(feature.get("geometry"))
+            if geometry.is_empty or not geometry.is_valid:
+                invalid_parent_geometries += 1
+                continue
+            projected = project(geometry)
+            if projected.is_empty or projected.area <= 0:
+                invalid_parent_geometries += 1
+                continue
+            parent_geometries.append(projected)
+        except Exception:
+            invalid_parent_geometries += 1
+    result = {
+        "spatial_check_method": "EPSG:6933 positive-area intersection; best parent coverage",
+        "spatial_parent_geometries_valid": len(parent_geometries),
+        "spatial_parent_geometries_invalid": invalid_parent_geometries,
+        "spatial_child_geometries_valid": 0,
+        "spatial_child_geometries_invalid": 0,
+        "spatial_children_with_positive_parent_overlap": 0,
+        "spatial_children_without_parent_overlap": 0,
+        "spatial_children_intersecting_multiple_parents": 0,
+        "spatial_mean_best_parent_coverage": None,
+        "spatial_min_best_parent_coverage": None,
+        "spatial_max_best_parent_coverage": None,
+        "spatial_status": "no_valid_parent_geometry",
+    }
+    if not parent_geometries:
+        return result
+    tree = STRtree(parent_geometries)
+    best_coverages = []
+    for feature in child_features:
+        try:
+            geometry = shape(feature.get("geometry"))
+            if geometry.is_empty or not geometry.is_valid:
+                result["spatial_child_geometries_invalid"] += 1
+                continue
+            child = project(geometry)
+            if child.is_empty or child.area <= 0:
+                result["spatial_child_geometries_invalid"] += 1
+                continue
+            result["spatial_child_geometries_valid"] += 1
+            candidate_indexes = tree.query(child)
+            positive = 0
+            best = 0.0
+            for index in candidate_indexes:
+                parent = parent_geometries[int(index)]
+                intersection_area = child.intersection(parent).area
+                if intersection_area > 0:
+                    positive += 1
+                    best = max(best, min(1.0, intersection_area / child.area))
+            if positive:
+                result["spatial_children_with_positive_parent_overlap"] += 1
+                best_coverages.append(best)
+                if positive > 1:
+                    result["spatial_children_intersecting_multiple_parents"] += 1
+            else:
+                result["spatial_children_without_parent_overlap"] += 1
+        except Exception:
+            result["spatial_child_geometries_invalid"] += 1
+    if best_coverages:
+        result["spatial_mean_best_parent_coverage"] = sum(best_coverages) / len(best_coverages)
+        result["spatial_min_best_parent_coverage"] = min(best_coverages)
+        result["spatial_max_best_parent_coverage"] = max(best_coverages)
+    valid = result["spatial_child_geometries_valid"]
+    matched = result["spatial_children_with_positive_parent_overlap"]
+    if valid == 0:
+        result["spatial_status"] = "no_valid_child_geometry"
+    elif matched == valid:
+        result["spatial_status"] = "all_valid_children_have_parent_overlap"
+    elif matched:
+        result["spatial_status"] = "partial_positive_overlap"
+    else:
+        result["spatial_status"] = "no_positive_overlap"
+    return result
+
+
 def deep_check(record):
     level, iso = record["level"], record["iso3"]
     field = f"ADM{level - 1}_ID"
@@ -66,12 +154,6 @@ def deep_check(record):
                 if value:
                     child_parent_ids.append(value)
         result["features_with_parent_id"] = len(child_parent_ids)
-        if not result["parent_field_present"]:
-            # The current geoBoundaries hierarchy documentation specifies standardized
-            # parent-ID attributes for ADM1/ADM2; ADM3-ADM5 need layer-specific schema
-            # inspection or a spatial-overlap audit, not a false "missing field" failure.
-            result["deep_status"] = "parent_linkage_not_documented"
-            return result
         parent_meta = metadata(iso, level - 1)
         if not parent_meta or not geo_url(parent_meta):
             result["deep_status"] = "parent_layer_unavailable"
@@ -84,6 +166,17 @@ def deep_check(record):
             raise ValueError("parent GeoJSON has no valid features array")
         if any(not isinstance(feature, dict) for feature in parent_features):
             raise ValueError("parent GeoJSON contains a non-object feature")
+        if not result["parent_field_present"]:
+            spatial = spatial_parent_check(features, parent_features)
+            result.update(spatial)
+            result["deep_status"] = {
+                "all_valid_children_have_parent_overlap": "spatial_parent_match",
+                "partial_positive_overlap": "spatial_partial_parent_match",
+                "no_positive_overlap": "spatial_no_parent_match",
+                "no_valid_child_geometry": "spatial_check_unavailable",
+                "no_valid_parent_geometry": "spatial_check_unavailable",
+            }.get(spatial["spatial_status"], "spatial_check_unavailable")
+            return result
         parent_ids = set()
         for feature in parent_features:
             props = feature.get("properties") if isinstance(feature, dict) else None
