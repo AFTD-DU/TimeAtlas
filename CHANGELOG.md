@@ -344,3 +344,9 @@
 - 完成欧洲 1—12 级 502,820 条嵌套记录的 HYBAS_ID / PFAF_ID 唯一性、编码、父级 Pfafstetter 关系及 NEXT_DOWN / NEXT_SINK / MAIN_BAS 引用检查。
 - 区域内非零拓扑引用均解析成功；发现 5,482 个无效源多边形（约 1.09%，主要为 Ring Self-intersection）和 1 条 L12 SUB_AREA 非正值。
 - 审计报告将结构有效性与源几何质量分开记录；未静默修复原始几何。
+
+
+### HydroRIVERS MVT 属性扩展（2027-01-01）
+- MVT 属性白名单从 7 项扩展到 HydroRIVERS v1.0 官方 14 项，补齐 MAIN_RIV、上下游距离、上游面积、内流标志、经典河流序、流量等级等字段。
+- metadata.json 增加全部字段的语义和单位。
+- 最新真实构建 run 53159320040 成功：20 张瓦片全部解码，实际编码 534,382 个要素实例；0 缺失 HYRIV_ID、0 非线几何；Artifact 约 21.85 MB。
