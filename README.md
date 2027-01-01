@@ -48,7 +48,7 @@
 
 | 专题 | 当前状态 | 说明 |
 |---|---|---|
-| 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
+| 全球数据目录 | 已接入 | GitHub Raw JSON；支持缓存、刷新、来源链接；仅元数据，不是数据包下载器 |\n| 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
 | 全球行政区浏览 | 已接入，覆盖不均 | geoBoundaries；ADM3–ADM5 并非全球普遍可用 |
 | 多语言界面 | 已接入 | 八种语言；母语审校仍需完善 |
 | 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 仅 2020/1 km 低缩放预览 |
