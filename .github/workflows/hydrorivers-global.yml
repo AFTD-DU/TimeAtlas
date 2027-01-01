@@ -1,0 +1,116 @@
+name: HydroRIVERS 全球区域覆盖验证
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/validate_hydrosheds_features.py"
+      - "scripts/test_hydrosheds_features.py"
+      - "scripts/inspect_hydrosheds_archive.py"
+      - "scripts/summarize_hydrorivers_regions.py"
+      - "scripts/test_summarize_hydrorivers_regions.py"
+      - ".github/workflows/hydrorivers-global.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrorivers-global-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: "${{ matrix.label }} HydroRIVERS v1"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { code: af, label: Africa }
+          - { code: ar, label: North-American-Arctic }
+          - { code: as, label: Asia }
+          - { code: au, label: Australia-Oceania }
+          - { code: eu, label: Europe-Middle-East }
+          - { code: gr, label: Greenland }
+          - { code: na, label: North-America-Caribbean }
+          - { code: sa, label: South-America }
+          - { code: si, label: Siberia }
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 运行审计脚本与离线测试
+        run: |
+          python -m py_compile scripts/inspect_hydrosheds_archive.py scripts/validate_hydrosheds_features.py scripts/summarize_hydrorivers_regions.py
+          python -m unittest discover -s scripts -p 'test_hydrosheds_features.py' -v
+          python -m unittest discover -s scripts -p 'test_summarize_hydrorivers_regions.py' -v
+      - name: 下载官方 HydroRIVERS 区域数据
+        id: download
+        shell: bash
+        run: |
+          url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_${{ matrix.code }}_shp.zip"
+          if curl --fail --location --retry 2 --retry-delay 2 --user-agent "TimeAtlasHydroRIVERS/1.0" --referer "https://www.hydrosheds.org/products/hydrorivers" "$url" --output "HydroRIVERS_v10_${{ matrix.code }}_shp.zip"; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"downloaded","source_url":"'"$url"'"}' > "hydrorivers-${{ matrix.code }}-status.json"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo '{"region":"${{ matrix.code }}","status":"source_file_unavailable","source_url":"'"$url"'","note":"HTTP/download failure is not proof of no river coverage."}' > "hydrorivers-${{ matrix.code }}-status.json"
+          fi
+      - name: 安装 GIS 几何审计依赖
+        if: steps.download.outputs.available == 'true'
+        run: python -m pip install --upgrade fiona shapely
+      - name: 检查 Shapefile 档案结构
+        if: steps.download.outputs.available == 'true'
+        run: python scripts/inspect_hydrosheds_archive.py hydrorivers "HydroRIVERS_v10_${{ matrix.code }}_shp.zip" > "hydrorivers-${{ matrix.code }}-archive.json"
+      - name: 全要素 ID、几何和区域内下游引用审计
+        if: steps.download.outputs.available == 'true'
+        run: python scripts/validate_hydrosheds_features.py "HydroRIVERS_v10_${{ matrix.code }}_shp.zip" --region "${{ matrix.code }}" --output "hydrorivers-${{ matrix.code }}-features.json"
+      - name: 上传区域审计报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroRIVERS-${{ matrix.code }}-global-validation
+          path: |
+            hydrorivers-${{ matrix.code }}-status.json
+            hydrorivers-${{ matrix.code }}-archive.json
+            hydrorivers-${{ matrix.code }}-features.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  summary:
+    name: 汇总全球河网覆盖矩阵
+    needs: audit
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 下载九区域审计报告
+        uses: actions/download-artifact@v4
+        with:
+          pattern: TimeAtlas-HydroRIVERS-*-global-validation
+          path: regional-reports
+          merge-multiple: true
+      - name: 汇总器语法与回归测试
+        run: |
+          python -m py_compile scripts/summarize_hydrorivers_regions.py
+          python -m unittest discover -s scripts -p 'test_summarize_hydrorivers_regions.py' -v
+      - name: 生成全球覆盖矩阵
+        run: python scripts/summarize_hydrorivers_regions.py --input-dir regional-reports --output-dir global-summary
+      - name: 上传全球覆盖矩阵
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroRIVERS-global-summary
+          path: global-summary/
+          if-no-files-found: error
+          retention-days: 30
