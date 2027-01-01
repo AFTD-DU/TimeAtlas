@@ -12,6 +12,27 @@
 | HydroATLAS v1 | 与上述河流、湖泊、子流域要素对应的扩展属性库 | BasinATLAS、RiverATLAS、LakeATLAS；每类约 56 个变量，覆盖水文、地形、气候、土地覆盖、土壤/地质和人类影响 | 数据量更大；属性是模型/汇编变量，需逐字段显示来源、年份和单位 |
 
 
+
+## HydroBASINS 九区域首轮真实审计结果（2027-01-02）
+
+GitHub Actions 首轮九区域运行：[HydroBASINS 全球区域覆盖验证](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53167704004)。九个官方区域档案均成功下载，L12 要素数如下：
+
+| 区域代码 | 区域 | L12 要素数 | 结构/ID/Pfafstetter |
+|---|---|---:|---|
+| af | 非洲 | 230,028 | 通过 |
+| ar | 北美洲北极 | 46,882 | 通过 |
+| as | 中亚与东南亚 | 160,508 | 通过 |
+| au | 澳大利亚与大洋洲 | 83,929 | 待复核：经纬度范围异常 |
+| eu | 欧洲与中东 | 137,658 | 通过 |
+| gr | 格陵兰 | 16,990 | 通过 |
+| na | 北美洲与加勒比 | 122,251 | 通过 |
+| sa | 南美洲 | 136,157 | 通过 |
+| si | 西伯利亚 | 99,680 | 通过 |
+
+L12 合计 **1,034,083** 条记录。跨 1—12 级合计 3,786,228 条，是嵌套层级记录，不是独立流域数量。九区域 L12 中有 6,932 条几何未通过 Shapely validity 检查（约 0.67%）；所有区域 `geometry_valid=false`，不应把结构检查通过写成几何全部有效。AU 另有经纬度范围异常，导致该区域任务未通过质量门槛。源数据未被自动修复。
+
+下一步：复核 AU 越界样本；联合九区域数据检查 NEXT_DOWN / NEXT_SINK / MAIN_BAS 跨区引用；再进行 HydroRIVERS 的全球区域覆盖与 ID 联查。HydroBASINS 产品本身不覆盖南极洲。
+
 ## 全球 HydroBASINS 区域覆盖验证（2027-01-02）
 
 HydroBASINS 官方技术文档将 v1c 区域划分为九个区域：af（非洲）、ar（北美洲北极）、as（中亚与东南亚）、au（澳大利亚与大洋洲）、eu（欧洲与中东）、gr（格陵兰）、na（北美洲与加勒比）、sa（南美洲）、si（西伯利亚）。因此，单独完成 Europe 区域审计不能代表全球覆盖。[HydroBASINS Technical Documentation v1.c, section 3.1](https://data.hydrosheds.org/file/technical-documentation/HydroBASINS_TechDoc_v1c.pdf#page=6)
