@@ -9,6 +9,7 @@ on:
       - "scripts/validate_ghsl_geotiff.py"
       - "scripts/build_ghsl_xyz_tiles.py"
       - "scripts/test_ghsl_xyz_tiles.py"
+      - "scripts/test_validate_ghsl_geotiff.py"
       - ".github/workflows/ghsl-inventory.yml"
   schedule:
     - cron: "41 5 1 * *"
@@ -37,11 +38,12 @@ jobs:
           python -m py_compile scripts/inspect_ghsl_s3_inventory.py scripts/validate_ghsl_geotiff.py scripts/build_ghsl_xyz_tiles.py
           python -m unittest discover -s scripts -p 'test_ghsl_s3_inventory.py' -v
           python -m unittest discover -s scripts -p 'test_ghsl_xyz_tiles.py' -v
-          python -m unittest discover -s scripts -p 'test_validate_ghsl_geotiff.py' -v
       - name: 匿名抓取官方 S3 对象清单
         run: python scripts/inspect_ghsl_s3_inventory.py --fetch --output ghsl-inventory.json
       - name: 安装 GeoTIFF 与 PNG 处理依赖
         run: python -m pip install --upgrade rasterio numpy pillow
+      - name: 运行 GeoTIFF 全像元扫描单元测试
+        run: python -m unittest discover -s scripts -p 'test_validate_ghsl_geotiff.py' -v
       - name: 下载并验证官方 1 km 样本
         run: python scripts/validate_ghsl_geotiff.py --scan-all --output ghsl-sample-validation.json
       - name: 构建 2020 年低缩放级别 XYZ PNG 瓦片原型
