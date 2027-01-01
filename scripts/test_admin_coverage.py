@@ -80,6 +80,28 @@ class DeepCheckTests(unittest.TestCase):
         self.assertEqual(result["unmatched_parent_ids"], 1)
 
 
+class SpatialParentCheckTests(unittest.TestCase):
+    def polygon_feature(self, coordinates):
+        return {"type": "Feature", "properties": {}, "geometry": {
+            "type": "Polygon", "coordinates": [coordinates]
+        }}
+
+    def test_child_inside_parent_has_positive_area_match(self):
+        child = self.polygon_feature([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]])
+        parent = self.polygon_feature([[-1, -1], [2, -1], [2, 2], [-1, 2], [-1, -1]])
+        result = audit.spatial_parent_check([child], [parent])
+        self.assertEqual(result["spatial_status"], "all_valid_children_have_parent_overlap")
+        self.assertEqual(result["spatial_children_with_positive_parent_overlap"], 1)
+        self.assertAlmostEqual(result["spatial_max_best_parent_coverage"], 1.0, places=6)
+
+    def test_disjoint_child_has_no_positive_area_match(self):
+        child = self.polygon_feature([[10, 10], [11, 10], [11, 11], [10, 11], [10, 10]])
+        parent = self.polygon_feature([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]])
+        result = audit.spatial_parent_check([child], [parent])
+        self.assertEqual(result["spatial_status"], "no_positive_overlap")
+        self.assertEqual(result["spatial_children_without_parent_overlap"], 1)
+
+
 class MetadataDiagnosticsTests(unittest.TestCase):
     def test_counts_duplicate_iso_and_missing_metadata(self):
         records = [
