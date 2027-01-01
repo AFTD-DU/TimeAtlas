@@ -57,13 +57,17 @@ class HydroRiversMvtTests(unittest.TestCase):
         self.assertNotIn("CATCH_SKM", cleaned)
         self.assertNotIn("DIS_AV_CMS", cleaned)
         self.assertNotIn("UNEXPECTED", cleaned)
-        self.assertEqual(len(ATTRIBUTES), 7)
+        self.assertEqual(len(ATTRIBUTES), 14)
 
     def test_attribute_definitions_cover_every_retained_field(self):
         self.assertEqual(set(ATTRIBUTE_DEFINITIONS), set(ATTRIBUTES))
         self.assertEqual(ATTRIBUTE_DEFINITIONS["LENGTH_KM"]["unit"], "km")
         self.assertEqual(ATTRIBUTE_DEFINITIONS["CATCH_SKM"]["unit"], "km2")
         self.assertEqual(ATTRIBUTE_DEFINITIONS["DIS_AV_CMS"]["unit"], "m3/s")
+        self.assertEqual(ATTRIBUTE_DEFINITIONS["DIST_DN_KM"]["unit"], "km")
+        self.assertEqual(ATTRIBUTE_DEFINITIONS["UPLAND_SKM"]["unit"], "km2")
+        self.assertIn("MAIN_RIV", ATTRIBUTES)
+        self.assertIn("ENDORHEIC", ATTRIBUTES)
 
     def test_invalid_bbox_is_rejected(self):
         with self.assertRaises(ValueError):
