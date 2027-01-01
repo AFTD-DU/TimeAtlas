@@ -1,6 +1,6 @@
 # HydroSHEDS / HydroATLAS 数据接入验证
 
-> 当前状态：官方产品、覆盖门槛和属性语义已核验；Android 中尚未接入 HydroRIVERS、HydroLAKES、HydroBASINS 原始矢量。现有 Esri Hydro Reference Overlay 仍只是底图参考层，不能冒充这些数据产品。
+> 当前状态：官方产品、覆盖门槛和属性语义已核验；已新增欧洲区域 HydroRIVERS 真实下载验证工作流，等待首次运行结果。Android 中尚未接入 HydroRIVERS、HydroLAKES、HydroBASINS 原始矢量。现有 Esri Hydro Reference Overlay 仍只是底图参考层，不能冒充这些数据产品。
 
 ## 已确认的真实产品
 
@@ -40,6 +40,10 @@ python scripts/inspect_hydrosheds_archive.py hydrorivers /path/to/HydroRIVERS_v1
 python scripts/inspect_hydrosheds_archive.py hydrolakes /path/to/HydroLAKES_polys_v10_shp.zip
 python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_lev12_v1c_shp.zip
 ```
+
+## 自动化真实样本验证
+
+仓库工作流 `.github/workflows/hydrosheds-sample.yml` 从官方 HydroSHEDS 下载欧洲区域 HydroRIVERS Shapefile ZIP，运行本仓库检查器，记录原始下载 URL、文件大小和 SHA-256，并将结构验证报告作为 30 天 Artifact 保存。检查通过只说明 ZIP 内 Shapefile 配套文件、几何类型、DBF 核心 ID 字段和 WGS84 投影标记符合预期；不代表拓扑、地理准确性或完整覆盖已经验证。
 
 ## 接入验收顺序
 

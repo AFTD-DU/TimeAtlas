@@ -1,0 +1,68 @@
+name: HydroSHEDS 欧洲区域真实数据验证
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/inspect_hydrosheds_archive.py"
+      - "scripts/test_hydrosheds_archive.py"
+      - ".github/workflows/hydrosheds-sample.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrosheds-sample-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    name: 下载并验证官方 HydroRIVERS 欧洲区域数据
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 检查脚本与离线测试
+        run: |
+          python -m py_compile scripts/inspect_hydrosheds_archive.py
+          python -m unittest discover -s scripts -p 'test_hydrosheds_archive.py' -v
+      - name: 下载官方 HydroRIVERS 欧洲区域 Shapefile ZIP
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_eu_shp.zip" \
+            --output HydroRIVERS_v10_eu_shp.zip
+      - name: 检查真实档案并记录 SHA-256
+        run: |
+          python scripts/inspect_hydrosheds_archive.py hydrorivers HydroRIVERS_v10_eu_shp.zip > hydrosheds-validation.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          path = Path("HydroRIVERS_v10_eu_shp.zip")
+          report = json.loads(Path("hydrosheds-validation.json").read_text())
+          report["source_url"] = "https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_eu_shp.zip"
+          report["file_size_bytes"] = path.stat().st_size
+          digest = hashlib.sha256()
+          with path.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          report["sha256"] = digest.hexdigest()
+          report["validation_scope"] = "ZIP structure, SHP headers, DBF fields, PRJ and required HydroRIVERS ID; no topology validation"
+          Path("hydrosheds-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          if not report.get("valid"):
+              raise SystemExit("HydroRIVERS archive validation failed")
+          PY
+      - name: 上传验证报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroRIVERS-Europe-validation
+          path: hydrosheds-validation.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,3 +1,8 @@
+## 未发布工程进展（2027-01-01，HydroRIVERS 真实样本下载流水线）
+- 新增 `.github/workflows/hydrosheds-sample.yml`：从 HydroSHEDS 官方下载入口获取欧洲区域 HydroRIVERS Shapefile ZIP。
+- 工作流运行检查器和离线回归测试，记录下载 URL、文件大小、SHA-256、SHP 几何类型、DBF 核心 ID 字段、配套文件和 WGS84 PRJ 标记，上传结构验证报告。
+- 工作流尚未完成真实下载验证前，不将 HydroRIVERS 标记为已下载或已接入 Android；结构检查也不代替几何拓扑抽样。
+
 ## 未发布工程进展（2027-01-01，GHSL 样本实测完成）
 - GHSL 清单审计确认 48 个全球 GeoTIFF 对象、四种配置均有 12 个时期；对象总量约 196.17 GB。3 arc-second 配置约 128.93 GB，1 km 配置约 3.31 GB。
 - GitHub Actions 已从官方 S3 下载 2020 年 EPSG:54009 1 km 样本（283,202,782 bytes），SHA-256：`e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`。
