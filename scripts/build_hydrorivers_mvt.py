@@ -140,6 +140,7 @@ def build_tiles(archive_path, output_dir, bbox, min_zoom, max_zoom):
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     total_tiles = 0
     total_tile_features = 0
+    total_encoded_tile_features = 0
     source_features = None
 
     with tempfile.TemporaryDirectory(prefix="timeatlas-hydrorivers-") as temp:
