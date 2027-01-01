@@ -107,13 +107,14 @@
       "id": "copernicus_dem_glo90",
       "topic": "elevation",
       "name": "Copernicus DEM GLO-90",
-      "status": "verified_not_integrated",
+      "status": "integrated",
       "coverage": "Global",
       "resolution": "90 m DSM",
       "value": "surface elevation",
       "license": "Copernicus DEM GLO-90 terms; preserve attribution",
-      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
-      "caveat": "DSM includes buildings and vegetation; distinguish from bare-earth DTM."
+      "url": "https://open-meteo.com/en/docs/elevation-api",
+      "caveat": "Point query integrated through Open-Meteo Elevation API using Copernicus DEM 2021 GLO-90; this is a DSM, not bare-earth DTM. This is not a native raster layer or downloadable tile service.",
+      "integration": "Android selected-place panel calls /v1/elevation for one WGS84 coordinate; response shown in metres with attribution."
     },
     {
       "id": "copernicus_dem_glo30_public",
