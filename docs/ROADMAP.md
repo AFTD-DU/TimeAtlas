@@ -139,4 +139,4 @@
 - [x] 新增独立 GitHub Actions 清单抓取工作流（手动、每月、脚本变更触发），成功时上传 JSON Artifact。
 - [ ] 获取完整对象清单，确认实际可用的年份/坐标系/分辨率组合。
 - [x] 新增官方 1 km / 2020 GeoTIFF 样本下载与 SHA-256、CRS、分辨率、范围、NoData 和抽样像元验证脚本；实际结果以 Actions Artifact 为准。
-- [x] 新增 GHSL 2020 / 1 km GeoTIFF 到 EPSG:3857 XYZ PNG（zoom 0—4）预览瓦片生成脚本、离线测试和独立 Actions 构建流水线。\n- [ ] 审阅真实瓦片 Artifact、检查渲染/重采样与性能；建立可持续托管的瓦片服务后再接入 Android 时间轴。
+- [x] 新增 GHSL 2020 / 1 km GeoTIFF 到 EPSG:3857 XYZ PNG（zoom 0—4）预览瓦片生成脚本、离线测试和独立 Actions 构建流水线。\n- [x] 云端真实构建成功：341 个理论瓦片中写出 178 张 PNG（z0=1、z1=4、z2=12、z3=37、z4=124），163 张透明空瓦片跳过；Artifact 已上传。\n- [ ] 检查更多区域瓦片的视觉表现与重采样偏差；建立可持续托管的瓦片服务后再接入 Android 时间轴。

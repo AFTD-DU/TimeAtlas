@@ -165,7 +165,7 @@
 - 仓库工具：`scripts/inspect_ghsl_s3_inventory.py` 可检查官方 S3 对象清单的时期、坐标系、分辨率和版本，不下载栅格。独立 Actions 工作流已成功抓取真实对象清单：48 个 GHS-POP GeoTIFF 对象，四种配置均覆盖 12 个时期；已修复 EPSG:4326 的 `3ss` / `30ss` 命名解析。清单不等于栅格内容验证。详见 [GHSL 数据清单与下载验证](GHSL_VALIDATION.md)。
 - 实测清单：官方 S3 前缀下共 48 个 GeoTIFF 对象；EPSG:54009 100 m / 1000 m 与 EPSG:4326 3 arc-second / 30 arc-second 四种配置均覆盖 1975—2030 的 12 期。对象体量分别约 58.96 GB、3.31 GB、128.93 GB、4.97 GB。
 - 样本验证：2020 年 EPSG:54009 1 km GeoTIFF 已在云端下载并通过结构/抽样检查，文件 283,202,782 bytes，SHA-256 `e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`；GTiff、36082×18000、Float64、NoData=-200、像元 1000 m。
-- 瓦片原型：已新增 `scripts/build_ghsl_xyz_tiles.py`，可将 2020 / 1 km 样本生成 EPSG:3857 XYZ PNG zoom 0—4 预览瓦片；使用平均重采样，输出仅用于视觉预览，不是聚合人口总量或人口密度。独立 Actions 工作流负责构建并上传 Artifact。\n- 状态：单个样本内容已验证；瓦片原型脚本/测试/工作流已加入，真实瓦片构建与渲染仍待验证；其余时期与分辨率、全像元质量、汇总校验、在线瓦片托管和 Android 栅格图层仍未完成。
+- 瓦片原型：已新增 `scripts/build_ghsl_xyz_tiles.py`，可将 2020 / 1 km 样本生成 EPSG:3857 XYZ PNG zoom 0—4 预览瓦片；使用平均重采样，输出仅用于视觉预览，不是聚合人口总量或人口密度。独立 Actions 工作流负责构建并上传 Artifact。\n- 状态：单个样本内容已验证；瓦片原型脚本/测试/工作流已加入，真实瓦片构建已验证：zoom 0—4 写出 178 张 PNG、跳过 163 张透明空瓦片；其余时期与分辨率、全像元质量、汇总校验、在线瓦片托管和 Android 栅格图层仍未完成。
 
 
 ### 长时段历史人口

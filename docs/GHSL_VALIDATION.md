@@ -74,4 +74,4 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 - 独立 GHSL Actions 工作流会在下载并验证真实样本后构建 zoom 0—4 瓦片并上传 ZIP Artifact；Android 主 CI 只运行纯离线测试，不安装 GIS/图像依赖。
 - Artifact 构建成功仍不代表已建立在线瓦片服务器、全球全部时期瓦片、完整像元质量审计或 Android 地图集成。不得把预览瓦片当作分析级数据。
 
-状态：脚本、离线测试和 CI 工作流已提交；真实瓦片生成结果需以最新 GHSL Actions 运行和 Artifact 为准。
+真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。\n\n状态：脚本、离线测试、独立 CI 工作流和真实样本瓦片构建均已验证。该结果仍只针对 2020 年 1 km 单个 GeoTIFF 样本；在线瓦片托管、所有时期生成、地图视觉/性能实机验收和 Android MapLibre 图层集成尚未完成。
