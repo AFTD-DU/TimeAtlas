@@ -204,3 +204,12 @@
 - [x] 真实样本验证 12 个 Polygon 图层、HYBAS_ID/拓扑字段、WGS84 PRJ 与配套文件；L12 记录数 137,658。
 - [ ] 全要素验证几何有效性、ID 唯一性、NEXT_DOWN/NEXT_SINK 引用与 Pfafstetter 层级关系。
 - [ ] 与 HydroRIVERS 的 HYBAS_L12 进行真实空间/ID 联查。
+
+
+### HydroBASINS 全要素审计结果（2027-01-01）
+- [x] 12 级全要素 HYBAS_ID / PFAF_ID 唯一性、编码和父级前缀检查。
+- [x] NEXT_DOWN / NEXT_SINK / MAIN_BAS 区域内引用检查，未解析引用为 0。
+- [x] 全部 502,820 条跨级记录完成几何检查。
+- [!] 发现 5,482 个源多边形无效（约 1.09%），另有 1 条 L12 SUB_AREA 非正值；保留原始数据，不静默修复。
+- [ ] 评估 make_valid 的几何修复率、类型变化和面积差异，形成单独的可追溯渲染预处理产物。
+- [ ] 完成 HydroRIVERS 的 HYBAS_L12 与 HydroBASINS L12 的全要素 ID 连接验证。
