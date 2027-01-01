@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -550,50 +551,75 @@ private fun LayerPage(
     onGhslChanged: (Boolean) -> Unit,
     onLanguageChanged: (Boolean) -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.layers_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(stringResource(R.string.layers_note), color = Color.Gray, fontSize = 12.sp)
-        Spacer(Modifier.height(14.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(stringResource(R.string.layer_modern), fontWeight = FontWeight.Bold, color = Ink)
-                Text(stringResource(R.string.layer_modern_desc), fontSize = 12.sp, color = Color.Gray)
-            }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.layers_title), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text(stringResource(R.string.layers_note), color = Color(0xFF68777A), fontSize = 12.sp, lineHeight = 17.sp)
         }
-        Spacer(Modifier.height(10.dp))
-        LayerSwitchCard(
-            title = stringResource(R.string.layer_terrain),
-            description = stringResource(R.string.layer_terrain_desc),
-            checked = terrainEnabled,
-            onCheckedChange = onTerrainChanged
-        )
-        Spacer(Modifier.height(10.dp))
-        LayerSwitchCard(
-            title = stringResource(R.string.layer_water),
-            description = stringResource(R.string.layer_water_desc),
-            checked = waterEnabled,
-            onCheckedChange = onWaterChanged
-        )
-        Spacer(Modifier.height(10.dp))
-        LayerSwitchCard(title = stringResource(R.string.layer_hydro), description = stringResource(R.string.layer_hydro_desc), checked = hydroEnabled, onCheckedChange = onHydroChanged)
-        Spacer(Modifier.height(10.dp))
-        LayerSwitchCard(title = stringResource(R.string.layer_ghsl), description = stringResource(R.string.layer_ghsl_desc), checked = ghslEnabled, onCheckedChange = onGhslChanged)
-        Spacer(Modifier.height(10.dp))
-        LayerSwitchCard(title = stringResource(R.string.layer_language), description = stringResource(R.string.layer_language_desc), checked = languageEnabled, onCheckedChange = onLanguageChanged)
-        Spacer(Modifier.height(10.dp))
-        val informationalLayers = listOf(
-            R.string.layer_population to R.string.layer_population_desc,
-            R.string.layer_ethnic to R.string.layer_ethnic_desc,
-            R.string.layer_history to R.string.layer_history_desc
-        )
-        informationalLayers.forEach { item ->
-            Card(
-                Modifier.fillMaxWidth().padding(bottom = 9.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(15.dp)) {
-                    Text(stringResource(item.first), fontWeight = FontWeight.Bold, color = Ink)
-                    Text(stringResource(item.second), fontSize = 12.sp, color = Color.Gray)
+        LayerSectionHeader(stringResource(R.string.layer_group_basemap))
+        LayerInfoCard(stringResource(R.string.layer_modern), stringResource(R.string.layer_modern_desc),
+            stringResource(R.string.layer_status_base), Icons.Filled.Public, highlighted = true)
+
+        LayerSectionHeader(stringResource(R.string.layer_group_nature))
+        LayerSwitchCard(stringResource(R.string.layer_terrain), stringResource(R.string.layer_terrain_desc),
+            if (terrainEnabled) stringResource(R.string.layer_status_on) else stringResource(R.string.layer_status_available),
+            Icons.Filled.Landscape, terrainEnabled, onTerrainChanged)
+        LayerSwitchCard(stringResource(R.string.layer_water), stringResource(R.string.layer_water_desc),
+            if (waterEnabled) stringResource(R.string.layer_status_on) else stringResource(R.string.layer_status_available),
+            Icons.Filled.Water, waterEnabled, onWaterChanged)
+        LayerSwitchCard(stringResource(R.string.layer_hydro), stringResource(R.string.layer_hydro_desc),
+            stringResource(R.string.layer_status_reference), Icons.Filled.Waves, hydroEnabled, onHydroChanged)
+
+        LayerSectionHeader(stringResource(R.string.layer_group_population))
+        LayerSwitchCard(stringResource(R.string.layer_ghsl), stringResource(R.string.layer_ghsl_desc),
+            stringResource(R.string.layer_status_preview), Icons.Filled.Groups, ghslEnabled, onGhslChanged)
+        LayerInfoCard(stringResource(R.string.layer_population), stringResource(R.string.layer_population_desc),
+            stringResource(R.string.layer_status_point), Icons.Filled.People)
+
+        LayerSectionHeader(stringResource(R.string.layer_group_human))
+        LayerSwitchCard(stringResource(R.string.layer_language), stringResource(R.string.layer_language_desc),
+            stringResource(R.string.layer_status_reference), Icons.Filled.Translate, languageEnabled, onLanguageChanged)
+        LayerInfoCard(stringResource(R.string.layer_ethnic), stringResource(R.string.layer_ethnic_desc),
+            stringResource(R.string.layer_status_planned), Icons.Filled.Groups)
+        LayerInfoCard(stringResource(R.string.layer_history), stringResource(R.string.layer_history_desc),
+            stringResource(R.string.layer_status_planned), Icons.Filled.HistoryEdu)
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun LayerSectionHeader(title: String) {
+    Row(Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(10.dp))
+        HorizontalDivider(Modifier.weight(1f), color = Color(0xFFDCE4E0))
+    }
+}
+
+@Composable
+private fun LayerInfoCard(
+    title: String, description: String, status: String, icon: ImageVector, highlighted: Boolean = false
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = if (highlighted) Color(0xFFEAF1EE) else Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(14.dp), color = if (highlighted) Color.White else Color(0xFFF1F4F2)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = Sea, modifier = Modifier.size(22.dp))
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = Ink, fontSize = 14.sp)
+                Text(description, fontSize = 11.sp, color = Color(0xFF68777A), lineHeight = 15.sp)
+                Surface(shape = RoundedCornerShape(50), color = Color(0xFFE7ECE9)) {
+                    Text(status, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 9.sp, color = Sea, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -602,20 +628,29 @@ private fun LayerPage(
 
 @Composable
 private fun LayerSwitchCard(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    title: String, description: String, status: String, icon: ImageVector,
+    checked: Boolean, onCheckedChange: (Boolean) -> Unit
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = if (checked) Color(0xFFE7F0EC) else Color.White)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, color = Ink)
-                Text(description, fontSize = 12.sp, color = Color.Gray)
+    Card(
+        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = if (checked) Color(0xFFEAF1EE) else Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(Modifier.size(42.dp), shape = RoundedCornerShape(14.dp), color = if (checked) Color.White else Color(0xFFF1F4F2)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = Sea, modifier = Modifier.size(22.dp))
+                }
             }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = Ink, fontSize = 14.sp)
+                Text(description, fontSize = 11.sp, color = Color(0xFF68777A), lineHeight = 15.sp)
+                Surface(shape = RoundedCornerShape(50), color = if (checked) Color(0xFFD8E9E1) else Color(0xFFE7ECE9)) {
+                    Text(status, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 9.sp, color = Sea, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
             Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
