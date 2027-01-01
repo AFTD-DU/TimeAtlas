@@ -14,7 +14,7 @@
 
 ## 全球 HydroBASINS 区域覆盖验证（2027-01-02）
 
-HydroBASINS 官方技术文档将 v1c 区域划分为九个区域：af（非洲）、ar（北美洲北极）、as（中亚与东南亚）、au（澳大利亚与大洋洲）、eu（欧洲与中东）、gr（格陵兰）、na（北美洲与加勒比）、sa（南美洲）、si（西伯利亚）。因此，单独完成 Europe 区域审计不能代表全球覆盖。<Cite ref="turn259178search0" />
+HydroBASINS 官方技术文档将 v1c 区域划分为九个区域：af（非洲）、ar（北美洲北极）、as（中亚与东南亚）、au（澳大利亚与大洋洲）、eu（欧洲与中东）、gr（格陵兰）、na（北美洲与加勒比）、sa（南美洲）、si（西伯利亚）。因此，单独完成 Europe 区域审计不能代表全球覆盖。[HydroBASINS Technical Documentation v1.c, section 3.1](https://data.hydrosheds.org/file/technical-documentation/HydroBASINS_TechDoc_v1c.pdf#page=6)
 
 新增 `.github/workflows/hydrobasins-global.yml`：九区域分别下载官方 Standard 1—12 级 ZIP，并对可获取档案执行全要素几何、ID 与 Pfafstetter 层级审计；各区域独立上传报告。下载失败会单独记录，不能被解释为该区域不存在流域数据。首次九区域运行结果待 Actions 完成后补充。
 
