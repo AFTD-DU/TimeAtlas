@@ -11,6 +11,13 @@
 | HydroBASINS v1 | 全球嵌套子流域面；Pfafstetter 1–12 级；最高细分层约 100 万个面 | HYBAS_ID、Pfafstetter 层级编码、面积、上下游拓扑 | 不覆盖南极洲；不同层级代表不同尺度，不应混作同一统计口径 |
 | HydroATLAS v1 | 与上述河流、湖泊、子流域要素对应的扩展属性库 | BasinATLAS、RiverATLAS、LakeATLAS；每类约 56 个变量，覆盖水文、地形、气候、土地覆盖、土壤/地质和人类影响 | 数据量更大；属性是模型/汇编变量，需逐字段显示来源、年份和单位 |
 
+
+## 全球 HydroBASINS 区域覆盖验证（2027-01-02）
+
+HydroBASINS 官方技术文档将 v1c 区域划分为九个区域：af（非洲）、ar（北美洲北极）、as（中亚与东南亚）、au（澳大利亚与大洋洲）、eu（欧洲与中东）、gr（格陵兰）、na（北美洲与加勒比）、sa（南美洲）、si（西伯利亚）。因此，单独完成 Europe 区域审计不能代表全球覆盖。<Cite ref="turn259178search0" />
+
+新增 `.github/workflows/hydrobasins-global.yml`：九区域分别下载官方 Standard 1—12 级 ZIP，并对可获取档案执行全要素几何、ID 与 Pfafstetter 层级审计；各区域独立上传报告。下载失败会单独记录，不能被解释为该区域不存在流域数据。首次九区域运行结果待 Actions 完成后补充。
+
 ## 重要的名称限制
 
 HydroSHEDS 官方 FAQ 明确说明：HydroRIVERS、HydroLAKES、HydroBASINS 本身不能普遍提供每条水体/流域的名称。不能把 HYRIV_ID、Hylak_id 或 HYBAS_ID 当成地名，也不能凭地图位置猜测河流名称。
