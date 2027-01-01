@@ -171,7 +171,7 @@ def inspect_archive(path: str, scan_values: bool = False) -> dict:
         "value_scan_requested": scan_values,
         "archive_value_scan_passed": (bool(rasters) and not issues and all(item.get("value_scan", {}).get("values_valid", False) for item in rasters)) if scan_values else None,
         "ready_for_map_integration": False,
-        "warning": "HYDE values are model reconstructions, not historical census observations. This report validates archive headers only; it does not verify scientific accuracy or redistribution rights. Era is inferred from period archive names (yearBC_pop.zip/yearAD_pop.zip) when raster filenames contain only a numeric year.",
+        "warning": ("HYDE values are model reconstructions, not historical census observations. " + ("This report scans raster headers and every ASCII cell for structural/value anomalies; it does not verify scientific accuracy or redistribution rights. " if scan_values else "This report validates archive headers only; it does not verify raster-cell integrity, scientific accuracy or redistribution rights. ") + "Era is inferred from period archive names (yearBC_pop.zip/yearAD_pop.zip) when raster filenames contain only a numeric year."),
     }
 
 
