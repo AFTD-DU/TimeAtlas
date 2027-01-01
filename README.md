@@ -92,7 +92,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 | 0.2.0 | 已构建 | Nominatim 地点搜索与地图定位；完善地图生命周期管理。 |
 | 0.1.0 | 初始版本 | Android 工程、中文界面、MapLibre 地图及页面框架。 |
 
-完整记录见 [CHANGELOG.md](CHANGELOG.md)，开发计划见 [docs/ROADMAP.md](docs/ROADMAP.md)，历史时空扩展方案见 [docs/HISTORICAL_ATLAS_PLAN.md](docs/HISTORICAL_ATLAS_PLAN.md)，翻译与术语规范见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)。
+完整记录见 [CHANGELOG.md](CHANGELOG.md)，开发计划见 [docs/ROADMAP.md](docs/ROADMAP.md)，历史时空扩展方案见 [docs/HISTORICAL_ATLAS_PLAN.md](docs/HISTORICAL_ATLAS_PLAN.md)，HYDE 3.3 数据格式与许可核验见 [docs/HYDE_VALIDATION.md](docs/HYDE_VALIDATION.md)，翻译与术语规范见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)。
 
 ## 获取 APK
 
