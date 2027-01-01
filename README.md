@@ -152,10 +152,11 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ## 最新自动化构建
 
+- Android APK：[`53159999303`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159999303) — 成功，Debug APK 约 32.98 MB。
 - HydroRIVERS MVT：[`53159320040`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040) — 成功，20 张真实数据瓦片全部解码，14 项官方属性完整保留。
 - HydroBASINS / HydroRIVERS 全量关联：[`53159545260`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159545260) — 成功，938,544 条河段 HYBAS_L12 全部匹配。
 - HydroBASINS 几何/拓扑审计：[`53159203162`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159203162) — 结构与 ID / 拓扑通过；源几何存在 5,482 个无效多边形警告。
-- 最新 Android CI 正在对最新文档/脚本版本进行最终构建验收；实机测试尚未完成。
+- Android CI：[`53159999303`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159999303) — 成功，Debug APK Artifact 32,975,122 bytes；该构建已覆盖本轮全部应用代码和数据审计脚本，后续仅有文档更新。实机地图渲染、触控和多屏幕尺寸验收仍待完成。
 
 ## 后续开发计划
 
