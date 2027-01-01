@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -208,8 +209,11 @@ private fun CatalogEntryCard(entry: CatalogEntry) {
                 else -> stringResource(R.string.catalog_license_unresolved)
             }
             Text(stringResource(R.string.catalog_license_status, licenseLabel), fontSize = 11.sp, color = if (entry.licenseStatus == "unresolved") Color(0xFF9A5B19) else Color(0xFF52676B))
+            Text(stringResource(R.string.catalog_license_text, entry.license), fontSize = 10.sp, color = Color(0xFF68777A), maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.catalog_access_mode, entry.accessMode), fontSize = 10.sp, color = Color.Gray)
             Text(stringResource(R.string.catalog_size, entry.sizeBytes?.let { formatCatalogSize(it) } ?: stringResource(R.string.catalog_not_measured)), fontSize = 11.sp, color = Color.Gray)
             Text(stringResource(R.string.catalog_checksum, entry.sha256 ?: stringResource(R.string.catalog_not_available)), fontSize = 10.sp, color = Color.Gray)
+            Text(stringResource(R.string.catalog_checksum_state, entry.checksumStatus), fontSize = 10.sp, color = Color.Gray)
             if (entry.caveat.isNotBlank()) Text(entry.caveat, fontSize = 10.sp, color = Color(0xFF68777A), lineHeight = 14.sp)
             if (entry.url.startsWith("https://")) {
                 OutlinedButton(
