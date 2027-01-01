@@ -1,5 +1,8 @@
 import unittest
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 from validate_ghsl_geotiff import scan_all_pixels
 
 
@@ -18,6 +21,7 @@ class FakeDataset:
         return np.ma.array(data, mask=mask)
 
 
+@unittest.skipIf(np is None, "NumPy is installed only in the dedicated GHSL workflow")
 class GhslFullRasterScanTests(unittest.TestCase):
     def test_scans_every_pixel_and_distinguishes_nodata_from_zero(self):
         result = scan_all_pixels(FakeDataset(), np)
