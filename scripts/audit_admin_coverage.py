@@ -173,14 +173,14 @@ def render(report):
             lines.append(f"- ADM{level}：{len(missing)} 个；" + ("、".join(names) if names else "无"))
     if report["deep_audit"]:
         lines += ["", "## 父级关联质量（深度检查）", "",
-                  "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 未文档化字段 | 错误 |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| 层级 | 检查记录 | 父级字段存在 | ID 完全匹配 | 覆盖不完整 | 部分/无匹配 | 字段缺失 | 未文档化字段 | 父级图层不可用 | 错误 |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for level in (3, 4, 5):
             group = [r for r in report["records"] if r["level"] == level]
             checked = [r for r in group if r.get("deep_status") not in ("not_checked", "not_checked_limit")]
-            known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing", "parent_linkage_not_documented"}
+            known = {"parent_ids_match", "partial_parent_id_coverage", "partial_or_no_match", "parent_field_missing", "parent_linkage_not_documented", "parent_layer_unavailable"}
             other = sum(r.get("deep_status") not in known for r in checked)
-            lines.append(f"| ADM{level} | {len(checked)} | {sum(bool(r.get('parent_field_present')) for r in checked)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in checked)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in checked)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in checked)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in checked)} | {sum(r.get('deep_status') == 'parent_linkage_not_documented' for r in checked)} | {other} |")
+            lines.append(f"| ADM{level} | {len(checked)} | {sum(bool(r.get('parent_field_present')) for r in checked)} | {sum(r.get('deep_status') == 'parent_ids_match' for r in checked)} | {sum(r.get('deep_status') == 'partial_parent_id_coverage' for r in checked)} | {sum(r.get('deep_status') == 'partial_or_no_match' for r in checked)} | {sum(r.get('deep_status') == 'parent_field_missing' for r in checked)} | {sum(r.get('deep_status') == 'parent_linkage_not_documented' for r in checked)} | {sum(r.get('deep_status') == 'parent_layer_unavailable' for r in checked)} | {other} |")
     lines += ["", "## 审计状态", "",
               f"- 总体状态：{'完整' if report['audit_status'] == 'complete' else '不完整（部分接口请求失败）'}",
               f"- ADM0 国家目录：{'成功' if report['endpoint_status'].get('0') else '失败'}"]
