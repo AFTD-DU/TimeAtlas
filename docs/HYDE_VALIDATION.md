@@ -18,6 +18,7 @@
 当前工具：
 - `scripts/inspect_hyde_archive.py`：仅读 ZIP 内部 ASCII Grid 的前 6 行头信息，不解压栅格主体。
 - `scripts/test_hyde_archive.py`：测试 BCE/CE 年份映射、无公元 0 年、全球网格头和 ZIP 包名纪元识别。
+- 检查器新增可选 `--scan-values` 流式扫描：逐行读取栅格主体，核对像元总数、NoData、真实零值、负值、非有限值和有效值范围/总和；不将 NoData 计入人口统计，也不把零值当作缺失。该扫描属于结构与数值卫生检查，不证明模型科学准确性。
 
 ## 接入前的强制验证
 
