@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "updated_at": "2027-01-01",
+  "status_definitions": {
+    "integrated": "已在 Android 应用中接入并有对应代码",
+    "verified_not_integrated": "数据源、范围或许可已核验，尚未接入应用",
+    "candidate": "研究候选，语义/许可/覆盖仍需评估"
+  },
+  "datasets": [
+    {
+      "id": "worldpop_global2_r2025a",
+      "topic": "population",
+      "name": "WorldPop Global2 R2025A",
+      "status": "integrated",
+      "coverage": "2015-2030; global country and point queries",
+      "resolution": "~100 m point raster API",
+      "value": "population per raster cell",
+      "license": "CC BY 4.0",
+      "url": "https://api.worldpop.org/v3/documentation",
+      "caveat": "Current app has country summary and point query only; no global heatmap tiles or admin-level raster map."
+    },
+    {
+      "id": "ghsl_ghs_pop_r2023a",
+      "topic": "population_history",
+      "name": "GHSL GHS-POP R2023A",
+      "status": "verified_not_integrated",
+      "coverage": "1975-2030 in five-year epochs",
+      "resolution": "100 m and coarser options; combinations vary",
+      "value": "people per grid cell",
+      "license": "European Commission reuse with attribution",
+      "url": "https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php",
+      "caveat": "2025 and 2030 are projections; download tiles are not a ready-made XYZ service."
+    },
+    {
+      "id": "hydrorivers_v1",
+      "topic": "hydrology",
+      "name": "HydroRIVERS v1",
+      "status": "verified_not_integrated",
+      "coverage": "Global; approximately 8.5 million river reaches",
+      "resolution": "15 arc-second source hydrography",
+      "value": "river reach geometry and source attributes",
+      "license": "HydroSHEDS product license; preserve attribution",
+      "url": "https://www.hydrosheds.org/products/hydrorivers",
+      "caveat": "Thresholded network: catchment >=10 km2 or mean flow >=0.1 m3/s; not every stream."
+    },
+    {
+      "id": "hydrolakes_v1",
+      "topic": "hydrology",
+      "name": "HydroLAKES v1",
+      "status": "verified_not_integrated",
+      "coverage": "Global; approximately 1.4 million lakes/reservoirs",
+      "resolution": "minimum lake area about 10 ha",
+      "value": "lake geometry, area and available morphometric attributes",
+      "license": "CC BY 4.0",
+      "url": "https://www.hydrosheds.org/products/hydrolakes",
+      "caveat": "Small waterbodies below the source threshold may be absent."
+    },
+    {
+      "id": "hydrobasins_v1",
+      "topic": "hydrology",
+      "name": "HydroBASINS",
+      "status": "verified_not_integrated",
+      "coverage": "Global nested sub-basins at multiple levels",
+      "resolution": "15 arc-second HydroSHEDS foundation",
+      "value": "basin polygons and Pfafstetter topology",
+      "license": "HydroSHEDS product license; preserve attribution",
+      "url": "https://www.hydrosheds.org/products/hydrobasins",
+      "caveat": "Topology and regional product coverage must be validated before navigation features are enabled."
+    },
+    {
+      "id": "geoepr_2023",
+      "topic": "ethnicity",
+      "name": "GeoEPR / EPR 2023",
+      "status": "candidate",
+      "coverage": "Politically relevant ethnic groups, 1946-2023",
+      "resolution": "Research settlement polygons; not census enumeration areas",
+      "value": "political relevance and settlement pattern; not global ethnic population counts",
+      "license": "CC BY-NC-SA 4.0",
+      "url": "https://icr.ethz.ch/data/epr/beta.html",
+      "caveat": "Not a population census; polygon coding cannot represent local mixed settlement or precise group proportions."
+    },
+    {
+      "id": "asher_moseley_glottography",
+      "topic": "language_regions",
+      "name": "Asher & Moseley world language areas (Glottography)",
+      "status": "candidate",
+      "coverage": "6,992 digitized language areas",
+      "resolution": "Language area polygons",
+      "value": "traditional/contemporary language areas",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/Glottography/asher2007world",
+      "caveat": "Digitalized atlas areas are not ethnic identities or census counts; provenance and proxy areas must be disclosed."
+    },
+    {
+      "id": "cshapes_2",
+      "topic": "modern_historical_borders",
+      "name": "CShapes 2.0",
+      "status": "integrated",
+      "coverage": "Independent states and dependent territories, 1886-2019",
+      "resolution": "Historical country boundary polygons",
+      "value": "state and dependent-territory boundaries",
+      "license": "CC BY-NC-SA 4.0",
+      "url": "https://icr.ethz.ch/data/cshapes/",
+      "caveat": "Already used by HistoricalTimeline.kt; does not cover ancient dynasties or empires."
+    },
+    {
+      "id": "copernicus_dem_glo90",
+      "topic": "elevation",
+      "name": "Copernicus DEM GLO-90",
+      "status": "verified_not_integrated",
+      "coverage": "Global",
+      "resolution": "90 m DSM",
+      "value": "surface elevation",
+      "license": "Copernicus DEM GLO-90 terms; preserve attribution",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "caveat": "DSM includes buildings and vegetation; distinguish from bare-earth DTM."
+    },
+    {
+      "id": "copernicus_dem_glo30_public",
+      "topic": "elevation",
+      "name": "Copernicus DEM GLO-30 Public",
+      "status": "verified_not_integrated",
+      "coverage": "Public release has geographic gaps; not assumed complete global coverage",
+      "resolution": "30 m DSM",
+      "value": "surface elevation",
+      "license": "Copernicus DEM GLO-30 Public terms; preserve attribution",
+      "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html",
+      "caveat": "CDSE service access to 30 m may require CCM registration/eligibility; validate before enabling."
+    }
+  ]
+}
