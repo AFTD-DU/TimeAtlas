@@ -1,4 +1,9 @@
-## 未发布工程进展（2027-01-02，首次全球行政区元数据覆盖审计）
+## 未发布工程进展（2027-01-02，ADM3+ 父级字段语义校正）
+
+- geoBoundaries 官方 API 文档明确列出标准父级字段：ADM1/ADM2 使用 `ADM0_ID`，ADM2 另有 `ADM1_ID`；文档没有为 ADM3–ADM5 规定同样的标准父级字段。审计器因此将高层级缺少 `ADM{n-1}_ID` 归类为 `parent_linkage_not_documented`，而不是 `parent_field_missing`。
+- HTTP 404 父级图层现在单独标记为 `parent_layer_unavailable`；报告表区分未文档化字段、父级图层不可用和其他错误。
+- 后续需通过逐层 field dictionary 或 EPSG:6933 空间叠置检验 ADM3–ADM5 的父级关系，不能仅凭 ID 字段存在与否作结论。
+
 
 - GitHub Actions run `53166173333` 成功，完成 geoBoundaries gbOpen ADM0/ADM3/ADM4/ADM5 元数据请求并上传 Artifact `18412745760`（JSON + Markdown 报告）。
 - 本轮 ADM0 分母为 233 个 ISO-3 代码；ADM3 覆盖 60（25.8%）、ADM4 覆盖 18（7.7%）、ADM5 覆盖 3（1.3%）。记录数分别为 61、18、3；ADM3 有一个目录外代码 PRI，需后续核查。
