@@ -197,3 +197,14 @@
 - [x] 窗口宽度达到 600 dp 时切换 NavigationRail，主内容区域随之调整。
 - [ ] 在手机横屏、平板、多窗口和折叠屏设备上验证窗口宽度策略。
 - [ ] 评估采用 Compose Material 3 Adaptive NavigationSuite 的版本兼容性与必要性。
+
+
+## HydroRIVERS 矢量瓦片原型新增工作（2027-01-01）
+
+- [x] 新增官方欧洲区域 HydroRIVERS ZIP 到 MVT/PBF 的 XYZ 瓦片构建脚本。
+- [x] 保留原始河段 ID、上下游和流域关联字段白名单；不把 ID 当作河流名称。
+- [x] 新增瓦片索引、Web Mercator bounds、属性白名单离线测试。
+- [x] 新增独立 Actions：下载官方样本、构建欧洲中部 z3—z5 MVT、解码抽样并上传 Artifact。
+- [ ] 等待 Actions 完成并修复构建/几何/编码问题。
+- [ ] 验证 MVT 样本在 MapLibre 中渲染、点击后返回原始属性。
+- [ ] 核对 HydroRIVERS 许可和再分发条款后，再决定是否托管静态瓦片。
