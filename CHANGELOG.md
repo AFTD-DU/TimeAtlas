@@ -1,3 +1,9 @@
+## 未发布工程进展（2027-01-01，HYDE 全像元数据卫生检查）
+
+- 扩展 `scripts/inspect_hyde_archive.py`，新增 `--scan-values`：流式扫描 ASCII Grid 主体，不解压到磁盘；报告预期/实际像元数、NoData、真实零值、负值、非有限值、有效值最小/最大值与总和。
+- 增加离线回归测试，覆盖完整栅格、截断栅格、NoData 与零值区分、负值和 NaN。
+- 更新 HYDE 验证说明与历史时空实施方案。本次只增加数据完整性检查能力，不代表已获得或验证官方完整数据包，也不改变 HYDE 的许可未解决状态，不接入 Android。
+
 ## 未发布工程进展（2027-01-01，Android CI Python 检查覆盖补强）
 
 - 将 Android 主构建中的 Python 语法检查从手工枚举文件改为 `python -m py_compile scripts/*.py`，覆盖 `scripts/` 下全部 Python 脚本，避免新增审计/验证脚本遗漏在语法检查之外。
