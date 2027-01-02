@@ -59,6 +59,56 @@ class DataCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "license_status"):
             validate_catalog(data)
 
+    def hydrolakes_catalog(self):
+        data = copy.deepcopy(VALID)
+        regions = ["af", "ar", "as", "au", "eu", "gr", "na", "sa", "si"]
+        data["datasets"].append({
+            "id": "hydrolakes_v1", "topic": "hydrology", "name": "HydroLAKES v1",
+            "status": "verified_not_integrated", "coverage": "Global", "resolution": "Polygon",
+            "value": "Lake polygons", "license": "CC BY 4.0",
+            "url": "https://example.org/hydrolakes", "caveat": "Audit fixture",
+            "access_mode": "official_download", "license_status": "verified_open",
+            "estimated_size_bytes": None, "sha256": None, "checksum_status": "not_published",
+            "verification": {
+                "spatial_join_status": "global_nine_region_passed",
+                "global_nine_region_join": {
+                    "region_counts": [{"region": code, "uniquely_matched_lake_points": 1} for code in regions],
+                    "uniquely_matched_lake_points": 9,
+                    "lake_points_within_region_mask": 9,
+                    "regions_present": 9, "regions_passed": 9,
+                    "global_coverage_complete": True,
+                    "unmatched_lake_points": 0, "ambiguous_lake_points": 0,
+                    "aggregate_match_rate": 1,
+                },
+            },
+        })
+        return data
+
+    def test_validates_hydrolakes_nine_region_join_totals(self):
+        result = validate_catalog(self.hydrolakes_catalog())
+        self.assertEqual(result["total"], 2)
+
+    def test_rejects_hydrolakes_regional_count_mismatch(self):
+        data = self.hydrolakes_catalog()
+        join = data["datasets"][1]["verification"]["global_nine_region_join"]
+        join["region_counts"][0]["uniquely_matched_lake_points"] = 2
+        with self.assertRaisesRegex(ValueError, "regional counts must sum"):
+            validate_catalog(data)
+
+    def test_rejects_missing_hydrolakes_region(self):
+        data = self.hydrolakes_catalog()
+        join = data["datasets"][1]["verification"]["global_nine_region_join"]
+        join["region_counts"].pop()
+        with self.assertRaisesRegex(ValueError, "each of the nine"):
+            validate_catalog(data)
+
+    def test_rejects_false_hydrolakes_global_pass(self):
+        data = self.hydrolakes_catalog()
+        join = data["datasets"][1]["verification"]["global_nine_region_join"]
+        join["global_coverage_complete"] = False
+        with self.assertRaisesRegex(ValueError, "global coverage flag"):
+            validate_catalog(data)
+
 
 if __name__ == "__main__":
     unittest.main()
