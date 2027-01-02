@@ -24,10 +24,24 @@ def finite_number(value):
 
 
 
+def geodesic_polygonal_area_m2(geometry, geod=None) -> float:
+    """Sum absolute WGS84 geodesic areas of polygon parts; ignore non-area parts."""
+    from pyproj import Geod
+
+    geod = geod or Geod(ellps="WGS84")
+    if geometry.geom_type == "Polygon":
+        return abs(float(geod.geometry_area_perimeter(geometry)[0]))
+    if geometry.geom_type in {"MultiPolygon", "GeometryCollection"}:
+        return sum(geodesic_polygonal_area_m2(part, geod) for part in geometry.geoms)
+    return 0.0
+
+
 def diagnose_repair(geometry) -> dict:
-    """Measure a make_valid preview without mutating or exporting source geometry."""
+    """Measure planar and WGS84 geodesic make_valid previews without mutating source."""
+    from pyproj import Geod
     from shapely import make_valid
 
+    geod = Geod(ellps="WGS84")
     fixed = make_valid(geometry)
     polygonal_area = 0.0
     polygon_parts = 0
@@ -49,6 +63,12 @@ def diagnose_repair(geometry) -> dict:
     relative_area_change = None
     if math.isfinite(original_area) and original_area > 0:
         relative_area_change = abs(polygonal_area - original_area) / original_area
+
+    original_geodesic_area = geodesic_polygonal_area_m2(geometry, geod)
+    repaired_geodesic_area = geodesic_polygonal_area_m2(fixed, geod)
+    relative_geodesic_area_change = None
+    if math.isfinite(original_geodesic_area) and original_geodesic_area > 0:
+        relative_geodesic_area_change = abs(repaired_geodesic_area - original_geodesic_area) / original_geodesic_area
     return {
         "repaired_geometry_type": fixed.geom_type,
         "repaired_is_valid": bool(fixed.is_valid),
@@ -58,6 +78,11 @@ def diagnose_repair(geometry) -> dict:
         "repaired_polygonal_area": polygonal_area,
         "relative_planar_area_change": relative_area_change,
         "area_comparison_available": relative_area_change is not None,
+        "original_geodesic_area_m2": original_geodesic_area,
+        "repaired_geodesic_area_m2": repaired_geodesic_area,
+        "relative_geodesic_area_change": relative_geodesic_area_change,
+        "geodesic_area_comparison_available": relative_geodesic_area_change is not None,
+        "geodesic_area_method": "WGS84 ellipsoid via pyproj.Geod; absolute polygon-part areas summed; non-polygon parts excluded",
     }
 
 def validate_archive(archive_path: str) -> dict:
@@ -78,7 +103,7 @@ def validate_archive(archive_path: str) -> dict:
         "invalid_geometries": 0,
         "invalid_geometry_reasons": {},
         "invalid_geometry_samples": [],
-        "repair_diagnostic": {"attempted": 0, "valid_outputs": 0, "polygon_only_outputs": 0, "outputs_with_nonpolygon_parts": 0, "outputs_with_unavailable_area_comparison": 0, "max_relative_planar_area_change": None},
+        "repair_diagnostic": {"attempted": 0, "valid_outputs": 0, "polygon_only_outputs": 0, "outputs_with_nonpolygon_parts": 0, "outputs_with_unavailable_area_comparison": 0, "outputs_with_unavailable_geodesic_area_comparison": 0, "max_relative_planar_area_change": None, "max_relative_geodesic_area_change": None},
         "non_polygon_geometries": 0,
         "geometry_types": {},
         "missing_or_invalid_lake_area": 0,
@@ -119,6 +144,7 @@ def validate_archive(archive_path: str) -> dict:
         geometry_types = Counter()
         invalid_reasons = Counter()
         repair_area_changes = []
+        repair_geodesic_area_changes = []
         area_min = area_max = shore_min = shore_max = None
         with fiona.open(local_shp) as layer:
             fields = {str(field).lower() for field in layer.schema["properties"]}
@@ -161,8 +187,11 @@ def validate_archive(archive_path: str) -> dict:
                         report["repair_diagnostic"]["polygon_only_outputs"] += int(diagnostic["polygon_part_count"] > 0 and diagnostic["nonpolygon_part_count"] == 0)
                         report["repair_diagnostic"]["outputs_with_nonpolygon_parts"] += int(diagnostic["nonpolygon_part_count"] > 0)
                         report["repair_diagnostic"]["outputs_with_unavailable_area_comparison"] += int(not diagnostic["area_comparison_available"])
+                        report["repair_diagnostic"]["outputs_with_unavailable_geodesic_area_comparison"] += int(not diagnostic["geodesic_area_comparison_available"])
                         if diagnostic["relative_planar_area_change"] is not None:
                             repair_area_changes.append(diagnostic["relative_planar_area_change"])
+                        if diagnostic["relative_geodesic_area_change"] is not None:
+                            repair_geodesic_area_changes.append(diagnostic["relative_geodesic_area_change"])
                         if len(report["invalid_geometry_samples"]) < 50:
                             report["invalid_geometry_samples"].append({"hylak_id": lake_id, "reason": reason, "repair_preview": diagnostic})
 
@@ -188,6 +217,7 @@ def validate_archive(archive_path: str) -> dict:
         report["geometry_types"] = dict(geometry_types)
         report["invalid_geometry_reasons"] = dict(invalid_reasons.most_common())
         report["repair_diagnostic"]["max_relative_planar_area_change"] = max(repair_area_changes) if repair_area_changes else None
+        report["repair_diagnostic"]["max_relative_geodesic_area_change"] = max(repair_geodesic_area_changes) if repair_geodesic_area_changes else None
         report["lake_area_km2"] = {"min": area_min, "max": area_max}
         report["shore_length_km"] = {"min": shore_min, "max": shore_max}
 
