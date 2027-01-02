@@ -1,0 +1,62 @@
+name: HydroLAKES 官方全球湖泊档案审计
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/inspect_hydrosheds_archive.py"
+      - ".github/workflows/hydrolakes-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrolakes-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: 下载并检查 HydroLAKES v1 全球湖泊多边形档案
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 下载 HydroSHEDS 官方 Shapefile ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip"
+          curl --fail --location --retry 3 --retry-delay 5 --output HydroLAKES_polys_v10_shp.zip "$URL"
+          test -s HydroLAKES_polys_v10_shp.zip
+          echo "HYDROLAKES_SOURCE_URL=$URL" >> "$GITHUB_ENV"
+          echo "HYDROLAKES_BYTES=$(stat -c%s HydroLAKES_polys_v10_shp.zip)" >> "$GITHUB_ENV"
+          echo "HYDROLAKES_SHA256=$(sha256sum HydroLAKES_polys_v10_shp.zip | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: 审计 Shapefile 结构、要素数量、ID 字段和坐标系
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/inspect_hydrosheds_archive.py hydrolakes HydroLAKES_polys_v10_shp.zip > hydrolakes-archive-audit.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path("hydrolakes-archive-audit.json").read_text(encoding="utf-8"))
+          report["source_url"] = os.environ["HYDROLAKES_SOURCE_URL"]
+          report["downloaded_bytes"] = int(os.environ["HYDROLAKES_BYTES"])
+          report["sha256"] = os.environ["HYDROLAKES_SHA256"]
+          report["license"] = "CC BY 4.0"
+          report["official_product_page"] = "https://www.hydrosheds.org/products/hydrolakes"
+          report["audit_scope"] = "ZIP contents, Shapefile headers, DBF record counts and fields, WGS84 PRJ marker; not full feature geometry validation"
+          Path("hydrolakes-archive-audit.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          if not report.get("valid"):
+              raise SystemExit("HydroLAKES archive structural audit failed")
+          PY
+      - name: 上传档案审计报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroLAKES-archive-audit
+          path: hydrolakes-archive-audit.json
+          if-no-files-found: warn
+          retention-days: 30
