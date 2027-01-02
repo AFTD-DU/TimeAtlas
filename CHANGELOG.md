@@ -6,7 +6,7 @@
 - Updated the regional join workflow to summarize results and run all nine regions on code changes; manual dispatch still supports a selected region or all regions.
 
 ### Validation
-- HydroLAKES full-data audit run `53252807162` completed successfully: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged and topology review is still pending. The nine-region join workflow is separately running; no global join pass is claimed yet.
+- HydroLAKES full-data audit run `53252807162` completed successfully: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged and topology review is still pending. EU join run `53253142777` passed: 117,604 in-region lake pour points uniquely matched, with zero unmatched and zero ambiguous points. A nine-region run is queued. A follow-up correction ensures a single-region pass cannot set the global-pass flag; only the full nine-region scope can do so.
 
 ## [Unreleased] - 2027-01-02
 
