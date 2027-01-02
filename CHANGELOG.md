@@ -1,6 +1,7 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added reproducibility metadata to GeoJSON audit reports: tool version, Shapely/pyproj versions and SHA-256 of the exact source file bytes.
 - Extended the GeoJSON geometry audit to recursively inspect GeometryCollections and added regression coverage for mixed geometry collections and invalid source polygons. The audit remains read-only and does not repair source geometry.
 - Started module 01 (Global Geographic Data Foundation) with `docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md`: defined CRS roles, axis order, antimeridian/polar handling, source/normalized/published/display data layers, geometry quality states, measurement semantics and module acceptance gates. This is a specification milestone only; it does not claim existing datasets have been normalized or the module is complete.
 
