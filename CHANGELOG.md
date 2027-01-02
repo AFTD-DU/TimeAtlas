@@ -1,6 +1,15 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks all invalid source polygons against valid neighboring lake geometries, distinguishes zero-area boundary touches from positive-area overlaps, and preserves the original archive unchanged.
+- Added regression tests for polygonal extraction, positive-area overlap, and boundary-only contact; integrated the audit into the official-data GitHub Actions workflow.
+
+### Validation
+- The new full-archive topology audit is queued by the workflow change; no overlap counts or geometry-quality pass are claimed until its artifact is produced.
+
+## [Unreleased] - 2027-01-02
+
+### Added
 - Added a nine-region HydroLAKES pour-point to HydroBASINS L12 summary tool. It keeps missing reports, download failures, audit failures, and spatial-quality failures distinct; global pass requires every expected region to pass.
 - Added regression tests for incomplete regional coverage, quality failures, download failures, region mismatches, and invalid region codes.
 - Updated the regional join workflow to summarize results and run all nine regions on code changes; manual dispatch still supports a selected region or all regions.
