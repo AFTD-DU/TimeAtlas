@@ -82,7 +82,8 @@
   "limitations": [
     "This is a low-zoom visualization prototype from the 2010 1 km sample only.",
     "Average-resampled tile pixels are visual averages, not population totals or density estimates.",
-    "No Android integration, hosted tile endpoint, all-epoch validation or full-pixel audit is implied.",
+    "The four published preview epochs are limited to 1975, 2000, 2010 and 2020 at 1 km; other epochs and resolutions are not included.",
+    "Tiles are published on the gh-pages branch; HTTP response checks and Android device rendering remain separate acceptance steps.",
     "Transparent output represents zero or NoData and must not be interpreted as a missing-data value of zero."
   ]
 }
