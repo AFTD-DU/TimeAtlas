@@ -7,7 +7,7 @@ on:
         description: HydroBASINS region to audit (all runs all nine regions)
         type: choice
         required: true
-        default: eu
+        default: all
         options:
           - eu
           - af
