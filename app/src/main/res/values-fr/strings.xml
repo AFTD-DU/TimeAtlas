@@ -52,6 +52,7 @@
 <string name="climate_error">Données climatiques temporairement indisponibles.</string>
 <string name="layer_hydro">Hydrographie mondiale</string>
 <string name="layer_hydro_desc">Référence hydrographique mondiale Esri ; généralisée à petite échelle, avec des détails et une couverture limités.</string>
+<string name="layer_lakes">Lacs HydroLAKES (aperçu Europe)</string><string name="layer_lakes_desc">Polygones lacustres indépendants HydroLAKES v1 ; zone pilote européenne uniquement, zoom 3–5. Source : HydroSHEDS, CC BY 4.0.</string><string name="layer_lakes_attribution">Données lacustres : HydroLAKES v1 / HydroSHEDS · CC BY 4.0.</string>
 <string name="language_attribution">Localisations linguistiques : Glottolog 5.4 · CC BY 4.0.</string>
 <string name="population_point_title">Interroger la cellule de population</string>
 <string name="population_point_year">Année des données</string>
