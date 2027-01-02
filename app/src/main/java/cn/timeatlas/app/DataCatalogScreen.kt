@@ -88,7 +88,7 @@ private suspend fun downloadCatalog(context: android.content.Context): CatalogSn
     }
 
 @Composable
-fun DataCatalogScreen(networkMode: NetworkMode = NetworkMode.AUTO) {
+internal fun DataCatalogScreen(networkMode: NetworkMode = NetworkMode.AUTO) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf<List<CatalogEntry>>(emptyList()) }
