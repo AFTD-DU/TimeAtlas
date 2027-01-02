@@ -131,13 +131,13 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 ## 项目概览
 
 - 当前开发版本：**0.9.3**
-- 发布状态：首个公开预览版（公开体验版，非稳定版）
+- 发布状态：0.9.3 公开预览版（Debug 签名，仅供体验，非稳定版）
 - Android 应用 ID：`cn.timeatlas.app`
 - 最低 Android 版本：Android 6.0（API 23）
 - 技术栈：Kotlin、Jetpack Compose、MapLibre Native
 - 构建方式：GitHub Actions 云端编译
 
-## 近期工程进展（2027-01-02）
+## 最新公开版本与工程进展（2027-01-02）\n\n- 最新 GitHub Release：[`v0.9.3`](https://github.com/AFTD-DU/TimeAtlas/releases/tag/v0.9.3)，已附带 `app-debug.apk`（61,928,506 bytes，SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`）。这是 Debug 签名体验包，不保证跨构建覆盖升级；安装前请备份数据。\n- 对应发布工作流已完成；最新主分支提交 `8347be9` 的 Android 工作流 run `53270221668` 结果为 success。CI 成功不等于真机验收。
 
 - HydroLAKES 欧洲 MVT 新版保护验证 run `53267851301` 已通过：20 张 XYZ 瓦片（z3—z5）全部解码成功；82,892 个要素实例，缺失 Hylak_id 0、异常几何类型 0；单瓦片 2,000,000 bytes 上限通过，实测最大 1,307,261 bytes。按 zoom 统计：z3 2 张/1,408,168 bytes，z4 6 张/1,604,820 bytes，z5 12 张/1,809,770 bytes。Artifact `18453840730`，2,519,915 bytes，SHA-256 `7ecc9ec06e8da1c3ea2c5f1a65ff04af5745568168af9efb75c08d5824cc6a68`，预计 2027-02-01 到期。仅为欧洲局部 MVT 原型，不代表全球服务、Android 集成或正式数据发布。
 - Android 最新 CI run `53267934717` 已成功：Debug APK 构建和上传通过。Artifact `18453677565`，33,031,295 bytes，SHA-256 `e626ac1ed7a19ba0b7c3d016757595529ac7520bbdc78aa68ef0352203255b54`，预计 2027-02-01 到期。该包为 CI Debug 构建，不是稳定签名包，未完成真机验收。
