@@ -133,4 +133,5 @@
 
 <string name="layer_ghsl_year">GHSL歴史人口の年</string>
 <string name="layer_ghsl_year_desc">全ラスター検査が完了し、プレビュータイルが公開された年のみ選択できます。</string>
+<string name="network_mode_title">ネットワーク接続モード</string><string name="network_mode_note">設定は端末に保存されます。現在のバージョンでは通信経路は切り替わらず、オフライン利用も保証されません。</string><string name="network_mode_auto">自動</string><string name="network_mode_auto_desc">標準設定。今後、利用可能性に応じてデータソースを選択します。</string><string name="network_mode_global">グローバル直接接続</string><string name="network_mode_global_desc">公式データ提供元と既存のグローバルサービスを優先します。</string><string name="network_mode_china">中国本土互換</string><string name="network_mode_china_desc">ライセンスとデータ整合性を確認した国内ミラー用です。</string><string name="network_mode_offline">オフラインのみ</string><string name="network_mode_offline_desc">ダウンロード済みデータのみを読む想定です。機能は開発中です。</string>
 </resources>
