@@ -17,8 +17,8 @@ class GeographicIdRegistryTests(unittest.TestCase):
         result=build_registry(iso,rows,"iso-hash","gb-hash","gb90-2027-01-01")
         self.assertEqual(iso[0]["entity_id"],"iso3166-1:DEU")
         self.assertEqual(result["administrative_units"][0]["admin_unit_id"],"geoboundaries:DEU-1-abc")
-        self.assertEqual(result["administrative_units"][0]["country_entity_id"],"iso3166-1:DEU")
-        self.assertIsNone(result["administrative_units"][1]["country_entity_id"])
+        self.assertEqual(result["administrative_units"][0]["iso3166_entity_id"],"iso3166-1:DEU")
+        self.assertIsNone(result["administrative_units"][1]["iso3166_entity_id"])
         self.assertEqual(result["quality"]["unmapped_geoBoundaries_iso3"],["ZZZ"])
         self.assertFalse(iso[0]["sovereignty_assertion"])
     def test_iso_numeric_code_is_zero_padded(self):
@@ -42,7 +42,7 @@ class GeographicIdRegistryTests(unittest.TestCase):
     def test_no_name_matching_or_sovereignty_inference(self):
         iso=[{"entity_id":"iso3166-1:DEU","iso3166_1_alpha3":"DEU","name":"Germany"}]
         result=build_registry(iso,[{"boundaryID":"x","boundaryName":"Germany"}],"a","b","snapshot")
-        self.assertIsNone(result["administrative_units"][0]["country_entity_id"])
+        self.assertIsNone(result["administrative_units"][0]["iso3166_entity_id"])
         self.assertEqual(result["quality"]["name_based_matches_performed"],0)
         self.assertEqual(result["quality"]["sovereignty_claims_inferred"],0)
 if __name__=="__main__": unittest.main()
