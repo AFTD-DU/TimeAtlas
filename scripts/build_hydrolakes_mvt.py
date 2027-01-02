@@ -224,12 +224,15 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
         "encoded_feature_tile_instances": encoded_features,
         "attributes": list(ATTRIBUTES),
         "attribution": "HydroLAKES v1 / HydroSHEDS; modified by TimeAtlas for regional XYZ vector-tile preview.",
+        "license": "CC BY 4.0",
+        "citation": "HydroSHEDS / HydroLAKES v1. https://www.hydrosheds.org/products/hydrolakes",
         "limitations": [
             "Bounded Europe pilot only; not a global tileset.",
             "Invalid source geometries are skipped, not repaired or silently altered.",
             "Polygons are clipped and simplified for display; tile geometry is not an analytical source.",
-            "No Android integration or public hosting is performed by this workflow.",
-            "HydroSHEDS redistribution terms must be rechecked before publishing generated tiles."
+            "Europe pilot only; tiles are not suitable for global analysis.",
+            "Source polygons are simplified for visualization and must not be used for area or hydrological analysis.",
+            "HydroLAKES v1 is distributed under CC BY 4.0; retain the attribution and citation in metadata."
         ]
     }
     (output_dir / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
