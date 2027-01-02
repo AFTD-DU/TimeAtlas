@@ -1,3 +1,16 @@
+## [0.9.3] - 2027-01-02
+
+### Added
+- Added per-zoom MVT tile statistics and a configurable 2,000,000-byte per-tile build guard for the HydroLAKES Europe vector-tile prototype.
+- Added regression coverage for zoom-level summaries and synchronized project documentation with verified CI results.
+
+### Validation
+- HydroLAKES MVT run `53267851301` passed: 20 tiles, 82,892 decoded feature-tile instances, 0 missing lake IDs, 0 invalid geometry types. Maximum tile size was 1,307,261 bytes under the 2,000,000-byte limit. Per-zoom: z3 2 tiles / 1,408,168 bytes; z4 6 / 1,604,820 bytes; z5 12 / 1,809,770 bytes. Artifact `18453840730` (2,519,915 bytes; SHA-256 `7ecc9ec06e8da1c3ea2c5f1a65ff04af5745568168af9efb75c08d5824cc6a68`). Europe pilot only; no Android integration or public hosting.
+- Android Actions run `53267934717` passed the Debug APK build and upload. Artifact `18453677565` (33,031,295 bytes; SHA-256 `e626ac1ed7a19ba0b7c3d016757595529ac7520bbdc78aa68ef0352203255b54`). CI Debug build only; no real-device acceptance.
+
+### Notes
+- The 2 MB per-tile limit is an engineering guard, not a universal mobile-network guarantee. Global partitions, public hosting, redistribution permissions and Android integration remain open.
+
 ## [Unreleased] - 2027-01-02
 
 ### Added
