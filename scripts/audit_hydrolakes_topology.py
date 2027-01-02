@@ -14,7 +14,6 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-import fiona
 from shapely import STRtree, make_valid
 from shapely.geometry import MultiPolygon, shape
 
@@ -61,6 +60,8 @@ def finite_nonnegative(value: float) -> bool:
 
 
 def audit_topology(archive_path: str | Path) -> dict:
+    import fiona
+
     report = {
         "dataset": "HydroLAKES v1",
         "audit": "make_valid preview topology against source-valid neighboring lake polygons",
