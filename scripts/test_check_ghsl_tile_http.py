@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from check_ghsl_tile_http import (
+    PNG_END,
     PNG_SIGNATURE,
     SUPPORTED_EPOCHS,
     USER_AGENT,
@@ -28,7 +29,7 @@ class GhslTileHttpTests(unittest.TestCase):
         response = MagicMock()
         response.status = 200
         response.headers.get_content_type.return_value = "image/png"
-        response.read.return_value = PNG_SIGNATURE
+        response.read.return_value = PNG_SIGNATURE + b'payload' + PNG_END
         response.__enter__.return_value = response
         mocked_urlopen.return_value = response
 
@@ -49,6 +50,18 @@ class GhslTileHttpTests(unittest.TestCase):
         mocked_urlopen.return_value = response
 
         with self.assertRaisesRegex(RuntimeError, "Expected image/png"):
+            check_tile(tile_url(2020, 0, 0, 0))
+
+    @patch("check_ghsl_tile_http.urlopen")
+    def test_rejects_truncated_png(self, mocked_urlopen):
+        response = MagicMock()
+        response.status = 200
+        response.headers.get_content_type.return_value = "image/png"
+        response.read.return_value = PNG_SIGNATURE + b"partial"
+        response.__enter__.return_value = response
+        mocked_urlopen.return_value = response
+
+        with self.assertRaisesRegex(RuntimeError, "missing IEND"):
             check_tile(tile_url(2020, 0, 0, 0))
 
     @patch("check_ghsl_tile_http.urlopen")
