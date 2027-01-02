@@ -18,6 +18,40 @@ REQUIRED = {
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 SHA256_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
 
+HYDROBASINS_V1C_REGIONS = {"af", "ar", "as", "au", "eu", "gr", "na", "sa", "si"}
+
+
+def validate_hydrolakes_global_join(row):
+    verification = row.get("verification", {})
+    join = verification.get("global_nine_region_join")
+    if join is None:
+        if verification.get("spatial_join_status") == "global_nine_region_passed":
+            raise ValueError("hydrolakes_v1: global join status requires a verification report")
+        return
+    if not isinstance(join, dict):
+        raise ValueError("hydrolakes_v1: global_nine_region_join must be an object")
+    regions = join.get("region_counts")
+    if not isinstance(regions, list):
+        raise ValueError("hydrolakes_v1: region_counts must be a list")
+    codes = [item.get("region") for item in regions if isinstance(item, dict)]
+    if len(codes) != len(regions) or set(codes) != HYDROBASINS_V1C_REGIONS or len(codes) != len(set(codes)):
+        raise ValueError("hydrolakes_v1: region_counts must contain each of the nine HydroBASINS v1c regions exactly once")
+    counts = [item.get("uniquely_matched_lake_points") for item in regions]
+    if any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in counts):
+        raise ValueError("hydrolakes_v1: regional match counts must be non-negative integers")
+    matched = join.get("uniquely_matched_lake_points")
+    in_mask = join.get("lake_points_within_region_mask")
+    if isinstance(matched, bool) or not isinstance(matched, int) or sum(counts) != matched or matched != in_mask:
+        raise ValueError("hydrolakes_v1: regional counts must sum to the global in-mask match count")
+    if join.get("regions_present") != 9 or join.get("regions_passed") != 9:
+        raise ValueError("hydrolakes_v1: all nine expected regions must be present and passed")
+    if join.get("global_coverage_complete") is not True:
+        raise ValueError("hydrolakes_v1: global coverage flag requires all nine regions to pass")
+    if join.get("unmatched_lake_points") != 0 or join.get("ambiguous_lake_points") != 0:
+        raise ValueError("hydrolakes_v1: global join cannot pass with unmatched or ambiguous points")
+    if join.get("aggregate_match_rate") != 1:
+        raise ValueError("hydrolakes_v1: global join pass requires a 100% in-mask match rate")
+
 
 def validate_catalog(data):
     if data.get("schema_version") != 2:
@@ -61,6 +95,8 @@ def validate_catalog(data):
             raise ValueError(f"{dataset_id}: a SHA-256 value requires checksum_status=verified")
         if checksum is None and row["checksum_status"] == "verified":
             raise ValueError(f"{dataset_id}: verified checksum status requires a SHA-256 value")
+        if dataset_id == "hydrolakes_v1":
+            validate_hydrolakes_global_join(row)
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate dataset id")
     return {
