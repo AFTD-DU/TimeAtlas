@@ -1,3 +1,18 @@
+## [Unreleased] - 2027-01-02
+
+### Added
+- Added HydroLAKES v1 official archive download and structural audit workflow.
+- Added full-feature audit for lake ID uniqueness, polygon validity and key numeric attributes.
+- Recorded the verified 820,295,132-byte HydroLAKES archive and SHA-256 in the data catalog.
+
+### Changed
+- Updated README, data sources, global coverage and roadmap to distinguish downloaded/structurally audited lake data from pending full geometry audit and Android integration.
+- Documented the limited first release scope of HydroSHEDS v2 core data separately from the global HydroLAKES v1 secondary product.
+
+### Validation
+- HydroLAKES archive structural audit passed: 1,427,688 DBF records, Hylak_id field, Polygon shape type, WGS84 PRJ and required Shapefile companion files.
+- Full feature-level geometry and attribute audit is in progress; no Android lake layer is claimed.
+
 # 更新日志
 
 ## 未发布 GHSL 四时期人口地图预览开发（2027-01-02）
