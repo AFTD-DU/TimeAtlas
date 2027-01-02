@@ -27,6 +27,7 @@
 ### Data research
 - Verified the official JRC GHS-POP R2023A 12-epoch timeline (1975–2030 at five-year intervals): ten historical estimates (1975–2020) and two projections (2025/2030).
 - Added a dedicated expansion specification. The app still exposes only the four validated/published 1 km previews (1975, 2000, 2010, 2020); six historical epochs remain pending file-level validation and publication.
+- Added an isolated GitHub Actions audit workflow for the six missing historical epochs (1980, 1985, 1990, 1995, 2005, 2015), with per-file SHA-256, GeoTIFF metadata assertions and full-pixel scans. Its run result is pending verification.
 - No new epoch is marked as implemented until its GeoTIFF metadata, SHA-256 and full-pixel scan pass.
 
 
