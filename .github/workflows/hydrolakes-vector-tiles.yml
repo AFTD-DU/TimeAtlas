@@ -43,7 +43,7 @@ jobs:
       - name: 构建欧洲区域 XYZ MVT 样本
         run: |
           python scripts/build_hydrolakes_mvt.py HydroLAKES_polys_v10_shp.zip \
-            --output hydrolakes-mvt --bbox -5 42 25 60 --min-zoom 3 --max-zoom 5
+            --output hydrolakes-mvt --bbox -5 42 25 60 --min-zoom 3 --max-zoom 5 --max-tile-bytes 2000000
       - name: 解码并验证全部 MVT 瓦片
         run: |
           python - <<'PY'
