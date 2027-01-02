@@ -39,7 +39,12 @@ jobs:
           python-version: "3.12"
 
       - name: Install vector audit dependencies
-        run: python -m pip install --disable-pip-version-check fiona shapely
+        run: python -m pip install --disable-pip-version-check fiona shapely pyproj
+
+      - name: Test geodesic repair diagnostics
+        run: |
+          python -m py_compile scripts/validate_hydrolakes_features.py
+          python -m unittest discover -s scripts -p 'test_hydrolakes_features.py' -v
 
       - name: Audit archive structure
         shell: bash
