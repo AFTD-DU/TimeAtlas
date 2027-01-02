@@ -50,6 +50,10 @@ internal enum class NetworkMode(val storedValue: String) {
     CHINA("china"),
     OFFLINE("offline");
 
+    /** True only when this mode permits optional HTTP data refreshes. */
+    val allowsRemoteDataRefresh: Boolean
+        get() = this != OFFLINE
+
     companion object {
         fun fromStoredValue(value: String?): NetworkMode =
             values().firstOrNull { it.storedValue == value } ?: AUTO
