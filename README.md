@@ -138,7 +138,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 ## 近期工程进展（2027-01-02）
 
 - GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
-- Android 端已加入 GHSL 图层开关与 RasterSource；相关 Kotlin / MapLibre API 编译修复已通过后续 Android CI。GHSL 目前仍是 2020 / 1 km 低缩放预览，实机渲染待验收。
+- Android 端已加入 GHSL 四期（1975/2000/2010/2020）独立 RasterSource/Layer 与年份选择器；修复 AdminBoundaryMap 调用参数后的 Android CI run 53230271499 已成功，Debug APK Artifact 约 33.0 MB。真机渲染、触控和地图性能仍待验收。
 - 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
 - 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
 - 最新 Android CI 已通过 Python 审计脚本/八语言检查与 Gradle Debug APK 编译；本轮仅增加数据审计脚本和文档，未改变 Android UI 功能。实机地图渲染、触控和多屏幕尺寸验收仍待完成。
@@ -219,7 +219,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 - ADM3–ADM5 全球覆盖率和父级关联质量报告（已加入每周自动审计；接口异常时明确标记为不完整并保留报告，真实覆盖率仍待首次成功运行确认）。
 - 国家/地区完整详情页、边界差异对照和争议区域专题说明。
-- 全球人口热力图、GHSL 1975—2030 历史人口栅格地图，以及县市级人口统计与专题地图。GHSL 官方 S3 清单已实测取得 48 个 GeoTIFF 对象，四种配置均覆盖 12 期；2020 年 1 km 样本已完成 SHA-256 与 GeoTIFF 元数据/抽样检查。已新增低缩放级别 XYZ PNG 瓦片原型生成脚本和独立 Actions 流水线；真实 2020/1 km 样本构建成功，zoom 0—4 共写出 178 张 PNG 瓦片，压缩包约 5.38 MB。瓦片已发布至 gh-pages，MapLibre RasterSource/图层开关已进入 Android 并通过 CI 编译；真实设备渲染待验收。四个时期（1975/2000/2010/2020）的 1 km 样本已完成全像元质量扫描，但地图瓦片仍只生成 2020/1 km，不能视为完整历史人口图层。
+- 全球人口热力图、GHSL 1975—2030 完整历史人口栅格地图，以及县市级人口统计与专题地图仍在开发。GHSL 官方 S3 清单已实测取得 48 个 GeoTIFF 对象，四种配置均覆盖 12 期；1975、2000、2010、2020 四个 1 km 样本已完成 SHA-256、GeoTIFF 元数据和每期 649,476,000 像元全量扫描。四期各生成 178 张 zoom 0—4 PNG 瓦片并发布至 gh-pages；Android 已加入年份选择器和四个独立图层，CI 编译通过。其余 8 个估算时期、预测时期、其他分辨率、行政区人口统计和真机渲染仍未完成。
 - 全球民族空间分布及族群人口统计（须逐国核对普查分类、年份与空间精度）；语言区域数据仍须与民族统计严格区分。
 - Copernicus DEM GLO-90 单点高程查询已进入 0.8.3 开发版；全球高程栅格图层、坡度/坡向仍未完成。当前 Esri Hillshade 只是阴影图像。
 - HydroRIVERS 已完成欧洲中部 MVT 真实瓦片原型和 14 项官方属性编码；HydroBASINS 欧洲 1—12 级完成全要素 ID / Pfafstetter / 上下游引用审计，并与 938,544 条 HydroRIVERS 河段完成 HYBAS_L12 全量 ID 联查。Android MapLibre 渲染、点击属性查询和全球分区瓦片仍未完成；HydroLAKES 原始矢量接入仍待推进。
@@ -302,7 +302,7 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 - HydroRIVERS MVT：[`53159320040`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040) — 成功，20 张真实数据瓦片全部解码，14 项官方属性完整保留。
 - HydroBASINS / HydroRIVERS 全量关联：[`53159545260`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159545260) — 成功，938,544 条河段 HYBAS_L12 全部匹配。
 - HydroBASINS 几何/拓扑审计：[`53159203162`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159203162) — 结构与 ID / 拓扑通过；源几何存在 5,482 个无效多边形警告。
-- Android CI：[`53159999303`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159999303) — 成功，Debug APK Artifact 32,975,122 bytes；该构建已覆盖本轮全部应用代码和数据审计脚本，后续仅有文档更新。实机地图渲染、触控和多屏幕尺寸验收仍待完成。
+- Android CI：[`53230271499`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53230271499) — 成功，已覆盖 GHSL 四期年份选择器及 AdminBoundaryMap 调用修复；Debug APK Artifact 33,011,573 bytes。后续仅有文档与 Python 报告文案/测试更新，Android 真机地图渲染、触控和多屏幕尺寸验收仍待完成。
 
 ## 后续开发计划
 
