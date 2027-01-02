@@ -227,10 +227,9 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
         "license": "CC BY 4.0",
         "citation": "HydroSHEDS / HydroLAKES v1. https://www.hydrosheds.org/products/hydrolakes",
         "limitations": [
-            "Bounded Europe pilot only; not a global tileset.",
+            "Europe pilot only (WGS84 bbox -5,42,25,60; zoom 3–5); not a global tileset.",
             "Invalid source geometries are skipped, not repaired or silently altered.",
             "Polygons are clipped and simplified for display; tile geometry is not an analytical source.",
-            "Europe pilot only; tiles are not suitable for global analysis.",
             "Source polygons are simplified for visualization and must not be used for area or hydrological analysis.",
             "HydroLAKES v1 is distributed under CC BY 4.0; retain the attribution and citation in metadata."
         ]
