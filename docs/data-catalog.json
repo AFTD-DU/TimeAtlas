@@ -77,7 +77,33 @@
           2020
         ],
         "android_year_selector": true,
-        "device_rendering": "pending"
+        "device_rendering": "pending",
+        "http_endpoint_check": {
+          "workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53259656311",
+          "endpoints_checked": 8,
+          "endpoints_passed": 8,
+          "endpoints_failed": 0,
+          "epochs": [
+            1975,
+            2000,
+            2010,
+            2020
+          ],
+          "zoom_levels": [
+            0,
+            1
+          ],
+          "checks": [
+            "HTTP 200",
+            "Content-Type image/png",
+            "PNG signature",
+            "PNG IEND framing"
+          ],
+          "sample_response_size_bytes_min": 22903,
+          "sample_response_size_bytes_max": 32864,
+          "status": "passed",
+          "device_rendering": "pending"
+        }
       },
       "access_mode": "official_download",
       "license_status": "verified_open",
