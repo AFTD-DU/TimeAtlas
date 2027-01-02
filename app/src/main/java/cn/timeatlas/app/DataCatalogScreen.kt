@@ -74,7 +74,7 @@ private suspend fun downloadCatalog(context: android.content.Context): CatalogSn
             connection.requestMethod = "GET"
             connection.connectTimeout = 12000
             connection.readTimeout = 20000
-            connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.9.2")
+            connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.9.4")
             connection.setRequestProperty("Accept", "application/json")
             val code = connection.responseCode
             if (code !in 200..299) error("HTTP $code")
