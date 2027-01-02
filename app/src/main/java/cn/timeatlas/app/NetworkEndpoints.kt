@@ -20,6 +20,12 @@ internal object NetworkEndpoints {
     const val GLOTTOLOG_CSV =
         "https://zenodo.org/records/24104033/files/languages_and_dialects_geo.csv?download=1"
 
+    /** Europe pilot only: HydroLAKES v1 MVT, zoom 3–5. */
+    fun hydroLakesEuropeTileTemplate(): String =
+        "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/hydrolakes/europe/{z}/{x}/{y}.pbf"
+
+    const val HYDROLAKES_ATTRIBUTION = "HydroLAKES v1 · HydroSHEDS · CC BY 4.0"
+
     fun ghslTileTemplate(year: Int): String {
         require(year in SUPPORTED_GHSL_YEARS) { "Unsupported GHSL preview epoch: $year" }
         return "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/$year/1km/{z}/{x}/{y}.png"
