@@ -317,3 +317,5 @@
 - [ ] 在中国大陆真实网络环境进行设备测试；在测试完成前不宣称中国大陆已稳定支持。
 
 详细方案：[CHINA_NETWORK_COMPATIBILITY.md](CHINA_NETWORK_COMPATIBILITY.md)。
+
+- [x] 为 `NetworkEndpoints` 增加 JVM 单元测试，防止不支持的 GHSL 年份、非法坐标和人口数据年份进入请求。
