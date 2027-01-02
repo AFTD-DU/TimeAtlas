@@ -7,7 +7,7 @@
 
 ### Changed
 - Updated README, data sources, global coverage and roadmap to distinguish downloaded/structurally audited lake data from pending full geometry audit and Android integration.
-- Documented the limited first release scope of HydroSHEDS v2 core data separately from the global HydroLAKES v1 secondary product.
+- Documented the HydroSHEDS v2 Americas first release (RIV network, HydroBASINS Beta and 1 arc-second grids) as a separate candidate, without treating it as global v1 coverage.
 
 ### Validation
 - HydroLAKES archive structural audit passed: 1,427,688 DBF records, Hylak_id field, Polygon shape type, WGS84 PRJ and required Shapefile companion files.
