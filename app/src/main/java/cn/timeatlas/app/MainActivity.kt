@@ -52,7 +52,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.9.2"
+private const val APP_VERSION = "0.9.3"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
