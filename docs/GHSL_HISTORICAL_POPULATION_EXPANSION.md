@@ -43,7 +43,7 @@ TimeAtlas 当前已发布的 GHSL 人口预览仅覆盖 1975、2000、2010、202
 
 ### 阶段 A：补齐历史时期样本审计
 
-- [ ] 为 1980、1985、1990、1995、2005、2015 六期下载 1 km / EPSG:54009 GeoTIFF。
+- [x] 新增独立 GitHub Actions 工作流 `.github/workflows/ghsl-historical-epochs-audit.yml`，对 1980、1985、1990、1995、2005、2015 六期逐个下载 1 km / EPSG:54009 GeoTIFF 并执行全像元扫描；工作流结果尚待核验。
 - [ ] 每期记录官方 S3 object key、LastModified、实际字节数和 SHA-256。
 - [ ] 检查单波段、CRS、36082×18000 栅格尺寸、1000 m 像元、Float64 与 NoData=-200。
 - [ ] 对全部像元执行块窗口扫描，分别统计 NoData、零值、负值、非有限值、有效像元数、最小值、最大值和总和。
