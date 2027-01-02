@@ -1,3 +1,14 @@
+## [0.9.4] - 2027-01-02
+
+### Added
+- Published the validated HydroLAKES v1 Europe pilot MVT tiles to the existing gh-pages branch, preserving existing GHSL content and including CC BY 4.0 attribution/citation metadata.
+- Added an Android MapLibre vector-fill layer with an independent visibility switch. The layer is explicitly limited to the Europe pilot bbox and zoom levels 3–5; it is not a global lake service.
+- Added a network endpoint regression test and bumped the development build to versionCode 17 / versionName 0.9.4.
+
+### Validation
+- Android CI and the HydroLAKES MVT workflow are triggered by this commit; build and public tile HTTP checks are pending until their runs complete.
+- Real-device rendering, lake tap details, global partitions and spatial visual review remain pending.
+
 ## [0.9.3] - 2027-01-02\n\n### Release verification\n- Confirmed GitHub Release `v0.9.3` is published with `app-debug.apk` (61,928,506 bytes; SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`). This is a Debug-signed preview APK, not a production-signed stable build.\n- Latest main-branch Android workflow for commit `8347be9` completed successfully (run `53270221668`).
 
 ### Added
