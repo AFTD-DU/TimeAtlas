@@ -139,7 +139,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 近期工程进展（2027-01-02）
 
-- 最新主分支提交：`ec0c572`（fix(map): pass GHSL opacity to admin map style）；修复 GHSL 透明度参数新增后，行政区地图初始化调用遗漏参数导致的 Kotlin 编译错误。修复提交已推送，新的 Android Actions 结果尚未返回。
+- 最新代码修复提交：`ec0c572`（fix(map): pass GHSL opacity to admin map style）；随后已同步 README、CHANGELOG 与路线图。该修复补齐 GHSL 透明度参数，解决行政区地图初始化调用遗漏参数导致的 Kotlin 编译错误。
 - 最近一次可核验的 Android Actions run `53255129538`（#910，提交 `17e32f4`）在 Kotlin 编译阶段失败：`AdminBoundaryMap.kt:159` 缺少 `ghslOpacity` 参数。修复已在提交 `ec0c572` 推送；新构建尚未产生结果。此前成功构建 run `53254121212`（#898）仅证明该次提交可编译，不能代表本次最新代码。Debug APK 均为开发测试构建，不是正式 Release，也未替代真机验收。
 - HydroLAKES 新增修复候选邻接拓扑审计：对 770 个无效源多边形的 make_valid 预览，与全量有效湖泊多边形进行空间相交筛查；区分仅边界接触与正面积重叠。该审计尚待 Actions 完成，不代表源几何已修复或通过人工地图验收。
 - HydroLAKES Pour Point—HydroBASINS L12 关联新增九区域汇总器：分别报告区域缺失、下载失败、审计失败和质量不通过；只有九区域全部成功才允许标记全球通过；单区域成功只记为该区域通过，不会标记全球覆盖完成。代码/工作流变更会触发九区域审计，手动运行可选择单一区域或 all。
