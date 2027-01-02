@@ -9,7 +9,7 @@
 
 ### Changed
 - Updated the regional join workflow to run all nine regions on code changes; manual dispatch now defaults to all regions while still allowing a selected region.
-- Corrected summary semantics so a single-region pass cannot set the global-pass flag.
+- Corrected summary semantics so a single-region pass cannot set the global-pass flag, and unknown regional statuses cannot inflate coverage-present totals.
 - Refreshed README, global data coverage, roadmap, and project changelog with measured data status and explicit remaining acceptance gates.
 - Clarified network-mode behavior: Offline blocks selected data queries but MapLibre basemap/style/tile requests may still use the network; current network preferences share the same official endpoints.
 
