@@ -1,3 +1,14 @@
+## HydroLAKES 矢量瓦片原型（2027-01-02）
+- [x] 新增 scripts/build_hydrolakes_mvt.py：从官方 Shapefile ZIP 提取 WGS84 湖泊面，按 XYZ/Web Mercator 切片，裁剪并简化几何。
+- [x] 对源几何保持只读；无效多边形在原型阶段跳过并计数，不把诊断性 make_valid 预览自动写入瓦片。
+- [x] 仅输出必要属性白名单：Hylak_id、Lake_area、Shore_len、Vol_total、Depth_avg、Dis_avg；拒绝非有限数值和未列入白名单的字段。
+- [x] 新增七项离线回归测试及 GitHub Actions 欧洲样本工作流；当前运行 [HydroLAKES MVT prototype](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53260337297) 正在执行 GIS 依赖安装/官方档案下载/瓦片构建与逐瓦片解码验证。
+- [ ] 完成工作流实测并检查瓦片数量、体积、属性与几何解码报告。
+- [ ] 人工抽样检查海岸线、跨瓦片湖泊、多部件几何及高纬度/岛屿边界。
+- [ ] 在核实再分发条款和资源成本后，评估 gh-pages 静态托管；未完成许可复核前不公开发布。
+- [ ] 将 MVT 图层接入 MapLibre Android，增加可见性开关、点击湖泊详情和来源/质量说明；通过真机渲染与性能测试后再标记为已集成。
+- [ ] 从欧洲试点扩展到全球九区域，评估 zoom 分级、最大瓦片大小、构建时间和 GitHub 免费额度；不把原始 820 MB 压缩档案或完整全球矢量塞入 APK。
+
 ## Android 构建回归修复（2027-01-02）
 - [x] 检查最新 Android Actions run `53255129538`（#910）失败日志，定位为 `AdminBoundaryMap.kt` 初始化地图样式时漏传必需的 `ghslOpacity` 参数；八语言、数据目录与 Python 审计测试均已通过。
 - [x] 在提交 `ec0c572` 中补齐参数，默认透明度与主地图一致为 0.72。
