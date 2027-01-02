@@ -1,7 +1,7 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
-- OFFLINE 模式跳过数据目录与 Glottolog 语言点数据的远程刷新，并优先读取已有缓存。
+- OFFLINE 模式跳过数据目录与 Glottolog 语言点数据的远程刷新，并优先读取已有缓存；同时阻止 WorldPop、NASA POWER 与 Nominatim 发起远程查询。
 - 网络模式策略增加单元测试，验证 OFFLINE 禁止可选数据刷新。
 
 ### Notes
