@@ -346,7 +346,7 @@ private fun TimeAtlasApp() {
                         onGhslYearChanged = { ghslYear = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
-                    "data" -> DataCatalogScreen()
+                    "data" -> DataCatalogScreen(networkMode)
                     "timeline" -> HistoricalTimelinePage()
                     "admin" -> GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { page = "map" })
                     "encyclopedia" -> EncyclopediaPage(selectedLanguage)
@@ -386,11 +386,18 @@ private fun parseCsvRecord(line: String): List<String> {
     result.add(field.toString())
     return result
 }
-private suspend fun fetchGlottologGeoJson(context: android.content.Context): String = withContext(Dispatchers.IO) {
+private suspend fun fetchGlottologGeoJson(context: android.content.Context, networkMode: NetworkMode): String = withContext(Dispatchers.IO) {
     val cache = java.io.File(context.cacheDir, "timeatlas-glottolog-5.4.geojson")
     val cacheIsFresh = cache.isFile &&
         System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L
     if (cacheIsFresh) return@withContext cache.readText()
+
+    // Offline mode must not initiate a network request. Use the last known cache,
+    // even when stale; absence of a cache is reported to the caller.
+    if (!networkMode.allowsRemoteDataRefresh) {
+        if (cache.isFile) return@withContext cache.readText()
+        throw IllegalStateException("No cached Glottolog dataset is available in offline mode")
+    }
 
     // Refresh expired cache when possible, but retain the last known dataset if the
     // provider is temporarily unreachable. This is a cache fallback, not a claim
@@ -585,13 +592,13 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, languageEnabled) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, languageEnabled, networkMode) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
         applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
         if (languageEnabled) runCatching {
-            val geoJson = fetchGlottologGeoJson(context.applicationContext)
+            val geoJson = fetchGlottologGeoJson(context.applicationContext, networkMode)
             applyGlottologLanguagePoints(style, true, geoJson)
         }.onFailure { applyGlottologLanguagePoints(style, false) }
         else applyGlottologLanguagePoints(style, false)
