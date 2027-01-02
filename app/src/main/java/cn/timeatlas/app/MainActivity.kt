@@ -256,6 +256,12 @@ private fun TimeAtlasApp() {
                                     Text(message.ifBlank { stringResource(R.string.map_help) }, color = Ink, fontSize = 12.sp)
                                     Text(stringResource(R.string.map_attribution), color = Color.Gray, fontSize = 10.sp)
                                     if (languageEnabled) Text(stringResource(R.string.language_attribution), color = Color.Gray, fontSize = 10.sp)
+                                    if (ghslEnabled) {
+                                        Spacer(Modifier.height(6.dp))
+                                        Text("${stringResource(R.string.layer_ghsl_year)} · $ghslYear", color = Sea, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)).background(Brush.horizontalGradient(listOf(Color(0xFFFFF5D2), Color(0xFFFDAE61), Color(0xFFD73027), Color(0xFF67001F)))))
+                                        Text(stringResource(R.string.layer_ghsl_desc), color = Color.Gray, fontSize = 10.sp, lineHeight = 13.sp)
+                                    }
                                     if (selected != null) {
                                         Spacer(Modifier.height(7.dp))
                                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
