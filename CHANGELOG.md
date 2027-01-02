@@ -1,5 +1,8 @@
 ## [Unreleased] - 2027-01-02
 
+### Changed
+- Clarified network-mode behavior in all eight UI languages: Offline blocks selected data queries but MapLibre basemap/style/tile requests may still use the network; Automatic, Global direct and Mainland China preferences currently use the same official endpoints.
+
 ### Research
 - Verified the offline API against the exact MapLibre Android SDK 11.8.0 source tag used by the app: OfflineManager creation/listing, OfflineRegion observer/status/state/deletion, and CJK glyph inclusion are available.
 - Reviewed OpenFreeMap's current offline terms for the Liberty basemap: each user-started download must stay within both 3,000 tiles and 50 MB, use the built-in MapLibre Native offline downloader at default concurrency (or no more than four parallel requests), and send an app-identifying unique User-Agent.
