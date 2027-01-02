@@ -41,3 +41,17 @@ internal object NetworkEndpoints {
 
     private val SUPPORTED_GHSL_YEARS = setOf(1975, 2000, 2010, 2020)
 }
+
+
+/** User-selected network preference. Routing behavior is activated incrementally. */
+internal enum class NetworkMode(val storedValue: String) {
+    AUTO("auto"),
+    GLOBAL("global"),
+    CHINA("china"),
+    OFFLINE("offline");
+
+    companion object {
+        fun fromStoredValue(value: String?): NetworkMode =
+            values().firstOrNull { it.storedValue == value } ?: AUTO
+    }
+}
