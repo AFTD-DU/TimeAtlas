@@ -134,4 +134,5 @@
 <string name="layer_ghsl_year">GHSL 历史人口年份</string>
 <string name="layer_ghsl_year_desc">仅提供已完成全像元检查并发布预览瓦片的时期。</string>
 <string name="network_mode_title">网络连接方式</string><string name="network_mode_note">选择偏好会保存在本机。当前版本尚未切换实际网络线路，以下选项不会改变数据源或保证离线可用。</string><string name="network_mode_auto">自动</string><string name="network_mode_auto_desc">默认网络策略；后续将按可用性选择数据源。</string><string name="network_mode_global">全球直连</string><string name="network_mode_global_desc">优先使用数据发布机构和现有全球服务。</string><string name="network_mode_china">中国大陆兼容</string><string name="network_mode_china_desc">预留给通过许可与数据一致性验证的国内备用源。</string><string name="network_mode_offline">仅离线</string><string name="network_mode_offline_desc">目标为仅读取已下载内容；离线读取能力仍在开发。</string>
+<string name="settings_language_title">界面语言</string>
 </resources>
