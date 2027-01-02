@@ -45,13 +45,13 @@
       "id": "ghsl_ghs_pop_r2023a",
       "topic": "population_history",
       "name": "GHSL GHS-POP R2023A",
-      "status": "verified_not_integrated",
+      "status": "integrated",
       "coverage": "1975-2030 in five-year epochs",
       "resolution": "100 m and coarser options; combinations vary",
       "value": "people per grid cell",
       "license": "CC BY 4.0 (AWS Open Data Registry); preserve European Commission/JRC attribution and dataset citation.",
       "url": "https://registry.opendata.aws/ghs-pop/",
-      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. The public S3 inventory contains 48 GeoTIFF objects across four configurations and 12 epochs. The 1 km / EPSG:54009 samples for 1975, 2000, 2010 and 2020 each passed full-pixel scans (649,476,000 pixels per epoch; negative and non-finite values: 0). Only 2020 / 1 km has a generated global low-zoom preview (178 XYZ PNG tiles, zoom 0-4) and an Android MapLibre RasterSource/layer toggle; device rendering and other epochs/resolutions remain unverified. Preview pixels are average-resampled visual values, not population density or regional totals.",
+      "caveat": "GHS-POP values are population counts per grid cell, not density. 1975-2020 are gridded estimates; 2025 and 2030 are short-term projections. The public S3 inventory contains 48 GeoTIFF objects across four configurations and 12 epochs. The 1 km / EPSG:54009 samples for 1975, 2000, 2010 and 2020 each passed full-pixel scans (649,476,000 pixels per epoch; negative and non-finite values: 0). All four audited epochs have 178 low-zoom preview tiles and independent Android MapLibre layers/year selection. Preview pixels are average-resampled visual values, not population density or regional totals. Device rendering and HTTP response checks remain pending.",
       "access": "Public anonymous S3 listing/download: s3://jrc-ghsl/ghs-pop/ (eu-central-1); official product epochs 1975-2030 every five years. Repository inventory script inspects object keys without downloading rasters.",
       "verification": {
         "last_audited": "2027-01-02",
@@ -68,7 +68,16 @@
         "negative_or_nonfinite_pixels": 0,
         "preview_tiles_2020_1km": 178,
         "preview_zoom_range": "0-4",
-        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53164551813"
+        "workflow_url": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53164551813",
+        "preview_tiles_per_epoch": 178,
+        "preview_epochs": [
+          1975,
+          2000,
+          2010,
+          2020
+        ],
+        "android_year_selector": true,
+        "device_rendering": "pending"
       },
       "access_mode": "official_download",
       "license_status": "verified_open",
@@ -131,12 +140,21 @@
       "license": "CC BY 4.0",
       "url": "https://www.hydrosheds.org/products/hydrolakes",
       "caveat": "Approximately 1.4 million lakes/reservoirs; smaller waterbodies may be absent. Base product does not guarantee a reliable name for every feature; use Hylak_id as source identity.",
-      "access": "Official downloads and technical documentation: https://www.hydrosheds.org/products/hydrolakes; archive inspector currently supports Shapefile ZIP only.",
+      "access": "Official HydroLAKES v1 Shapefile polygon archive: https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip (official product page lists 820 MB); geodatabase polygon archive 763 MB. Lake pour-point archives are separate products. Download and structural audit are being added; no archive checksum or feature-level audit is claimed yet.",
       "access_mode": "official_download",
       "license_status": "verified_open",
       "estimated_size_bytes": null,
       "sha256": null,
-      "checksum_status": "not_published"
+      "checksum_status": "not_published",
+      "verification": {
+        "official_product_page_checked": "2027-01-02",
+        "official_license": "CC BY 4.0",
+        "official_polygon_shapefile_archive_size_page": "820 MB",
+        "official_polygon_geodatabase_archive_size_page": "763 MB",
+        "minimum_mapped_lake_area_ha": 10,
+        "global_feature_count_approx": 1400000,
+        "archive_download_audit": "pending"
+      }
     },
     {
       "id": "hydrobasins_v1",
