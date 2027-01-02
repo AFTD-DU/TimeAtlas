@@ -1,5 +1,10 @@
 ## [Unreleased] - 2027-01-02
 
+### Validation
+- Android Actions run `53259749670` (#942, commit `ed0783ad3267e72d706e8c2a34478d3ba213f756`) completed successfully: language-resource checks, Python syntax/regression checks, Debug APK compilation and artifact upload all passed. Artifact `18449919146` is 33,031,304 bytes, SHA-256 `f560f1672259e4cba0c394e917d2cfc0b775f1fd5e2d9442aef9f5122ca0a450`, expires 2027-02-01. This is a CI Debug build, not a stable release or device acceptance.
+
+## [Unreleased] - 2027-01-02
+
 ### Fixed
 - Fixed the administrative-boundary map style initialization call to pass the required GHSL raster opacity argument, using the same 0.72 default as the main map.
 
