@@ -16,7 +16,7 @@
 - HydroLAKES full-data audit run `53252807162`: 1,427,688 features; 770 invalid source polygons; 770/770 non-destructive make_valid previews produced valid polygonal output and geodesic area comparisons; maximum relative WGS84 geodesic area change 6.149756429379429e-16.
 - Android CI success does not replace real-device rendering, performance or network acceptance.
 - Data catalog quality run `53259308023` (#57) passed: 13 datasets validated, all 11 catalog regression tests passed (including new nine-region completeness/count-consistency guards), and eight-language resource validation passed.
-- Added a scheduled/manual GHSL tile HTTP health-check workflow and regression tests. It checks eight representative z0/z1 URLs across the four audited epochs, including HTTP status, MIME type, PNG signature and IEND framing. The new workflow has not yet produced a verified run result; endpoint success is not claimed.
+- Added a scheduled/manual GHSL tile HTTP health-check workflow and regression tests. Run `53259656311` (#5) passed all 7 regression tests and all 8 representative z0/z1 tile endpoints across 1975/2000/2010/2020: HTTP 200, `image/png`, PNG signature and IEND framing all passed. This validates endpoint availability and basic file framing, not Android device rendering.
 - Android Actions run `53259407917` (#926) completed successfully and uploaded Debug APK Artifact `18450631272` (33,031,304 bytes; SHA-256 `38b8081e7ce9e1d03536df20efedb09aee3a45d418adfd3f85e222953e5748ec`; expires 2027-02-01). This remains a CI Debug build, not a stable release or device acceptance.
 
 ## [Unreleased] - 2027-01-02
