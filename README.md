@@ -139,8 +139,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 近期工程进展（2027-01-02）
 
-- 最新主分支提交：`7c567a4`（docs: record accurate network mode behavior）；八种语言已统一说明真实网络行为，避免将设置选项误解为已经实现线路切换或完整离线。
-- 最新 Android Actions run `53246850259`（#850）已成功完成：八语言资源与审计脚本检查、Java 17/Gradle 配置、Debug APK 编译及 Artifact 上传。APK 为 33,027,661 bytes（约 31.5 MiB），Artifact `18444427939`，有效期至 2027-02-01；这是开发测试构建，不是正式 Release，也未替代真机验收。
+- 最新主分支提交：`ec0c572`（fix(map): pass GHSL opacity to admin map style）；修复 GHSL 透明度参数新增后，行政区地图初始化调用遗漏参数导致的 Kotlin 编译错误。修复提交已推送，新的 Android Actions 结果尚未返回。
+- 最近一次可核验的 Android Actions run `53255129538`（#910，提交 `17e32f4`）在 Kotlin 编译阶段失败：`AdminBoundaryMap.kt:159` 缺少 `ghslOpacity` 参数。修复已在提交 `ec0c572` 推送；新构建尚未产生结果。此前成功构建 run `53254121212`（#898）仅证明该次提交可编译，不能代表本次最新代码。Debug APK 均为开发测试构建，不是正式 Release，也未替代真机验收。
 - HydroLAKES 新增修复候选邻接拓扑审计：对 770 个无效源多边形的 make_valid 预览，与全量有效湖泊多边形进行空间相交筛查；区分仅边界接触与正面积重叠。该审计尚待 Actions 完成，不代表源几何已修复或通过人工地图验收。
 - HydroLAKES Pour Point—HydroBASINS L12 关联新增九区域汇总器：分别报告区域缺失、下载失败、审计失败和质量不通过；只有九区域全部成功才允许标记全球通过；单区域成功只记为该区域通过，不会标记全球覆盖完成。代码/工作流变更会触发九区域审计，手动运行可选择单一区域或 all。
 - HydroLAKES 质量审计新增 WGS84 椭球测地线面积对比：修复前/后 Polygon 部件以平方米统计，非面几何残余不计入面积；同时保留原平面坐标变化率作为诊断字段。新增 pyproj 单元测试并由 HydroLAKES 审计工作流执行。提交 `ae3afb9` 的全量数据审计（run `53252807162`）已成功完成；770/770 修复预览可计算 WGS84 测地线面积，最大相对变化 6.149756429379429e-16。Android 全部 Python 单元测试与 Debug APK 构建在 run `53253122780` 成功，Artifact `18447209551`（33,027,656 bytes）；尚未进行真机验收。
