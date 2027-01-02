@@ -60,6 +60,13 @@ class GeographicGeometryAuditTests(unittest.TestCase):
         self.assertEqual(report["geometry_state_counts"]["invalid_source"], 1)
         self.assertFalse(report["source_modified"])
 
+    def test_report_records_tool_versions_and_source_hash(self):
+        report = audit_geojson({"type": "FeatureCollection", "features": []}, source_sha256="abc123")
+        self.assertEqual(report["source_sha256"], "abc123")
+        self.assertEqual(report["audit_tool_version"], "1.1.0")
+        self.assertIn("shapely", report["dependency_versions"])
+        self.assertIn("pyproj", report["dependency_versions"])
+
     def test_non_4326_crs_is_explicitly_flagged(self):
         report = audit_geojson({"type": "FeatureCollection", "features": []}, "EPSG:3857")
         self.assertFalse(report["geojson_rfc7946_crs"])
