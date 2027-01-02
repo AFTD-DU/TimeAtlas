@@ -26,6 +26,7 @@ def finite_number(value):
 def validate_archive(archive_path: str) -> dict:
     import fiona
     from shapely.geometry import shape
+    from shapely.validation import explain_validity
 
     archive_path = Path(archive_path)
     report = {
@@ -38,6 +39,8 @@ def validate_archive(archive_path: str) -> dict:
         "duplicate_hylak_ids": 0,
         "empty_geometries": 0,
         "invalid_geometries": 0,
+        "invalid_geometry_reasons": {},
+        "invalid_geometry_samples": [],
         "non_polygon_geometries": 0,
         "geometry_types": {},
         "missing_or_invalid_lake_area": 0,
@@ -76,6 +79,7 @@ def validate_archive(archive_path: str) -> dict:
 
         ids = set()
         geometry_types = Counter()
+        invalid_reasons = Counter()
         area_min = area_max = shore_min = shore_max = None
         with fiona.open(local_shp) as layer:
             fields = {str(field).lower() for field in layer.schema["properties"]}
@@ -110,6 +114,10 @@ def validate_archive(archive_path: str) -> dict:
                         report["non_polygon_geometries"] += 1
                     if not geom.is_valid:
                         report["invalid_geometries"] += 1
+                        reason = explain_validity(geom)
+                        invalid_reasons[reason] += 1
+                        if len(report["invalid_geometry_samples"]) < 50:
+                            report["invalid_geometry_samples"].append({"hylak_id": lake_id, "reason": reason})
 
                 area = finite_number(props.get("lake_area"))
                 if area is None:
@@ -131,6 +139,7 @@ def validate_archive(archive_path: str) -> dict:
 
         report["unique_hylak_id_count"] = len(ids)
         report["geometry_types"] = dict(geometry_types)
+        report["invalid_geometry_reasons"] = dict(invalid_reasons.most_common())
         report["lake_area_km2"] = {"min": area_min, "max": area_max}
         report["shore_length_km"] = {"min": shore_min, "max": shore_max}
 
