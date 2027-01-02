@@ -33,7 +33,7 @@
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
 | 构建 | GitHub Actions 云端编译 |
-| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；设置页已支持保存四种网络偏好，真实线路切换待开发 |
+| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；设置页支持四种网络偏好；OFFLINE 已阻止部分数据查询请求，但地图样式/瓦片仍可能联网，完整离线能力与线路切换待开发 |
 
 ## 产品愿景
 
@@ -138,6 +138,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 构建方式：GitHub Actions 云端编译
 
 ## 近期工程进展（2027-01-02）
+- 最新主分支 `112c08c` 的 Android Debug APK 构建与数据目录质量检查均已通过（2027-01-02）；APK Artifact 约 31.5 MiB，属于限期保存的测试构建，不是正式 Release。
+
 - OFFLINE 网络模式开始生效：数据目录和 Glottolog 语言点图层不再发起远程刷新，优先使用已有缓存；地图底图/瓦片尚未纳入离线控制；WorldPop、NASA POWER、Nominatim 已在 OFFLINE 模式下停止远程请求，不能视为完整离线模式。AUTO/GLOBAL/CHINA 仍使用相同官方端点。
 
 
