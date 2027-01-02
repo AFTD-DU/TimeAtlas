@@ -1,6 +1,8 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added persistent network mode preferences in Settings: Automatic, Global direct, Mainland China compatible and Offline. The selection is stored locally; actual route switching and offline-only enforcement remain pending.
+- Added JVM regression tests for stable mode values and safe fallback to Automatic for unknown stored values.
 - Added JVM unit tests for the centralized endpoint registry, covering audited GHSL epochs, coordinate bounds, WorldPop year bounds and encoded place-search parameters.
 - Added `NetworkEndpoints.kt` and routed current map, raster, catalog, language, climate, population and place-search URLs through a single endpoint registry; region selection and fallback are not implemented yet.
 - Added a China-mainland network compatibility architecture document covering endpoint inventory, selectable routes, offline fallback, mirror licensing and SHA-256 verification.
