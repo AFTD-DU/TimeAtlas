@@ -13,7 +13,7 @@
 [![MapLibre](https://img.shields.io/badge/MapLibre-Native-396CB2)](https://maplibre.org/)
 [![Build](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/android.yml/badge.svg)](https://github.com/AFTD-DU/TimeAtlas/actions)
 
-[项目路线图](docs/ROADMAP.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
+[项目路线图](docs/ROADMAP.md) · [GHSL 历史人口扩展计划](docs/GHSL_HISTORICAL_POPULATION_EXPANSION.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
 
 </div>
 
@@ -52,7 +52,7 @@
 | 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
 | 全球行政区浏览 | 已接入，覆盖不均 | geoBoundaries；ADM3–ADM5 并非全球普遍可用 |
 | 多语言界面 | 已接入 | 八种语言；母语审校仍需完善 |
-| 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 1975/2000/2010/2020 四期 1 km、zoom 0—4 预览已生成并发布；Android 支持年份切换与 15%—100% 图层透明度调节；四期公开瓦片 HTTP 抽检 8/8 通过，真机渲染仍待验收 |
+| 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 目前仅发布 1975/2000/2010/2020 四期 1 km、zoom 0—4 预览。官方完整序列为 1975—2030 每五年一期（10 期历史估算 + 2 期预测）；其余六期历史样本尚待全像元验证与发布。四期公开瓦片 HTTP 抽检 8/8 通过，真机渲染仍待验收 |
 | 河流与流域 | 数据审计已推进 | HydroRIVERS、HydroBASINS 九区域真实数据审计；全球 Android 专题图层未完成 |
 | 湖泊 | 欧洲区域 MVT 预览图层已接入 Android | HydroLAKES v1 共 1,427,688 条；全球结构/属性审计与九区域流域关联通过；欧洲试点 20 张 MVT 瓦片已通过逐瓦片解码与 2 MB 单瓦片上限检查，并由 Actions 发布至 gh-pages。Android 已增加独立可开关湖泊面图层；仅覆盖 bbox [-5,42,25,60]、zoom 3—5。全球瓦片、点击详情、真机验收仍未完成；源几何未被修改。与全量湖泊记录的 854 条差额仍未分类 |
 | 历史疆域 | 部分接入 | CShapes 仅覆盖其定义的 1886—2019 近现代国家/属地体系 |
