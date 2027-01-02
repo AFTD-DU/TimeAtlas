@@ -1,0 +1,93 @@
+name: HydroLAKES 欧洲区域矢量瓦片原型
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/build_hydrolakes_mvt.py"
+      - "scripts/test_hydrolakes_mvt.py"
+      - ".github/workflows/hydrolakes-vector-tiles.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrolakes-mvt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建并验证欧洲区域湖泊 MVT 样本
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 运行脚本语法和离线回归测试
+        run: |
+          python -m py_compile scripts/build_hydrolakes_mvt.py scripts/test_hydrolakes_mvt.py
+          python -m unittest discover -s scripts -p 'test_hydrolakes_mvt.py' -v
+      - name: 安装 GIS 与 MVT 依赖
+        run: python -m pip install --upgrade fiona shapely "mapbox-vector-tile[proj]"
+      - name: 下载 HydroLAKES 官方全球档案
+        run: |
+          curl --fail --location --retry 3 --retry-delay 3 \
+            --user-agent "Mozilla/5.0 (compatible; TimeAtlasMVT/1.0)" \
+            --referer "https://www.hydrosheds.org/products/hydrolakes" \
+            "https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip" \
+            --output HydroLAKES_polys_v10_shp.zip
+          echo "Downloaded bytes: $(wc -c < HydroLAKES_polys_v10_shp.zip)"
+      - name: 构建欧洲区域 XYZ MVT 样本
+        run: |
+          python scripts/build_hydrolakes_mvt.py HydroLAKES_polys_v10_shp.zip \
+            --output hydrolakes-mvt --bbox -5 42 25 60 --min-zoom 3 --max-zoom 5
+      - name: 解码并验证全部 MVT 瓦片
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import mapbox_vector_tile
+          root = Path("hydrolakes-mvt")
+          metadata = json.loads((root / "metadata.json").read_text())
+          tiles = sorted(root.glob("*/*/*.pbf"))
+          if not tiles or len(tiles) != metadata["tile_count"]:
+              raise SystemExit("MVT tile count differs from metadata")
+          decoded_count = 0
+          missing_ids = 0
+          invalid_geometries = 0
+          allowed = set(metadata["attributes"])
+          for path in tiles:
+              layer = mapbox_vector_tile.decode(path.read_bytes()).get("hydrolakes")
+              if layer is None:
+                  raise SystemExit(f"missing hydrolakes layer: {path}")
+              for feature in layer["features"]:
+                  decoded_count += 1
+                  props = feature.get("properties") or {}
+                  if not props.get("Hylak_id"):
+                      missing_ids += 1
+                  if not set(props).issubset(allowed):
+                      raise SystemExit(f"unexpected tile attributes: {set(props) - allowed}")
+                  if (feature.get("geometry") or {}).get("type") not in ("Polygon", "MultiPolygon"):
+                      invalid_geometries += 1
+          if decoded_count != metadata["encoded_feature_tile_instances"]:
+              raise SystemExit("decoded tile feature count differs from metadata")
+          if missing_ids or invalid_geometries:
+              raise SystemExit(f"invalid MVT features: missing_ids={missing_ids}, invalid_geometries={invalid_geometries}")
+          report = {
+              "metadata": metadata, "tile_files": len(tiles), "decoded_features": decoded_count,
+              "features_missing_hylak_id": missing_ids, "invalid_geometry_types": invalid_geometries,
+              "validation": "All pilot MVT tiles decoded; every feature has Hylak_id and polygon geometry."
+          }
+          (root / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: 上传区域 MVT 原型（不发布到公共瓦片服务）
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroLAKES-Europe-MVT-preview
+          path: hydrolakes-mvt/
+          if-no-files-found: error
+          retention-days: 30
