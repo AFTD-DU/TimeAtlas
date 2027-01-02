@@ -21,6 +21,10 @@
 | 长时段历史人口 | HYDE 3.3 | 10000 BCE—2023，全球模型重建 | 文件结构检查工具已完成；原始包与许可仍待核实 | 未接入 |
 | 族群空间 | GeoEPR / EPR | 1946—2023 政治相关族群定居范围研究 | 研究数据候选已核验 | 未接入；不等于普查人口或民族边界 |
 
+## HydroLAKES—HydroBASINS 九区域关联汇总工具
+
+已新增 `scripts/summarize_hydrolakes_hydrobasins_join.py`：按九个 HydroBASINS 区域汇总湖泊 pour-point 与 L12 流域的空间关联报告，分别保留下载失败、审计失败、报告缺失和质量不通过状态。只有九区域全部报告有效且全部通过，`all_regions_passed` 才为 true；部分区域结果不会被误报为全球覆盖。工作流代码变更会触发九区域完整运行，手动运行可选择单区或 all。全量关联仍待实际 Actions 报告完成，不能提前声称九区域已经通过。
+
 全球汇总报告：[HydroBASINS 全球区域覆盖验证 Actions run](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561)，Artifact `TimeAtlas-HydroBASINS-global-summary`。汇总器自动核对 9/9 下载、9/9 结构检查、各区域 L12 记录数及几何异常。
 
 
