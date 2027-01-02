@@ -63,7 +63,7 @@ def build_registry(iso_rows,boundary_rows,iso_sha256,boundary_sha256,boundary_sn
         parent=by_alpha3.get(iso3) if iso3 else None
         if iso3 and not parent: unmapped.add(iso3)
         admin_units.append({"admin_unit_id":f"geoboundaries:{boundary_id}","source_id":boundary_id,"source":"geoBoundaries",
-            "source_snapshot":boundary_snapshot,"country_entity_id":parent,"source_country_code":iso3,
+            "source_snapshot":boundary_snapshot,"iso3166_entity_id":parent,"source_country_code":iso3,
             "admin_level_source":str(row.get("boundaryType") or "").strip() or None,
             "name_source":str(row.get("boundaryName") or "").strip() or None,
             "boundary_year_represented":row.get("boundaryYearRepresented"),
