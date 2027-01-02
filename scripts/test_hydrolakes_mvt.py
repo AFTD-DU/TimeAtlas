@@ -1,7 +1,7 @@
 import unittest
 
 from build_hydrolakes_mvt import (
-    ATTRIBUTES, clean_properties, lonlat_to_tile, mercator_tile_bounds, summarize_tile_sizes, tile_range,
+    ATTRIBUTES, clean_properties, lonlat_to_tile, mercator_tile_bounds, summarize_tile_sizes, summarize_zoom_stats, tile_range,
 )
 
 
@@ -29,6 +29,15 @@ class HydroLakesTileTests(unittest.TestCase):
     def test_tile_size_summary_reports_total_minimum_and_maximum(self):
         self.assertEqual(summarize_tile_sizes([100, 250, 150]), {
             "tile_bytes_total": 500, "tile_bytes_min": 100, "tile_bytes_max": 250
+        })
+
+    def test_zoom_stats_are_sorted_and_include_sizes(self):
+        stats = {5: {"tile_count": 1, "sizes": [200], "feature_tile_instances": 8},
+                 3: {"tile_count": 2, "sizes": [100, 150], "feature_tile_instances": 4}}
+        self.assertEqual(list(summarize_zoom_stats(stats)), ["3", "5"])
+        self.assertEqual(summarize_zoom_stats(stats)["3"], {
+            "tile_count": 2, "tile_bytes_total": 250, "tile_bytes_min": 100,
+            "tile_bytes_max": 150, "feature_tile_instances": 4
         })
 
     def test_empty_tile_size_summary_is_zeroed(self):
