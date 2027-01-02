@@ -1,6 +1,7 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Fixed ISO CSV header compatibility for the common `Country or Area` column and added a numeric-code zero-padding regression test.
 - Started the global geographic identity registry subtask: added a deterministic builder for ISO 3166-1 and geoBoundaries gbOpen snapshots, a JSON Schema, and tests. The builder preserves source IDs and records input SHA-256 values; it explicitly avoids sovereignty inference and name-based matching. No full registry is claimed until official input snapshots are archived and validated.
 
 ## [Unreleased] - 2027-01-02
