@@ -1,5 +1,13 @@
 ## [Unreleased] - 2027-01-02
 
+### Changed
+- Glottolog 5.4 language-point data now falls back to the last locally cached GeoJSON when a refresh fails, instead of disabling the layer solely because the network is unavailable. Successful refreshes replace the cache; the fallback does not imply full offline-map support.
+
+### Validation
+- Android Debug build and unit tests are pending for this change; no new APK is claimed until GitHub Actions completes successfully.
+
+## [Unreleased] - 2027-01-02
+
 ### Added
 - Added persistent network mode preferences in Settings: Automatic, Global direct, Mainland China compatible and Offline. The selection is stored locally; actual route switching and offline-only enforcement remain pending.
 - Added JVM regression tests for stable mode values and safe fallback to Automatic for unknown stored values.
