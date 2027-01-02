@@ -4,7 +4,7 @@ import argparse, hashlib, json, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 API_URL = "https://www.geoboundaries.org/api/current/gbOpen/ALL/ALL/"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.0.1"
 
 def validate_payload(payload):
     if isinstance(payload, dict) and isinstance(payload.get("geoBoundaries"), list):
