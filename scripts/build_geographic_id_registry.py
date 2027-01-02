@@ -39,7 +39,7 @@ def read_iso_rows(path):
             alpha2 = first(row, ["alpha2", "alphatwo", "iso3166alpha2"])
             alpha3 = first(row, ["alpha3", "alphathree", "iso3166alpha3"])
             numeric = first(row, ["numeric", "numeric3", "countrycode", "iso3166numeric"])
-            name = first(row, ["name", "countryorareaname", "shortname", "officialname"])
+            name = first(row, ["name", "countryorarea", "countryorareaname", "shortname", "officialname"])
             if not alpha3 or not re.fullmatch(r"[A-Za-z]{3}", alpha3): raise ValueError("ISO CSV row missing a valid Alpha-3 code")
             if not name: raise ValueError(f"ISO CSV row {alpha3} missing a name")
             if alpha2 and not re.fullmatch(r"[A-Za-z]{2}", alpha2): raise ValueError(f"Invalid Alpha-2 code for {alpha3}")
