@@ -6,6 +6,7 @@ on:
     branches: ["main"]
     paths:
       - "scripts/validate_ghsl_geotiff.py"
+      - "docs/GHSL_HISTORICAL_POPULATION_EXPANSION.md"
       - ".github/workflows/ghsl-historical-epochs-audit.yml"
 
 permissions:
