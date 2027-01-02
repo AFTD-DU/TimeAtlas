@@ -10,6 +10,16 @@ TimeAtlas 由个人维护，不依赖自建数据中心或付费专属服务器�
 - 数据目录应指向官方原始来源，并区分官方直连、项目静态资源、用户本地导入和可选社区镜像。
 - 具体分层、缓存与下载验收规范见 [零自建服务器与数据分发架构](FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md)。
 
+## HydroSHEDS v2 版本策略（2027-01-02）
+
+HydroSHEDS 官方已发布 v2 核心水文栅格数据首批成果。v2 核心产品以 TanDEM-X 12 m 高程数据为基础，输出约 1 arc-second（约 30 m）水文栅格；官方当前说明首批公开核心数据覆盖北美洲、中美洲和南美洲，尚不能据此称为全球 v2 覆盖。官方说明：https://www.hydrosheds.org/about；下载页：https://www.hydrosheds.org/hydrosheds-core-downloads。
+
+TimeAtlas 的版本策略：
+- 保留已审计的 HydroRIVERS v1、HydroBASINS v1c 和 HydroLAKES v1 全球次级矢量产品，不将其错误标注为 v2。
+- 对 HydroSHEDS v2 核心 DEM、河向和汇流栅格按官方首批覆盖区域开展独立下载与质量审计。
+- v2 核心栅格与 v1 次级矢量产品应分别记录版本、分辨率、覆盖范围和数据语义；在官方发布全球次级矢量产品前，不宣称 v2 已替代全球 v1 河流/湖泊/流域数据库。
+- 高纬地区、不同 DEM 来源和处理版本的差异必须保留，不把 v1/v2 直接拼接成无版本标识的连续全球产品。
+
 ## 当前实际使用
 
 ### 全球矢量底图
