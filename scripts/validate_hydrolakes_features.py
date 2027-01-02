@@ -71,9 +71,7 @@ def validate_archive(archive_path: str) -> dict:
                 selected.append(name)
         for name in selected:
             relative = PurePosixPath(name)
-            target = Path(temp).joinpath(*relative.parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read(name))
+            archive.extract(name, temp)
         local_shp = Path(temp).joinpath(*shp_path.parts)
 
         ids = set()
