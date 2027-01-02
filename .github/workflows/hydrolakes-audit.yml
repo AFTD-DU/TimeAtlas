@@ -8,6 +8,8 @@ on:
     paths:
       - scripts/inspect_hydrosheds_archive.py
       - scripts/validate_hydrolakes_features.py
+      - scripts/audit_hydrolakes_topology.py
+      - scripts/test_audit_hydrolakes_topology.py
       - .github/workflows/hydrolakes-audit.yml
 
 permissions:
@@ -43,8 +45,9 @@ jobs:
 
       - name: Test geodesic repair diagnostics
         run: |
-          python -m py_compile scripts/validate_hydrolakes_features.py
+          python -m py_compile scripts/validate_hydrolakes_features.py scripts/audit_hydrolakes_topology.py
           python -m unittest discover -s scripts -p 'test_hydrolakes_features.py' -v
+          python -m unittest discover -s scripts -p 'test_audit_hydrolakes_topology.py' -v
 
       - name: Audit archive structure
         shell: bash
@@ -84,6 +87,12 @@ jobs:
           path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
+      - name: Audit repaired invalid polygons against valid lake neighbors
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/audit_hydrolakes_topology.py HydroLAKES_polys_v10_shp.zip --output hydrolakes-topology-audit.json
+
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -92,5 +101,6 @@ jobs:
           path: |
             hydrolakes-archive-audit.json
             hydrolakes-feature-audit.json
+            hydrolakes-topology-audit.json
           if-no-files-found: warn
           retention-days: 30
