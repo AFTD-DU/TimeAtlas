@@ -3,7 +3,8 @@
 - [x] 对源几何保持只读；无效多边形在原型阶段跳过并计数，不把诊断性 make_valid 预览自动写入瓦片。
 - [x] 仅输出必要属性白名单：Hylak_id、Lake_area、Shore_len、Vol_total、Depth_avg、Dis_avg；拒绝非有限数值和未列入白名单的字段。
 - [x] 新增七项离线回归测试及 GitHub Actions 欧洲样本工作流；[HydroLAKES MVT prototype](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53260337297) 已全部通过：20 个瓦片、82,892 个要素实例、13 个无效源几何跳过，逐瓦片解码和属性校验通过；Artifact `18450486946`（2,519,579 bytes）。
-- [x] 完成工作流实测并检查瓦片数量、体积、属性与几何解码报告：20 tiles、82,892 feature-tile instances、missing ID 0、invalid geometry type 0；13 个无效源几何跳过。
+- [x] 完成工作流实测并检查瓦片数量、体积、属性与几何解码报告：20 tiles、82,892 feature-tile instances、missing ID 0、invalid geometry type 0；13 个无效源几何跳过。原始瓦片合计 4,822,758 bytes，最大单瓦片 1,307,261 bytes。
+- [x] 新增 per-zoom 瓦片统计与默认 2,000,000-byte 单瓦片硬上限；[ ] 新版工作流 `53267851301` 正在验证，尚未通过前不将该保护标记为已验收。
 - [ ] 人工抽样检查海岸线、跨瓦片湖泊、多部件几何及高纬度/岛屿边界；当前 CI 解码校验不替代视觉验收。
 - [ ] 在核实再分发条款和资源成本后，评估 gh-pages 静态托管；未完成许可复核前不公开发布。
 - [ ] 将 MVT 图层接入 MapLibre Android，增加可见性开关、点击湖泊详情和来源/质量说明；通过真机渲染与性能测试后再标记为已集成。
