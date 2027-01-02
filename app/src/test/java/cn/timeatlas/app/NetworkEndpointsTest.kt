@@ -13,6 +13,10 @@ class NetworkEndpointsTest {
         assertEquals(NetworkMode.CHINA, NetworkMode.fromStoredValue("china"))
         assertEquals(NetworkMode.OFFLINE, NetworkMode.fromStoredValue("offline"))
         assertEquals("china", NetworkMode.CHINA.storedValue)
+        assertEquals(true, NetworkMode.AUTO.allowsRemoteDataRefresh)
+        assertEquals(true, NetworkMode.GLOBAL.allowsRemoteDataRefresh)
+        assertEquals(true, NetworkMode.CHINA.allowsRemoteDataRefresh)
+        assertEquals(false, NetworkMode.OFFLINE.allowsRemoteDataRefresh)
     }
 
     @Test
