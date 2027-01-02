@@ -1,5 +1,20 @@
 ## [Unreleased] - 2027-01-02
 
+### Research
+- Verified the offline API against the exact MapLibre Android SDK 11.8.0 source tag used by the app: OfflineManager creation/listing, OfflineRegion observer/status/state/deletion, and CJK glyph inclusion are available.
+- Reviewed OpenFreeMap's current offline terms for the Liberty basemap: each user-started download must stay within both 3,000 tiles and 50 MB, use the built-in MapLibre Native offline downloader at default concurrency (or no more than four parallel requests), and send an app-identifying unique User-Agent.
+- Added docs/OFFLINE_MAP_POLICY.md documenting the SDK/source audit, provider constraints, and implementation gates.
+
+### Notes
+- The existing preflight remains capped at 2,000 XYZ tiles, but it does not calculate all style/glyph/sprite resources or enforce the 50 MB ceiling. App-identifying User-Agent behavior is not yet verified.
+- No OfflineManager integration, download UI, or complete offline map capability is claimed. Downloads remain blocked until provider compliance and device tests are implemented.
+
+### Validation
+- The previous Android build run 53245059775 succeeded for commit 5d09911 and uploaded a 33,023,078-byte Debug APK. It predates the new OfflineMapPolicy code and does not validate it.
+- Android workflow run 53245193836 for commit 6241664 is currently compiling the Debug APK; no artifact for the preflight code is claimed yet.
+
+## [Unreleased] - 2027-01-02
+
 ### Added
 - 新增 `OfflineMapPolicy` 离线区域预检：验证经纬度边界、限制 zoom 0–8、拒绝跨日期变更线范围，并对 XYZ 瓦片数量设置 2,000 上限，防止过大的区域直接进入后续下载流程。
 - 新增 `OfflineMapPolicyTest`，覆盖基础瓦片估算、缩放级别变化、非法边界、跨日期变更线、超预算区域和 Web Mercator 高纬度裁剪。

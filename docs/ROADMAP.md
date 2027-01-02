@@ -1,3 +1,14 @@
+## 离线地图：SDK 与服务条款验收（2027-01-02）
+
+- [x] 核对项目实际依赖为 MapLibre Android SDK 11.8.0，并使用对应 android-v11.8.0 源码核实 OfflineManager、OfflineRegion、OfflineRegionObserver、状态回调与删除接口。
+- [x] 核对当前 Liberty 底图提供方 OpenFreeMap 的离线条款：每次用户主动发起的下载最多 3,000 tiles 且最多 50 MB；MapLibre Native 内置下载可使用默认并发；必须发送可识别应用的唯一 User-Agent；保留 OpenFreeMap / OpenMapTiles / OpenStreetMap 署名。
+- [x] 保留现有更严格的 2,000 XYZ tile 预检上限；明确其不包含 style/glyph/sprite 等资源，不能代表实际下载体积。
+- [ ] 核实并实现 MapLibre Native 11.8.0 的应用识别 User-Agent 设置，并通过请求日志/抓包验证。
+- [ ] 增加单区域 50 MB 安全上限与超限暂停/停止机制；不能仅依靠 XYZ 瓦片数量估算。
+- [ ] 实现用户主动确认的小区域下载 UI、进度/错误/暂停恢复/删除；不提供后台预取或全球/国家级下载。
+- [ ] 完成 OFFLINE 模式下 style、glyph、sprite、瓦片和叠加层的全链路断网测试，再对外宣称离线可用。
+- [ ] 完成真机低存储、下载中断、应用重启、离线启动和大范围压力测试。
+
 ## HydroSHEDS v2 美洲新版本评估
 
 - [x] 为 Glottolog 5.4 语言点图层增加网络刷新失败时的最后缓存回退；[ ] 后续仍需统一缓存新鲜度提示与用户可控存储管理。

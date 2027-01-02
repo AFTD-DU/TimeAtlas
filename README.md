@@ -33,7 +33,7 @@
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
 | 构建 | GitHub Actions 云端编译 |
-| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；设置页支持四种网络偏好；OFFLINE 已阻止部分数据查询请求，但地图样式/瓦片仍可能联网。离线地图目前仅有下载区域预检代码，尚未实现区域下载或完整离线能力 |
+| 数据策略 | 官方源优先、多源容错、有限缓存；设置页支持四种网络偏好。OFFLINE 已阻止部分数据查询请求，但地图样式/瓦片仍可能联网。离线地图目前只有区域预检代码，尚未实现下载；OpenFreeMap 离线条款与 SDK 11.8.0 API 已核查，下载仍受 User-Agent 与 50 MB 限制验收门槛约束 |
 
 ## 产品愿景
 
@@ -108,7 +108,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
 | [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |
 | [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
-| [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
+| [离线地图策略](docs/OFFLINE_MAP_POLICY.md) | MapLibre 11.8.0 API、OpenFreeMap 离线条款与下载验收门槛 |\n| [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
 
 ## 许可与再分发
 
@@ -137,7 +137,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 技术栈：Kotlin、Jetpack Compose、MapLibre Native
 - 构建方式：GitHub Actions 云端编译
 
-## 近期工程进展（2027-01-02）
+## 近期工程进展（2027-01-02）\n- 离线地图继续推进：核对 MapLibre Native Android 11.8.0 对应源码，确认 OfflineManager/OfflineRegion 的创建、状态、观察器和删除 API；核对 OpenFreeMap 最新条款，单次离线区域须同时不超过 3,000 tiles、50 MB，并满足应用识别 User-Agent。当前预检仍限 2,000 XYZ tiles，但尚未落实 50 MB 限制与 User-Agent，因此未启用下载功能。详见 [离线地图策略](docs/OFFLINE_MAP_POLICY.md)。
 - 最新主分支 `112c08c` 的 Android Debug APK 构建与数据目录质量检查均已通过（2027-01-02）；APK Artifact 约 31.5 MiB，属于限期保存的测试构建，不是正式 Release。
 
 - OFFLINE 网络模式开始生效：数据目录和 Glottolog 语言点图层不再发起远程刷新，优先使用已有缓存；地图底图/瓦片尚未纳入离线控制；WorldPop、NASA POWER、Nominatim 已在 OFFLINE 模式下停止远程请求，不能视为完整离线模式。AUTO/GLOBAL/CHINA 仍使用相同官方端点。
