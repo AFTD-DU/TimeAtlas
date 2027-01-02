@@ -80,7 +80,7 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 
 真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。
 
-状态：脚本、离线测试、独立 CI 工作流、真实样本瓦片构建和 gh-pages 发布步骤均已验证。当前覆盖 1975、2000、2010、2020 四个 1 km GeoTIFF 样本，四期各有 178 张 zoom 0—4 PNG 已发布；Android 修复后的构建已通过 run 53230271499。HTTP 瓦片响应、实机渲染和地图性能验收仍未完成。
+状态：脚本、离线测试、独立 CI 工作流、真实样本瓦片构建和 gh-pages 发布步骤均已验证。当前覆盖 1975、2000、2010、2020 四个 1 km GeoTIFF 样本，四期各有 178 张 zoom 0—4 PNG 已发布；Android GHSL 透明度参数修复后的构建已通过 run `53258549037`（#911）；随后文档/数据目录更新后的 Debug 构建 run `53259407917`（#926）也通过。HTTP 瓦片响应、实机渲染和地图性能验收仍未完成。
 
 
 ### Android 图层接入状态
@@ -98,3 +98,11 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 - 四期各写出 178 张有效 PNG，另有 163 张透明空瓦片被跳过；gh-pages 分支树确认四个时期各有 178 个 .png，每期理论瓦片数 341。
 - Android MapLibre 已增加四期独立图层和年份选择器。首次 CI 发现 AdminBoundaryMap.kt 未传 ghslYear，已在提交 be60457 修复；新的 Android CI 尚在运行。
 - 尚未完成：公网 HTTP 响应探测、真机 MapLibre 渲染/触控/性能验收。当前运行环境不能直接从容器访问公网，不能将分支文件存在等同于设备加载成功。
+
+## 自动 HTTP 瓦片可用性检查（2027-01-02）
+
+新增 `scripts/check_ghsl_tile_http.py` 与 `scripts/test_check_ghsl_tile_http.py`，并加入独立工作流 `.github/workflows/ghsl-http-check.yml`。检查器使用 Android 当前相同的 `raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/{year}/1km/{z}/{x}/{y}.png` 地址模板，对 1975、2000、2010、2020 四期各抽查 z0/0/0 与 z1/0/0，共 8 个端点；检查 HTTPS 请求、HTTP 200、`image/png`、PNG 文件签名与 IEND 结束块，并设置可识别的检查器 User-Agent。
+
+工作流支持手动触发、每周定期检查，并在端点模板、瓦片构建器或检查器变更时运行。离线回归测试覆盖不支持时期、非法 XYZ 坐标、正常 PNG、错误 MIME、错误 PNG 签名和截断 PNG。
+
+**当前状态：** 检查脚本、回归测试与工作流定义已提交；本次会话尚未取得该新工作流的真实运行结果，因此不宣称 8 个 HTTP 端点已通过。工作流通过后仍需 Android 真机检查地图实际请求、渲染、透明度叠加和性能。
