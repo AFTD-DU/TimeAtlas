@@ -137,7 +137,9 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 近期工程进展（2027-01-02）
 
-- HydroLAKES v1 官方全球湖泊档案已由 GitHub Actions 成功下载：820,295,132 bytes，1,427,688 条多边形记录，WGS84 / Hylak_id / Polygon 结构审计通过，SHA-256 已写入数据目录；全量几何和属性质量审计正在进行，尚未接入 Android。\n- HydroSHEDS 官方网站已发布 HydroSHEDS v2 已发布美洲首批成果（约 2,100 万条河段、1 arc-second 栅格及 HydroBASINS Beta），但当前首批范围仅为北、中、南美洲；TimeAtlas 将其作为候选新版本独立审计，不能替代 HydroRIVERS/HydroBASINS v1 的全球连续覆盖或 HydroLAKES v1 全球湖泊数据。\n- GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
+- HydroLAKES v1 官方全球湖泊档案已由 GitHub Actions 下载并完成全量要素审计：820,295,132 bytes、1,427,688 条多边形；ID 全部唯一，空/非 Polygon 几何为 0，面积和岸线属性有效，但发现 770 个无效源多边形（约 0.054%），整体几何质量未通过。已增加无效几何原因分布和最多 50 条样本 ID 诊断；不自动篡改源数据，Android 尚未接入。
+- HydroSHEDS 官方网站已发布 HydroSHEDS v2 美洲首批成果（约 2,100 万条河段、1 arc-second 栅格及 HydroBASINS Beta），当前首批范围仅为北、中、南美洲；TimeAtlas 将其作为候选新版本独立审计，不能替代 HydroRIVERS/HydroBASINS v1 的全球连续覆盖或 HydroLAKES v1 全球湖泊数据。
+- GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
 - Android 端已加入 GHSL 四期（1975/2000/2010/2020）独立 RasterSource/Layer 与年份选择器；修复 AdminBoundaryMap 调用参数后的 Android CI run 53230271499 已成功，Debug APK Artifact 约 33.0 MB。真机渲染、触控和地图性能仍待验收。
 - 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
 - 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
