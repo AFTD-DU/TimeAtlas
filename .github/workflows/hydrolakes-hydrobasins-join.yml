@@ -94,7 +94,7 @@ jobs:
             fi
             if ! python scripts/audit_hydrolakes_hydrobasins_join.py HydroLAKES_polys_v10_shp.zip "$archive" --region "$region" --output "join-reports/hydrolakes-${region}-hydrobasins-join.json"; then
               if [ ! -s "join-reports/hydrolakes-${region}-hydrobasins-join.json" ]; then
-                printf '{"region":"%s","status":"audit_failed","source_url":"%s"}\\n' "$region" "$url" > "join-reports/hydrolakes-${region}-join-status.json"
+                printf '{"region":"%s","status":"audit_failed","source_url":"%s"}\n' "$region" "$url" > "join-reports/hydrolakes-${region}-join-status.json"
               fi
               echo "Region $region audit failed; preserving status/report and continuing."
             fi
