@@ -1,5 +1,15 @@
 ## [Unreleased] - 2027-01-02
 
+### Added
+- Extended the HydroLAKES invalid-geometry repair diagnostic with WGS84 ellipsoidal geodesic area comparison (m²), alongside the legacy planar-coordinate diagnostic. Polygon parts are measured with `pyproj.Geod(ellps="WGS84")`; non-polygon repair remnants are excluded and the method is recorded in each sample.
+- Added regression coverage for geodesic area output and a one-degree WGS84 test polygon; the HydroLAKES audit workflow now installs pyproj and runs these tests before downloading/auditing the full archive.
+
+### Validation
+- Locally exercised the geodesic calculation against a one-degree equatorial square (~12.31 billion m²) and a deliberately invalid polygon repair preview; results were finite and the repaired geometry was valid.
+- GitHub Actions HydroLAKES full audit run `53252807162` and Android build run `53252807160` were triggered for commit `ae3afb9`; full archive audit and Android build are pending. No new APK or full-data geodesic audit result is claimed yet.
+
+## [Unreleased] - 2027-01-02
+
 ### Changed
 - Refresh README with the verified latest main-branch commit and Android Actions run #850; distinguish a successful Debug build from device acceptance and a stable release.
 - Update the global coverage matrix with the completed HydroLAKES full-feature audit: 1,427,688 records, 770 invalid source polygons, and 770/770 successful non-destructive repair previews; source geometry remains unchanged.
