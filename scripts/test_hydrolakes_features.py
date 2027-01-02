@@ -1,6 +1,6 @@
 import unittest
 from shapely.geometry import Polygon
-from validate_hydrolakes_features import diagnose_repair, finite_number
+from validate_hydrolakes_features import diagnose_repair, finite_number, geodesic_polygonal_area_m2
 
 
 class HydroLakesAuditTests(unittest.TestCase):
@@ -15,6 +15,16 @@ class HydroLakesAuditTests(unittest.TestCase):
         self.assertTrue(result["repaired_is_valid"])
         self.assertGreater(result["polygon_part_count"], 0)
         self.assertIn("relative_planar_area_change", result)
+        self.assertIn("relative_geodesic_area_change", result)
+        self.assertIn("geodesic_area_method", result)
+        self.assertGreater(result["repaired_geodesic_area_m2"], 0)
+
+    def test_geodesic_area_uses_wgs84_square_meters(self):
+        # A one-degree square near the equator is approximately 12,300 km².
+        polygon = Polygon([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)])
+        area = geodesic_polygonal_area_m2(polygon)
+        self.assertGreater(area, 12.0e9)
+        self.assertLess(area, 12.5e9)
 
     def test_finite_number_rejects_missing_and_nonfinite_values(self):
         self.assertIsNone(finite_number(None))
