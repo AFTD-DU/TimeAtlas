@@ -21,13 +21,13 @@
 | 长时段历史人口 | HYDE 3.3 | 10000 BCE—2023，全球模型重建 | 文件结构检查工具已完成；原始包与许可仍待核实 | 未接入 |
 | 族群空间 | GeoEPR / EPR | 1946—2023 政治相关族群定居范围研究 | 研究数据候选已核验 | 未接入；不等于普查人口或民族边界 |
 
-## HydroLAKES 修复候选邻接拓扑审计（待运行）
+## HydroLAKES 修复候选邻接拓扑审计（运行中）
 
-新增 `scripts/audit_hydrolakes_topology.py`，对全部无效源湖泊多边形执行内存中的 `make_valid` 预览，并用空间索引与 1,427,688 条源记录中的有效湖泊几何做邻接筛查。报告分别统计零面积接触、正面积重叠、候选之间重叠、拓扑计算异常及最大相对重叠比例；重叠比例使用 EPSG:4326 平面平方度，仅作筛查，不能解释为物理面积或直接认定错误。原始 Shapefile 不会被修改。此工作流刚接入，必须等 Actions 报告完成后才能给出结果。
+新增 `scripts/audit_hydrolakes_topology.py`，对全部无效源湖泊多边形执行内存中的 `make_valid` 预览，并用空间索引与 1,427,688 条源记录中的有效湖泊几何做邻接筛查。报告分别统计零面积接触、正面积重叠、候选之间重叠、拓扑计算异常及最大相对重叠比例；重叠比例使用 EPSG:4326 平面平方度，仅作筛查，不能解释为物理面积或直接认定错误。原始 Shapefile 不会被修改。Actions run 53253992498 已完成官方档案下载、依赖安装、测地线修复诊断测试和结构审计；全量几何/属性扫描仍在执行，邻接拓扑步骤尚未开始。必须等报告完成后才能给出重叠统计或通过结论。
 
 ## HydroLAKES—HydroBASINS 九区域关联汇总工具
 
-已新增 `scripts/summarize_hydrolakes_hydrobasins_join.py`：按九个 HydroBASINS 区域汇总湖泊 pour-point 与 L12 流域的空间关联报告，分别保留下载失败、审计失败、报告缺失和质量不通过状态。只有九区域全部报告有效且全部通过，`all_regions_passed` 才为 true；部分区域结果不会被误报为全球覆盖。工作流代码变更会触发九区域完整运行，手动运行可选择单区或 all。欧洲区域复测 Actions run 53253142777 已通过：117,604 个区域内 pour-point 唯一匹配，未匹配 0、歧义 0；Artifact 18447038092。九区域全量 run 53253224412 正在运行，不能提前声称九区域已经通过。
+已新增 `scripts/summarize_hydrolakes_hydrobasins_join.py`：按九个 HydroBASINS 区域汇总湖泊 pour-point 与 L12 流域的空间关联报告，分别保留下载失败、审计失败、报告缺失和质量不通过状态。只有九区域全部报告有效且全部通过，`all_regions_passed` 才为 true；部分区域结果不会被误报为全球覆盖。工作流代码变更会触发九区域完整运行，手动运行可选择单区或 all。欧洲区域复测 Actions run 53253142777 已通过：117,604 个区域内 pour-point 唯一匹配，未匹配 0、歧义 0；Artifact 18447038092。九区域完整工作流最新 run 53254103754 仍处于 pending；此前 run 53253705096 已取消，不能提前声称九区域已经通过。
 
 全球汇总报告：[HydroBASINS 全球区域覆盖验证 Actions run](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561)，Artifact `TimeAtlas-HydroBASINS-global-summary`。汇总器自动核对 9/9 下载、9/9 结构检查、各区域 L12 记录数及几何异常。
 
