@@ -23,7 +23,7 @@
 - [x] 欧洲区域关联复测通过：117,604 个区域内 pour-point 唯一匹配，未匹配/歧义均为 0（run `53253142777`）。
 - [x] 修正汇总器语义：单区域全部通过只表示所选区域通过；`all_regions_passed` 与 `global_coverage_complete` 仅在九区域完整范围全部通过时为 true。
 - [x] HydroLAKES pour-point 与 HydroBASINS L12 九区域关联完成，run `53254103754` 9/9 通过；1,426,834 个区域掩膜内点唯一匹配。
-- [x] 新增 GHSL 瓦片 HTTP 健康检查脚本、六项回归测试和每周/手动 GitHub Actions 工作流；[ ] 等待首次真实端点运行结果，再完成 Android 真机渲染验收。
+- [x] 新增 GHSL 瓦片 HTTP 健康检查脚本、7 项回归测试和每周/手动 GitHub Actions 工作流；run `53259656311`（#5）通过，四期各抽查 z0/z1 两个端点，8/8 HTTP 200、PNG MIME/签名/IEND 均通过；[ ] 仍需 Android 真机渲染、透明度叠加与性能验收。
 
 ## 离线地图：SDK 与服务条款验收（2027-01-02）
 
