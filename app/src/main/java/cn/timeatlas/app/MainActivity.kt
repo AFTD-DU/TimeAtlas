@@ -606,11 +606,11 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, languageEnabled, networkMode) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity, languageEnabled, networkMode) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
-        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
+        applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity)
         if (languageEnabled) runCatching {
             val geoJson = fetchGlottologGeoJson(context.applicationContext, networkMode)
             applyGlottologLanguagePoints(style, true, geoJson)
