@@ -89,3 +89,10 @@ flowchart TB
 ## 8. 当前实施状态
 
 当前 Android 已使用公共地图/数据服务并具备部分本地缓存；GitHub Actions 用于构建、审计和发布小型产物。完整数据目录驱动下载器、离线包管理、容量预估、统一校验与多源故障切换尚未全部实现。此文档是目标架构，不代表这些能力已经交付。
+
+
+## 中国大陆网络兼容补充
+
+网络可达性与数据可用性必须分开验证。当前 Android 源码使用 OpenFreeMap、Esri、GitHub Raw/Pages、Nominatim、WorldPop、NASA POWER 和 Zenodo 等外部端点；这些服务在中国大陆的连通性尚未逐一实测。后续通过统一端点注册表、手动线路选择、缓存回退和可校验的离线包实现多源容错。国内托管平台仅作为可选副本候选，不承诺免费额度或长期可用，也不镜像许可未明确的数据。
+
+具体端点盘点、实施顺序与验收标准见 [CHINA_NETWORK_COMPATIBILITY.md](CHINA_NETWORK_COMPATIBILITY.md)。
