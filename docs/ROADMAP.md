@@ -6,8 +6,10 @@
 - [x] 完成工作流实测并检查瓦片数量、体积、属性与几何解码报告：20 tiles、82,892 feature-tile instances、missing ID 0、invalid geometry type 0；13 个无效源几何跳过。原始瓦片合计 4,822,758 bytes，最大单瓦片 1,307,261 bytes。
 - [x] 新增 per-zoom 瓦片统计与默认 2,000,000-byte 单瓦片硬上限；新版工作流 `53267851301` 已通过。20 张瓦片全部解码，82,892 个要素实例，缺失 ID 0、异常几何类型 0；最大瓦片 1,307,261 bytes。按 zoom：z3 2 张/1,408,168 bytes，z4 6 张/1,604,820 bytes，z5 12 张/1,809,770 bytes；Artifact `18453840730`（2,519,915 bytes）。
 - [ ] 人工抽样检查海岸线、跨瓦片湖泊、多部件几何及高纬度/岛屿边界；当前 CI 解码校验不替代视觉验收。
-- [ ] 在核实再分发条款和资源成本后，评估 gh-pages 静态托管；未完成许可复核前不公开发布。
-- [ ] 将 MVT 图层接入 MapLibre Android，增加可见性开关、点击湖泊详情和来源/质量说明；通过真机渲染与性能测试后再标记为已集成。
+- [x] 核实 HydroLAKES v1 官方产品页 CC BY 4.0 许可；MVT metadata 保留 HydroSHEDS 署名与官方产品页引用。
+- [x] 将已通过逐瓦片解码与 2 MB 上限检查的欧洲试点 MVT 发布至 gh-pages `hydrolakes/europe/`，采用 `keep_files: true` 保留既有 GHSL 瓦片。
+- [x] 将欧洲试点 MVT 接入 MapLibre Android VectorSource/FillLayer，新增独立图层开关和八种语言说明；范围明确限制为 bbox [-5,42,25,60]、zoom 3—5。
+- [ ] 完成公网瓦片 HTTP/MIME 检查、真机渲染与性能验收；增加湖泊点击详情（Hylak_id、面积、平均深度等）及数据质量说明。
 - [ ] 从欧洲试点扩展到全球九区域，评估 zoom 分级、最大瓦片大小、构建时间和 GitHub 免费额度；不把原始 820 MB 压缩档案或完整全球矢量塞入 APK。
 
 ## Android 构建回归修复（2027-01-02）
