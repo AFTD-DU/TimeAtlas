@@ -1,3 +1,9 @@
+## Android 构建回归修复（2027-01-02）
+- [x] 检查最新 Android Actions run `53255129538`（#910）失败日志，定位为 `AdminBoundaryMap.kt` 初始化地图样式时漏传必需的 `ghslOpacity` 参数；八语言、数据目录与 Python 审计测试均已通过。
+- [x] 在提交 `ec0c572` 中补齐参数，默认透明度与主地图一致为 0.72。
+- [x] 同步 README 与 CHANGELOG，明确记录失败原因及修复提交。
+- [ ] 等待修复提交触发的 Android Actions，确认 JVM 单元测试与 Debug APK 构建通过；完成前不发布新 APK。
+
 - [x] 新增 HydroLAKES 修复候选邻接拓扑审计脚本及单元测试；接入全量数据审计工作流，结果待 Actions 实跑。
 - [ ] 根据拓扑审计报告抽查正面积重叠最大的候选，进行地图可视化/人工判读；完成前不替换源几何。
 - [x] 新增 HydroLAKES Pour Point—HydroBASINS L12 九区域汇总器，明确区分缺失报告、下载失败、审计失败、质量失败和通过；仅九区域全部通过才标记全球关联通过。代码变更自动跑九区域，手动工作流支持单区/all。
