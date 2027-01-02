@@ -6,7 +6,7 @@
 - Updated the regional join workflow to summarize results and run all nine regions on code changes; manual dispatch still supports a selected region or all regions.
 
 ### Validation
-- Automated GitHub Actions validation is triggered by these changes; no nine-region result is claimed until the run completes.
+- HydroLAKES full-data audit run `53252807162` completed successfully: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged and topology review is still pending. The nine-region join workflow is separately running; no global join pass is claimed yet.
 
 ## [Unreleased] - 2027-01-02
 
