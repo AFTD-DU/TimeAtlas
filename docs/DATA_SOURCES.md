@@ -12,13 +12,20 @@ TimeAtlas 由个人维护，不依赖自建数据中心或付费专属服务器�
 
 ## HydroSHEDS v2 版本策略（2027-01-02）
 
-HydroSHEDS 官方已发布 v2 核心水文栅格数据首批成果。v2 核心产品以 TanDEM-X 12 m 高程数据为基础，输出约 1 arc-second（约 30 m）水文栅格；官方当前说明首批公开核心数据覆盖北美洲、中美洲和南美洲，尚不能据此称为全球 v2 覆盖。官方说明：https://www.hydrosheds.org/about；下载页：https://www.hydrosheds.org/hydrosheds-core-downloads。
+HydroSHEDS v2 已于 2026 年 7 月发布美洲首批数据，不应再简单描述为“只有核心栅格”。官方首批包括：
+- 1 arc-second（约 30 m）核心栅格：Flow Direction、Flow Accumulation 等。
+- 河流网络矢量（RIV），官方发布说明称美洲区域约 2,100 万条河段。
+- HydroBASINS v2 Beta 排水流域数据。
+- 首批空间范围为北美洲、中美洲和南美洲，不是全球完整覆盖；其他区域仍在分阶段发布。
+- 来源：HydroSHEDS 官方发布说明 https://www.hydrosheds.org/news/hydrosheds-v2-for-the-americas；官方 v2 页面 https://www.hydrosheds.org/hydrosheds-v2；DLR 数据门户 https://eodata.dlr.de/en/datasets/hydrosheds_v2。
 
 TimeAtlas 的版本策略：
-- 保留已审计的 HydroRIVERS v1、HydroBASINS v1c 和 HydroLAKES v1 全球次级矢量产品，不将其错误标注为 v2。
-- 对 HydroSHEDS v2 核心 DEM、河向和汇流栅格按官方首批覆盖区域开展独立下载与质量审计。
-- v2 核心栅格与 v1 次级矢量产品应分别记录版本、分辨率、覆盖范围和数据语义；在官方发布全球次级矢量产品前，不宣称 v2 已替代全球 v1 河流/湖泊/流域数据库。
-- 高纬地区、不同 DEM 来源和处理版本的差异必须保留，不把 v1/v2 直接拼接成无版本标识的连续全球产品。
+- 保留已审计的 HydroRIVERS v1、HydroBASINS v1c 和 HydroLAKES v1 全球次级矢量产品，作为当前全球连续覆盖基线。
+- 将 HydroSHEDS v2 美洲 RIV、BAS Beta 和 1 arc-second 栅格作为独立新版本候选，先核实实际下载包、字段、拓扑、许可和区域边界，再考虑接入。
+- v2 美洲数据可用于补充和对比美洲高分辨率河网/流域，但不能直接覆盖全球 v1 其余区域，也不能将 v1/v2 拼接后隐去版本差异。
+- 下载包的再分发许可必须逐包核对；官方产品介绍、第三方门户元数据和实际压缩包许可证不能互相替代。
+- HydroLAKES v1 是独立的全球湖泊次级产品；目前不能把它标注为 HydroSHEDS v2 湖泊数据。
+
 
 ## 当前实际使用
 
