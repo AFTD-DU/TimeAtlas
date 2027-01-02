@@ -27,7 +27,7 @@
 
 ## HydroLAKES—HydroBASINS 九区域关联汇总工具
 
-已新增 `scripts/summarize_hydrolakes_hydrobasins_join.py`：按九个 HydroBASINS 区域汇总湖泊 pour-point 与 L12 流域的空间关联报告，分别保留下载失败、审计失败、报告缺失和质量不通过状态。只有九区域全部报告有效且全部通过，`all_regions_passed` 才为 true；部分区域结果不会被误报为全球覆盖。工作流代码变更会触发九区域完整运行，手动运行可选择单区或 all。欧洲区域复测 Actions run 53253142777 已通过：117,604 个区域内 pour-point 唯一匹配，未匹配 0、歧义 0；Artifact 18447038092。九区域全量 run 53253224412 已排队，不能提前声称九区域已经通过。
+已新增 `scripts/summarize_hydrolakes_hydrobasins_join.py`：按九个 HydroBASINS 区域汇总湖泊 pour-point 与 L12 流域的空间关联报告，分别保留下载失败、审计失败、报告缺失和质量不通过状态。只有九区域全部报告有效且全部通过，`all_regions_passed` 才为 true；部分区域结果不会被误报为全球覆盖。工作流代码变更会触发九区域完整运行，手动运行可选择单区或 all。欧洲区域复测 Actions run 53253142777 已通过：117,604 个区域内 pour-point 唯一匹配，未匹配 0、歧义 0；Artifact 18447038092。九区域全量 run 53253224412 正在运行，不能提前声称九区域已经通过。
 
 全球汇总报告：[HydroBASINS 全球区域覆盖验证 Actions run](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561)，Artifact `TimeAtlas-HydroBASINS-global-summary`。汇总器自动核对 9/9 下载、9/9 结构检查、各区域 L12 记录数及几何异常。
 
