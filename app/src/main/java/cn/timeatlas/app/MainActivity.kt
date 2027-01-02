@@ -768,6 +768,7 @@ private fun SettingsPage(
 ) {
     Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.settings_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(stringResource(R.string.settings_language_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(stringResource(R.string.settings_language_note), color = Color.Gray, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
         Text(stringResource(R.string.network_mode_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -803,8 +804,6 @@ private fun SettingsPage(
             }
         }
         Spacer(Modifier.height(14.dp))
-        Text(stringResource(R.string.settings_language_note), color = Color.Gray, fontSize = 13.sp)
-        Spacer(Modifier.height(8.dp))
         languages.forEach { language ->
             val active = selectedLanguage == language.tag
             Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onSelect(language.tag) },
