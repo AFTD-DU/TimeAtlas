@@ -234,7 +234,46 @@
             "si"
           ],
           "distinct_hybas_ids_referenced_sum_not_deduplicated": 207167,
-          "note": "Per-region scan counts are repeated full-archive scans; bbox-only points outside each region mask are not global unmatched lakes."
+          "note": "Per-region scan counts are repeated full-archive scans; bbox-only points outside each region mask are not global unmatched lakes.",
+          "region_counts": [
+            {
+              "region": "af",
+              "uniquely_matched_lake_points": 15933
+            },
+            {
+              "region": "ar",
+              "uniquely_matched_lake_points": 534021
+            },
+            {
+              "region": "as",
+              "uniquely_matched_lake_points": 53450
+            },
+            {
+              "region": "au",
+              "uniquely_matched_lake_points": 17581
+            },
+            {
+              "region": "eu",
+              "uniquely_matched_lake_points": 117604
+            },
+            {
+              "region": "gr",
+              "uniquely_matched_lake_points": 3024
+            },
+            {
+              "region": "na",
+              "uniquely_matched_lake_points": 460024
+            },
+            {
+              "region": "sa",
+              "uniquely_matched_lake_points": 54078
+            },
+            {
+              "region": "si",
+              "uniquely_matched_lake_points": 171119
+            }
+          ],
+          "scope_note": "Nine official HydroBASINS v1c regions; HydroBASINS excludes Antarctica. Global pass means all expected regions in this product passed, not complete Antarctic coverage."
         },
         "neighbor_topology_audit": {
           "workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53253992498",
