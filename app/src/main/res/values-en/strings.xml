@@ -52,6 +52,7 @@
 <string name="climate_error">Climate data is temporarily unavailable. Try again later.</string>
 <string name="layer_hydro">Global hydrography reference</string>
 <string name="layer_hydro_desc">Esri global hydrography reference; generalized at small scales with limited detail and coverage.</string>
+<string name="layer_lakes">HydroLAKES lakes (Europe preview)</string><string name="layer_lakes_desc">Independent HydroLAKES v1 lake polygons; Europe pilot only, zoom 3–5. Source: HydroSHEDS, CC BY 4.0.</string><string name="layer_lakes_attribution">Lake data: HydroLAKES v1 / HydroSHEDS · CC BY 4.0.</string>
 <string name="language_attribution">Language locations: Glottolog 5.4 · CC BY 4.0.</string>
 <string name="population_point_title">Population grid cell query</string>
 <string name="population_point_year">Data year</string>
