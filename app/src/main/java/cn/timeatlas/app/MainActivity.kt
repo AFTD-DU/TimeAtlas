@@ -94,6 +94,7 @@ private fun TimeAtlasApp() {
     var hydroEnabled by remember { mutableStateOf(false) }
     var ghslEnabled by remember { mutableStateOf(false) }
     var ghslYear by remember { mutableIntStateOf(2020) }
+    var ghslOpacity by remember { mutableFloatStateOf(0.72f) }
     var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -220,7 +221,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, networkMode = networkMode, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, languageEnabled = languageEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, networkMode = networkMode, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, ghslOpacity = ghslOpacity, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -344,12 +345,14 @@ private fun TimeAtlasApp() {
                         hydroEnabled = hydroEnabled,
                         ghslEnabled = ghslEnabled,
                         ghslYear = ghslYear,
+                        ghslOpacity = ghslOpacity,
                         languageEnabled = languageEnabled,
                         onTerrainChanged = { terrainEnabled = it },
                         onWaterChanged = { waterEnabled = it },
                         onHydroChanged = { hydroEnabled = it },
                         onGhslChanged = { ghslEnabled = it },
                         onGhslYearChanged = { ghslYear = it },
+                        onGhslOpacityChanged = { ghslOpacity = it },
                         onLanguageChanged = { languageEnabled = it }
                     )
                     "data" -> DataCatalogScreen(networkMode)
@@ -564,6 +567,7 @@ private fun MapPanel(
     hydroEnabled: Boolean,
     ghslEnabled: Boolean,
     ghslYear: Int,
+    ghslOpacity: Float,
     languageEnabled: Boolean,
     onMapReady: (MapLibreMap) -> Unit
 ) {
@@ -594,7 +598,7 @@ private fun MapPanel(
             mapLibreMap = map
             map.setStyle(Style.Builder().fromUri(NetworkEndpoints.MAP_STYLE)) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                     .target(LatLng(20.0, 0.0)).zoom(1.5).build()
                 styleReady = true
@@ -622,12 +626,14 @@ private fun LayerPage(
     hydroEnabled: Boolean,
     ghslEnabled: Boolean,
     ghslYear: Int,
+    ghslOpacity: Float,
     languageEnabled: Boolean,
     onTerrainChanged: (Boolean) -> Unit,
     onWaterChanged: (Boolean) -> Unit,
     onHydroChanged: (Boolean) -> Unit,
     onGhslChanged: (Boolean) -> Unit,
     onGhslYearChanged: (Int) -> Unit,
+    onGhslOpacityChanged: (Float) -> Unit,
     onLanguageChanged: (Boolean) -> Unit
 ) {
     Column(
@@ -673,6 +679,11 @@ private fun LayerPage(
                 }
             }
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.layer_ghsl), color = Ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text("${(ghslOpacity * 100).toInt()}%", color = Sea, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Slider(value = ghslOpacity, onValueChange = onGhslOpacityChanged, valueRange = 0.15f..1.0f)
         LayerInfoCard(stringResource(R.string.layer_population), stringResource(R.string.layer_population_desc),
             stringResource(R.string.layer_status_point), Icons.Filled.People)
 
