@@ -138,43 +138,14 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 构建方式：GitHub Actions 云端编译
 
 ## 近期工程进展（2027-01-02）
-- Android 主构建现已在 APK 编译前执行 Gradle JVM 单元测试（testDebugUnitTest），避免仅编译 APK 而漏掉新加入的 Kotlin 回归测试；该 CI 工作流变更等待下一轮 Actions 验证。\n- 离线地图继续推进：核对 MapLibre Native Android 11.8.0 对应源码，确认 OfflineManager/OfflineRegion 的创建、状态、观察器和删除 API；核对 OpenFreeMap 最新条款，单次离线区域须同时不超过 3,000 tiles、50 MB，并满足应用识别 User-Agent。当前预检仍限 2,000 XYZ tiles，但尚未落实 50 MB 限制与 User-Agent，因此未启用下载功能。详见 [离线地图策略](docs/OFFLINE_MAP_POLICY.md)。
-- 最新主分支 `112c08c` 的 Android Debug APK 构建与数据目录质量检查均已通过（2027-01-02）；APK Artifact 约 31.5 MiB，属于限期保存的测试构建，不是正式 Release。
 
-- OFFLINE 网络模式开始生效：数据目录和 Glottolog 语言点图层不再发起远程刷新，优先使用已有缓存；地图底图/瓦片尚未纳入离线控制；WorldPop、NASA POWER、Nominatim 已在 OFFLINE 模式下停止远程请求，不能视为完整离线模式。AUTO/GLOBAL/CHINA 仍使用相同官方端点。
+- 最新主分支提交：`7c567a4`（docs: record accurate network mode behavior）；八种语言已统一说明真实网络行为，避免将设置选项误解为已经实现线路切换或完整离线。
+- 最新 Android Actions run `53246850259`（#850）已成功完成：八语言资源与审计脚本检查、Java 17/Gradle 配置、Debug APK 编译及 Artifact 上传。APK 为 33,027,661 bytes（约 31.5 MiB），Artifact `18444427939`，有效期至 2027-02-01；这是开发测试构建，不是正式 Release，也未替代真机验收。
+- 离线地图仍处于安全阻断状态：MapLibre Android 11.8.0 的公开 FileSource API 审核未发现请求头/User-Agent 设置接口；现有 2,000 XYZ 瓦片预检不包含 style/glyph/sprite，也未执行 50 MB 资源总量限制。未找到合规且可验证的请求头方案前，不启用 OpenFreeMap 离线下载。
+- HydroLAKES v1 全量质量审计已完成：1,427,688 条记录、ID 唯一，空/非 Polygon 几何为 0，关键面积/岸线属性异常为 0；发现 770 个无效源多边形（约 0.054%）。770 个非破坏性修复预览均可修复为有效 Polygon，最大相对平面面积变化约 1.9e-14；该预览不是正式修复数据，仍需测地线面积、空间抽样和拓扑复核。全球九区域湖泊—流域关联与 Android 图层仍未完成。
+- GHSL 1975、2000、2010、2020 四期 1 km 样本已完成全像元扫描并生成低缩放预览瓦片；每期 178 张瓦片已发布。Android 年份选择器与独立图层已编译通过，公网 HTTP 与真机渲染仍待验收。
+- 网络模式边界已在 README、CHANGELOG 与八种语言资源中明确：OFFLINE 阻止部分专题查询，但底图样式/瓦片仍可能联网；AUTO、GLOBAL、CHINA 当前仍使用相同官方端点。中国大陆线路适配尚未实测。
 
-
-- Glottolog 5.4 语言点图层新增过期缓存回退：网络刷新失败时继续使用设备上最后一次成功缓存；缓存仍可能被 Android 系统清理，不代表完整离线地图。该变更等待本轮 Android CI 验证。
-
-- HydroLAKES v1 官方全球湖泊档案已由 GitHub Actions 下载并完成全量要素审计：820,295,132 bytes、1,427,688 条多边形；ID 全部唯一，空/非 Polygon 几何为 0，面积和岸线属性有效，但发现 770 个无效源多边形（约 0.054%），整体几何质量未通过。已增加无效几何原因分布和最多 50 条样本 ID 诊断；不自动篡改源数据，Android 尚未接入。
-- HydroSHEDS 官方网站已发布 HydroSHEDS v2 美洲首批成果（约 2,100 万条河段、1 arc-second 栅格及 HydroBASINS Beta），当前首批范围仅为北、中、南美洲；TimeAtlas 将其作为候选新版本独立审计，不能替代 HydroRIVERS/HydroBASINS v1 的全球连续覆盖或 HydroLAKES v1 全球湖泊数据。
-- GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
-- Android 端已加入 GHSL 四期（1975/2000/2010/2020）独立 RasterSource/Layer 与年份选择器；修复 AdminBoundaryMap 调用参数后的 Android CI run 53230271499 已成功，Debug APK Artifact 约 33.0 MB。真机渲染、触控和地图性能仍待验收。
-- 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
-- 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
-- 最新 Android CI 已通过 Python 审计脚本/八语言检查与 Gradle Debug APK 编译；本轮仅增加数据审计脚本和文档，未改变 Android UI 功能。实机地图渲染、触控和多屏幕尺寸验收仍待完成。
-- Android 主构建现已对 `scripts/` 下全部 Python 脚本执行语法编译检查，并继续运行离线单元测试；新增数据脚本不再依赖手工维护 CI 文件名单。
-- 历史人口数据工程新增 HYDE 3.3 ASCII Grid 全像元流式卫生检查（像元数、NoData、零值、负值、非有限值）；目前仍是验证工具，不代表 HYDE 数据已下载、获准再分发或接入地图。
-- GHSL 2020/1 km 样本验证工作流新增 GeoTIFF 原生块窗口全像元扫描，统计 NoData、真实零值、负值、非有限值和有效值范围；不把单个样本结果推广为全球全部年份质量结论。
-- GHSL S3 清单审计新增机器可读时期语义：1975—2020 标记为估算，2025/2030 标记为预测，避免后续时间轴把两者混为一类。
-- 2027-01-01 首次真实 geoBoundaries ADM3–ADM5 元数据审计成功：以 233 个 ADM0 ISO-3 代码为分母，ADM3 覆盖 60（25.8%）、ADM4 覆盖 18（7.7%）、ADM5 覆盖 3（1.3%）；未发现重复 ISO-3 或缺失 GeoJSON URL/许可/边界 ID。该比例仅为目录记录覆盖，不等同于全球行政区实际完整度。每层一条真实 GeoJSON 抽样已使用 EPSG:6933 正面积空间叠置核验：安哥拉 ADM3 558/558 匹配、奥地利 ADM4 7,850/7,850 匹配；中非 ADM5 的父级 ADM4 图层返回 HTTP 404，暂不可核验。高层级未提供标准父级 ID 字段按官方文档语义处理，不误报为数据损坏。 [查看最新审计与测试记录](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53167033136)。
-- 全球 ADM3–ADM5 审计工具新增逐层元数据质量诊断：重复 ISO-3、缺少 GeoJSON URL、许可和边界 ID 分别计数；行政区审计工作流现会在审计脚本/测试/工作流变更时自动运行，并执行离线回归测试。首次真实覆盖率报告仍以本轮 Actions 完成为准。
-- GHSL GeoTIFF 验证器新增 `--epoch` 参数，可按五年期选择 1975—2030 的 1 km 样本；1975、2000、2010、2020 四期已完成成功全像元扫描。其余 8 期及其他分辨率尚未完成验证。
-
-
-- 行政区深度审计改为全球分区抽样：每个 ADM3/ADM4/ADM5 层级分别从非洲、亚洲、欧洲、北美洲、南美洲、大洋洲及未归类地区选取行政单元数较大的代表国家，避免固定按 API 返回顺序只检查欧洲或少数国家；全球元数据覆盖率仍按完整目录计算，抽样不代表全球质量已全部验证。
-
-
-- HydroBASINS 全球覆盖验证工作流已新增：按官方区域代码 af/ar/as/au/eu/gr/na/sa/si 分别下载 v1c 标准 1—12 级档案，并对各区域执行全要素几何、ID 与 Pfafstetter 审计；下载失败单独记录，不将失败误判为区域无数据。九区域已全部成功获取；第二轮审计在 0.001° 边界浮点容差下 9/9 通过结构/ID/Pfafstetter 检查，但 9/9 区域仍有源几何无效要素。
-
-
-- 首次 HydroBASINS v1c 九区域真实下载审计已完成档案获取：af 230,028、ar 46,882、as 160,508、au 83,929、eu 137,658、gr 16,990、na 122,251、sa 136,157、si 99,680 条 L12 记录，合计 1,034,083 条（不含南极洲）。九个区域的 L12 均检测到少量源几何无效要素（共 6,932 条，约 0.67%）；AU 曾发现最大经度约 180.000643°，经 0.001° 浮点容差复核后 9/9 结构审计通过，源坐标未截断或改写。几何有效性仍未全部通过。最新全球汇总报告：[Actions run 53168301561](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168301561)。[查看九区域报告](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53167704004)。
-
-
-- 全球分区 ADM3–ADM5 深度抽样已完成（每层每区域最多 1 个国家，共 13 个真实样本）：7 个样本全部有效子级均与父级有正面积重叠，3 个样本存在少量子级未匹配（韩国 ADM3 8/3,504、乌克兰 ADM3 16/10,375、瓦努阿图 ADM3 2/929），另有 3 个样本因父级图层 HTTP 404 暂不可核验。结果只代表抽样，不代表未抽样国家已验证。[查看最新报告](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53168123523)。
-
-
-- HydroRIVERS 全球九区域验证已完成：af/ar/as/au/eu/gr/na/sa/si 九个区域全部下载并通过要素质量审计，共 8,477,883 条唯一河段 ID，0 个无效几何、0 个非线几何，8,321,721 条非零 NEXT_DOWN 引用全部在各自区域文件内解析。Android 端仍只有欧洲局部 MVT 原型，尚未接入全球河网图层。
 
 ## 项目简介
 
