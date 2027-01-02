@@ -83,12 +83,29 @@ def polygonal_only(geometry):
     return (polygons[0] if len(polygons) == 1 else MultiPolygon(polygons)), len(polygons)
 
 
-def query_batch(tree, basin_ids, lons, lats, lake_ids):
+def query_batch(tree, basin_ids, region_mask_tree, lons, lats, lake_ids):
     from shapely import points
 
     point_geometries = points(np.asarray(lons, dtype="float64"), np.asarray(lats, dtype="float64"))
-    pairs = tree.query(point_geometries, predicate="covered_by")
-    counts = np.bincount(pairs[0], minlength=len(lake_ids)) if pairs.size else np.zeros(len(lake_ids), dtype="int64")
+    mask_pairs = region_mask_tree.query(point_geometries, predicate="covered_by")
+    in_region = np.unique(mask_pairs[0]) if mask_pairs.size else np.asarray([], dtype="int64")
+    outside_count = len(lake_ids) - len(in_region)
+    if not len(in_region):
+        return {
+            "bbox_candidate_points": len(lake_ids),
+            "within_region_mask": 0,
+            "outside_region_mask": outside_count,
+            "uniquely_matched": 0,
+            "unmatched": 0,
+            "ambiguous": 0,
+            "referenced_basin_ids": set(),
+            "unmatched_samples": [],
+            "ambiguous_samples": [],
+        }
+
+    regional_points = point_geometries[in_region]
+    pairs = tree.query(regional_points, predicate="covered_by")
+    counts = np.bincount(pairs[0], minlength=len(in_region)) if pairs.size else np.zeros(len(in_region), dtype="int64")
     unique = counts == 1
     unmatched = counts == 0
     ambiguous = counts > 1
@@ -96,10 +113,13 @@ def query_batch(tree, basin_ids, lons, lats, lake_ids):
     for point_index, basin_index in zip(pairs[0], pairs[1]):
         if unique[point_index]:
             matched_basin_ids.add(basin_ids[int(basin_index)])
-    unmatched_samples = [lake_ids[i] for i in np.flatnonzero(unmatched)[:10]]
-    ambiguous_samples = [lake_ids[i] for i in np.flatnonzero(ambiguous)[:10]]
+    regional_lake_ids = [lake_ids[int(i)] for i in in_region]
+    unmatched_samples = [regional_lake_ids[i] for i in np.flatnonzero(unmatched)[:10]]
+    ambiguous_samples = [regional_lake_ids[i] for i in np.flatnonzero(ambiguous)[:10]]
     return {
-        "candidate_points": len(lake_ids),
+        "bbox_candidate_points": len(lake_ids),
+        "within_region_mask": len(in_region),
+        "outside_region_mask": outside_count,
         "uniquely_matched": int(unique.sum()),
         "unmatched": int(unmatched.sum()),
         "ambiguous": int(ambiguous.sum()),
@@ -107,7 +127,6 @@ def query_batch(tree, basin_ids, lons, lats, lake_ids):
         "unmatched_samples": unmatched_samples,
         "ambiguous_samples": ambiguous_samples,
     }
-
 
 def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size: int = 10000) -> dict:
     import fiona
@@ -123,6 +142,11 @@ def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size:
         "lake_features_scanned": 0,
         "lake_points_missing_or_invalid": 0,
         "lake_points_in_region_bbox": 0,
+        "lake_points_within_region_mask": 0,
+        "lake_points_outside_region_mask": 0,
+        "region_mask_features": 0,
+        "invalid_source_region_mask_geometries": 0,
+        "region_mask_geometries_repaired_for_query": 0,
         "basin_features": 0,
         "unique_hybas_ids": 0,
         "invalid_source_basin_geometries": 0,
@@ -183,7 +207,33 @@ def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size:
             raise ValueError("No polygonal HydroBASINS geometries available for spatial index")
         tree = STRtree(basin_geometries)
 
-        total = {"candidate_points": 0, "uniquely_matched": 0, "unmatched": 0, "ambiguous": 0}
+        # Use level-1 polygons as the true regional footprint. The level-12
+        # layer's rectangular bounds also contain large areas outside the
+        # region and must not be used as the match-rate denominator.
+        mask_shp = extract_bundle(basins_archive, "_lev01_v1c.shp", root / "basin-mask")
+        region_mask_geometries = []
+        with fiona.open(mask_shp) as masks:
+            mask_crs = masks.crs.to_string() if masks.crs else None
+            if not mask_crs or not any(token in mask_crs.upper() for token in ("4326", "WGS 84")):
+                raise ValueError(f"Expected WGS84 HydroBASINS L1 CRS, got {mask_crs!r}")
+            for feature in masks:
+                report["region_mask_features"] += 1
+                geom_value = feature.get("geometry")
+                if not geom_value:
+                    continue
+                geometry = shape(geom_value)
+                if not geometry.is_valid:
+                    report["invalid_source_region_mask_geometries"] += 1
+                    geometry = make_valid(geometry)
+                    report["region_mask_geometries_repaired_for_query"] += 1
+                polygonal, _ = polygonal_only(geometry)
+                if polygonal is not None:
+                    region_mask_geometries.append(polygonal)
+        if not region_mask_geometries:
+            raise ValueError("No polygonal HydroBASINS L1 regional mask geometries available")
+        region_mask_tree = STRtree(region_mask_geometries)
+
+        total = {"bbox_candidate_points": 0, "within_region_mask": 0, "outside_region_mask": 0, "uniquely_matched": 0, "unmatched": 0, "ambiguous": 0}
         referenced = set()
         with fiona.open(lake_shp) as lakes:
             report["lake_crs"] = lakes.crs.to_string() if lakes.crs else None
@@ -200,8 +250,8 @@ def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size:
             def flush():
                 if not ids:
                     return
-                result = query_batch(tree, basin_ids, lons, lats, ids)
-                for key in ("candidate_points", "uniquely_matched", "unmatched", "ambiguous"):
+                result = query_batch(tree, basin_ids, region_mask_tree, lons, lats, ids)
+                for key in ("bbox_candidate_points", "within_region_mask", "outside_region_mask", "uniquely_matched", "unmatched", "ambiguous"):
                     total[key] += result[key]
                 referenced.update(result["referenced_basin_ids"])
                 if len(report["unmatched_hylak_id_samples"]) < 20:
@@ -231,26 +281,28 @@ def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size:
                         flush()
             flush()
 
+        report["lake_points_within_region_mask"] = total["within_region_mask"]
+        report["lake_points_outside_region_mask"] = total["outside_region_mask"]
         report["uniquely_matched_lake_points"] = total["uniquely_matched"]
         report["unmatched_lake_points"] = total["unmatched"]
         report["ambiguous_lake_points"] = total["ambiguous"]
         report["distinct_hybas_ids_referenced"] = len(referenced)
         report["unreferenced_basin_ids_within_region_layer"] = len(basin_id_set - referenced)
         report["match_rate"] = (
-            total["uniquely_matched"] / total["candidate_points"]
-            if total["candidate_points"] else None
+            total["uniquely_matched"] / total["within_region_mask"]
+            if total["within_region_mask"] else None
         )
         report["quality_passed"] = (
             report["lake_features_scanned"] > 0
             and report["lake_points_missing_or_invalid"] == 0
-            and total["candidate_points"] > 0
+            and total["within_region_mask"] > 0
             and total["unmatched"] == 0
             and total["ambiguous"] == 0
             and report["basin_geometries_without_polygonal_output"] == 0
         )
         report["valid"] = report["quality_passed"]
         if total["unmatched"]:
-            report["errors"].append("One or more pour points within the regional basin bounding box did not match a basin polygon.")
+            report["errors"].append("One or more pour points inside the HydroBASINS L1 regional mask did not match a HydroBASINS L12 polygon.")
         if total["ambiguous"]:
             report["errors"].append("One or more pour points matched multiple basin polygons, often indicating boundary ambiguity.")
         if report["lake_points_missing_or_invalid"]:

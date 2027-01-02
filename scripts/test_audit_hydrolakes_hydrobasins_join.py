@@ -1,7 +1,7 @@
 import unittest
 from shapely import STRtree, points
 from shapely.geometry import box
-from audit_hydrolakes_hydrobasins_join import normalize_id, finite_number, polygonal_only
+from audit_hydrolakes_hydrobasins_join import normalize_id, finite_number, polygonal_only, query_batch
 
 
 class HydroLAKESHydroBASINSJoinTests(unittest.TestCase):
@@ -29,15 +29,18 @@ class HydroLAKESHydroBASINSJoinTests(unittest.TestCase):
         self.assertEqual(parts, 1)
         self.assertEqual(result.geom_type, "Polygon")
 
-    def test_spatial_query_uses_covered_by_and_reports_boundary_ambiguity(self):
+    def test_spatial_query_uses_l1_mask_and_reports_boundary_ambiguity(self):
         polygons = [box(0,0,1,1), box(1,0,2,1)]
         tree = STRtree(polygons)
         query = points([0.5, 1.0, 3.0], [0.5, 0.5, 0.5])
-        pairs = tree.query(query, predicate="covered_by")
-        self.assertEqual(pairs.shape[0], 2)
-        self.assertEqual(len(pairs[0]), 3)
-        self.assertEqual(len(set(pairs[0].tolist())), 2)
-        self.assertEqual(int((pairs[0] == 1).sum()), 2)
+        mask_tree = STRtree([box(0,0,2,1)])
+        result = query_batch(tree, ["basin-a", "basin-b"], mask_tree, [0.5, 1.0, 3.0], [0.5, 0.5, 0.5], ["lake-1", "lake-2", "lake-3"])
+        self.assertEqual(result["bbox_candidate_points"], 3)
+        self.assertEqual(result["within_region_mask"], 2)
+        self.assertEqual(result["outside_region_mask"], 1)
+        self.assertEqual(result["uniquely_matched"], 1)
+        self.assertEqual(result["ambiguous"], 1)
+        self.assertEqual(result["unmatched"], 0)
 
 
 if __name__ == "__main__":
