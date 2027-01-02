@@ -33,6 +33,11 @@ jobs:
           echo "HYDROLAKES_BYTES=$(stat -c%s HydroLAKES_polys_v10_shp.zip)" >> "$GITHUB_ENV"
           echo "HYDROLAKES_SHA256=$(sha256sum HydroLAKES_polys_v10_shp.zip | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install vector audit dependencies
         run: python -m pip install --disable-pip-version-check fiona shapely
 
