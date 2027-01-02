@@ -84,7 +84,7 @@ jobs:
           (root / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
-      - name: 上传区域 MVT 原型（不发布到公共瓦片服务）
+      - name: 上传区域 MVT 原型构建报告
         uses: actions/upload-artifact@v4
         with:
           name: TimeAtlas-HydroLAKES-Europe-MVT-preview
@@ -100,3 +100,25 @@ jobs:
           destination_dir: hydrolakes/europe
           keep_files: true
           commit_message: "发布 HydroLAKES 欧洲区域 MVT 预览瓦片"
+      - name: 检查公开瓦片地址并重新解码
+        shell: bash
+        run: |
+          TILE=$(find hydrolakes-mvt -type f -name '*.pbf' | sort | head -n 1)
+          test -n "$TILE"
+          RELATIVE_PATH="${TILE#hydrolakes-mvt/}"
+          URL="https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/hydrolakes/europe/$RELATIVE_PATH"
+          for attempt in $(seq 1 12); do
+            STATUS=$(curl --silent --show-error --location --output /tmp/hydrolakes-published.pbf --write-out '%{http_code}' "$URL" || true)
+            if [ "$STATUS" = "200" ] && [ -s /tmp/hydrolakes-published.pbf ]; then break; fi
+            sleep 5
+          done
+          test "$STATUS" = "200"
+          python - <<'PY'
+          from pathlib import Path
+          import mapbox_vector_tile
+          payload = Path("/tmp/hydrolakes-published.pbf").read_bytes()
+          layer = mapbox_vector_tile.decode(payload).get("hydrolakes")
+          if not layer or not layer.get("features"):
+              raise SystemExit("Published public MVT tile could not be decoded or has no features")
+          print(f"Published tile verified: {len(layer['features'])} features, {len(payload)} bytes")
+          PY
