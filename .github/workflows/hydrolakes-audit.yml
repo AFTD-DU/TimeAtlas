@@ -5,7 +5,8 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "scripts/inspect_hydrosheds_archive.py"\n      - "scripts/validate_hydrolakes_features.py"
+      - "scripts/inspect_hydrosheds_archive.py"
+      - "scripts/validate_hydrolakes_features.py"
       - ".github/workflows/hydrolakes-audit.yml"
 
 permissions:
@@ -69,7 +70,7 @@ jobs:
           report["sha256"] = os.environ["HYDROLAKES_SHA256"]
           report["license"] = "CC BY 4.0"
           report["official_product_page"] = "https://www.hydrosheds.org/products/hydrolakes"
-          path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: 上传档案审计报告
         if: always()
