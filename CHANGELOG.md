@@ -6,12 +6,12 @@
 - Recorded the verified 820,295,132-byte HydroLAKES archive and SHA-256 in the data catalog.
 
 ### Changed
-- Updated README, data sources, global coverage and roadmap to distinguish downloaded/structurally audited lake data from pending full geometry audit and Android integration.
+- Updated README, data sources, global coverage and roadmap with completed full-feature and non-destructive repair diagnostic results; Android lake integration remains pending.
 - Documented the HydroSHEDS v2 Americas first release (RIV network, HydroBASINS Beta and 1 arc-second grids) as a separate candidate, without treating it as global v1 coverage.
 
 ### Validation
 - HydroLAKES archive structural audit passed: 1,427,688 DBF records, Hylak_id field, Polygon shape type, WGS84 PRJ and required Shapefile companion files.
-- Full feature-level geometry and attribute audit is in progress; no Android lake layer is claimed.
+- Full feature audit completed: 1,427,688 records; 770 invalid source polygons; IDs and numeric attributes passed. Shapely make_valid previews were valid polygon-only outputs for all 770, with no non-polygon remnants and max relative planar-area change 1.8938177014006935e-14. Source geometries remain unchanged; geodesic/topology review and Android integration remain pending.
 
 # 更新日志
 
@@ -526,3 +526,12 @@
 - Android：main HEAD `65f856b` 的 Debug APK 编译和上传步骤通过，Artifact 约 33.0 MB；尚未完成真机安装、渲染和交互验收。
 
 - HydroLAKES：完成 1,427,688 条要素全量审计，确认 770 个无效源多边形；新增 Shapely `make_valid` 非破坏性诊断预览，记录修复几何类型、部件组成及平面面积变化，不修改或覆盖原始数据。新增对应回归测试，等待 GitHub Actions 全量验证。
+
+
+## 未发布 HydroLAKES 全量几何修复诊断（2027-01-02）
+
+- 完成 HydroLAKES v1 全部 1,427,688 条记录的 ID、几何和关键数值属性审计。
+- 识别 770 个无效源多边形；所有 770 个 Shapely make_valid 诊断输出均有效且仅含 Polygon 部件，非 Polygon 残留为 0。
+- 最大相对平面面积变化为 1.8938177014006935e-14。该数值基于 EPSG:4326 平面面积（平方度），不能解释为测地线面积精度。
+- 诊断未修改源数据；湖泊派生几何仍需测地线面积、可视抽样与拓扑复核后才能批准发布。
+- GitHub Actions run 53232398161 成功，Artifact 18437933744 保存结构与要素级审计报告。

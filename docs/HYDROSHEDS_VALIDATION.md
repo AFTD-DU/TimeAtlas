@@ -180,3 +180,38 @@ python scripts/inspect_hydrosheds_archive.py hydrobasins /path/to/HydroBASINS_le
 - 联查结果：0 条河段缺少 HYBAS_L12；0 条 HYBAS_L12 引用未匹配；135,158 个不同子流域至少关联一条河段；2,500 个子流域在该区域 HydroRIVERS 文件中没有对应河段。
 - 两个数据集 CRS 均为 EPSG:4326，报告 valid=true。没有河段的 2,500 个流域不能直接判为错误：HydroRIVERS 依据 10 km² 上游汇水面积或 0.1 m³/s 长期平均自然流量阈值抽取河网，小型河流可能不在数据集中；应保留“该流域无符合 HydroRIVERS 阈值的河段”状态，不虚构河流。
 - 官方 HydroRIVERS 技术文档说明每条河段对应一个 HydroBASINS L12 子流域，且一个子流域可包含零条、一条或多条河段；本次全量 ID 联查与该关系定义吻合。参见 [HydroRIVERS Technical Documentation v1.0](https://data.hydrosheds.org/file/technical-documentation/HydroRIVERS_TechDoc_v10.pdf)。
+
+
+## HydroLAKES v1 全量几何修复诊断（2027-01-02）
+
+GitHub Actions [全量 HydroLAKES 审计 run 53232398161](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53232398161) 成功完成。审计 Artifact：`18437933744`（`TimeAtlas-HydroLAKES-full-audit`）。本次仍从 HydroSHEDS 官方源下载完整档案，下载大小 820,295,132 bytes，SHA-256 `9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9`。
+
+### 全量源数据质量结果
+
+- 要素总数：1,427,688；Hylak_id 唯一且非空：1,427,688；重复/空 ID：0。
+- 几何类型全部为 Polygon；空几何和非 Polygon 几何：0。
+- 无效源多边形：770（约 0.054%）；因此源几何质量检查仍为未通过。
+- Lake_area 与 Shore_len 缺失、非有限或非正值：均为 0。
+- 整体数据质量标志仍为 `valid=false`，不得把源数据称为“几何全部有效”。
+
+### make_valid 非破坏性诊断结果
+
+对全部 770 个无效源多边形运行 Shapely `make_valid`，只分析返回结果，不修改或覆盖源 Shapefile：
+
+| 指标 | 结果 |
+|---|---:|
+| 修复预览尝试数 | 770 |
+| 输出有效几何 | 770 |
+| 仅含 Polygon 部件 | 770 |
+| 含非 Polygon 残留 | 0 |
+| 无法比较平面面积 | 0 |
+| 最大相对平面面积变化 | 1.8938177014006935e-14 |
+
+**面积指标限制：**此处比较的是 EPSG:4326 经纬度坐标中的平面面积（平方度），仅用于同一几何修复前后的诊断，不是平方米或测地线面积，也不能代替真实面积精度评估。最大相对变化极小，说明该算法预览在这一指标下没有明显面积改变；但仍需进行测地线面积复核、空间可视抽样、湖泊相邻边界与拓扑检查。
+
+### 当前处理策略
+
+1. 保留官方源几何及其原始 ID，不静默覆盖。
+2. 将 770 个要素列为“修复预览通过、待地理复核”的候选，而不是直接标记为可发布。
+3. 后续若生成派生数据，必须保留源版本、源 ID、修复算法/版本、修复前后面积指标及质量标志。
+4. Android 图层和公开瓦片在上述复核完成前，不得宣称已接入或完成全量几何清洗。

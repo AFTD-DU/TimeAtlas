@@ -139,7 +139,7 @@
       "value": "lake/reservoir geometry; surface area, shoreline length and estimated average depth, volume and residence time",
       "license": "CC BY 4.0",
       "url": "https://www.hydrosheds.org/products/hydrolakes",
-      "caveat": "Full feature-level audit completed for all 1,427,688 polygons. All Hylak_id values are present and unique; all features are Polygon; no empty or non-polygon geometries; all Lake_area and Shore_len values are finite and positive. 770 source polygons (about 0.054%) are geometrically invalid under Shapely validity rules. Structural and attribute checks passed, but geometry_quality_passed=false and valid=false. Do not silently repair or claim the source is fully geometry-valid; a separate make-valid diagnostic and area/topology comparison is required before publishing derived tiles. Not integrated into Android.",
+      "caveat": "Full feature-level audit completed for all 1,427,688 polygons. All Hylak_id values are present and unique; all features are Polygon; no empty or non-polygon geometries; all Lake_area and Shore_len values are finite and positive. 770 source polygons (about 0.054%) are geometrically invalid under Shapely validity rules. A non-destructive Shapely make_valid diagnostic produced valid polygon-only previews for all 770: zero non-polygon remnants, zero unavailable planar-area comparisons, and maximum relative planar-area change 1.8938177014006935e-14. Source geometries remain unchanged and geometry_quality_passed=false; derived geometry publication still requires geodesic area/topology review and visual sampling. Not integrated into Android.",
       "access": "Official HydroLAKES v1 Shapefile polygon archive: https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. Downloaded successfully by GitHub Actions on 2027-01-02; actual size 820,295,132 bytes. SHA-256: 9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9.",
       "access_mode": "official_download",
       "license_status": "verified_open",
@@ -159,11 +159,11 @@
         "structural_audit_passed": true,
         "structural_audit_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53231158069",
         "structural_audit_artifact_id": 18437393357,
-        "full_feature_geometry_audit": "completed_with_770_invalid_source_geometries",
+        "full_feature_geometry_audit": "completed_with_770_invalid_source_geometries_and_successful_non_destructive_repair_diagnostic",
         "android_integration": "not_started",
         "full_feature_audit_date": "2027-01-02",
-        "full_feature_audit_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53231749448",
-        "full_feature_audit_artifact_id": 18439250518,
+        "full_feature_audit_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53232398161",
+        "full_feature_audit_artifact_id": 18437933744,
         "full_feature_count": 1427688,
         "unique_hylak_id_count": 1427688,
         "duplicate_hylak_ids": 0,
@@ -177,7 +177,18 @@
         "nonpositive_shore_length": 0,
         "geometry_quality_passed": false,
         "attribute_quality_passed": true,
-        "overall_data_quality_passed": false
+        "overall_data_quality_passed": false,
+        "repair_diagnostic": {
+          "method": "Shapely make_valid preview; source geometries were not modified or replaced",
+          "attempted": 770,
+          "valid_outputs": 770,
+          "polygon_only_outputs": 770,
+          "outputs_with_nonpolygon_parts": 0,
+          "outputs_with_unavailable_area_comparison": 0,
+          "max_relative_planar_area_change": 1.8938177014006935e-14,
+          "area_metric": "planar area in source coordinate units (EPSG:4326 degrees squared), not geodesic area",
+          "result": "diagnostic_passed; derived geometry not yet approved for publication"
+        }
       }
     },
     {
