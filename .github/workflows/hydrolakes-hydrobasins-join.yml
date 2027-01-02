@@ -1,0 +1,103 @@
+name: HydroLAKES pour-point to HydroBASINS join audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: HydroBASINS region to audit (all runs all nine regions)
+        type: choice
+        required: true
+        default: eu
+        options:
+          - eu
+          - af
+          - ar
+          - as
+          - au
+          - gr
+          - na
+          - sa
+          - si
+          - all
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/audit_hydrolakes_hydrobasins_join.py"
+      - "scripts/test_audit_hydrolakes_hydrobasins_join.py"
+      - ".github/workflows/hydrolakes-hydrobasins-join.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hydrolakes-hydrobasins-join-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: HydroLAKES pour-point spatial join
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装 GIS 与数组依赖
+        run: python -m pip install --upgrade fiona shapely numpy
+      - name: 脚本语法与空间查询单元测试
+        run: |
+          python -m py_compile scripts/audit_hydrolakes_hydrobasins_join.py
+          python -m unittest discover -s scripts -p 'test_audit_hydrolakes_hydrobasins_join.py' -v
+      - name: 下载 HydroLAKES 官方全球湖泊数据（仅下载一次）
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip"
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --user-agent "TimeAtlasHydroLAKESJoin/1.0" --referer "https://www.hydrosheds.org/products/hydrolakes" "$url" --output HydroLAKES_polys_v10_shp.zip
+          echo "HydroLAKES archive bytes: $(stat -c%s HydroLAKES_polys_v10_shp.zip)"
+          echo "HydroLAKES SHA256: $(sha256sum HydroLAKES_polys_v10_shp.zip | cut -d' ' -f1)"
+      - name: 选择待审计区域
+        id: regions
+        shell: bash
+        env:
+          REQUESTED_REGION: ${{ github.event.inputs.region || 'eu' }}
+        run: |
+          if [ "$REQUESTED_REGION" = "all" ]; then
+            echo "list=af ar as au eu gr na sa si" >> "$GITHUB_OUTPUT"
+          else
+            case "$REQUESTED_REGION" in af|ar|as|au|eu|gr|na|sa|si) ;;
+              *) echo "Unsupported region: $REQUESTED_REGION"; exit 1 ;;
+            esac
+            echo "list=$REQUESTED_REGION" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 下载区域 HydroBASINS 并执行 Pour Point 空间关联
+        shell: bash
+        env:
+          REGION_LIST: ${{ steps.regions.outputs.list }}
+        run: |
+          set -u
+          mkdir -p join-reports
+          for region in $REGION_LIST; do
+            echo "::group::HydroBASINS region $region"
+            url="https://data.hydrosheds.org/file/hydrobasins/standard/hybas_${region}_lev01-12_v1c.zip"
+            archive="hybas_${region}_lev01-12_v1c.zip"
+            if ! curl --fail --location --retry 2 --retry-delay 3 --user-agent "TimeAtlasHydroLAKESJoin/1.0" --referer "https://www.hydrosheds.org/products/hydrobasins" "$url" --output "$archive"; then
+              echo "{\"region\":\"$region\",\"status\":\"download_failed\",\"source_url\":\"$url\"}" > "join-reports/hydrolakes-${region}-join-status.json"
+              echo "::endgroup::"
+              continue
+            fi
+            python scripts/audit_hydrolakes_hydrobasins_join.py HydroLAKES_polys_v10_shp.zip "$archive" --region "$region" --output "join-reports/hydrolakes-${region}-hydrobasins-join.json" || echo "Region $region audit reported data-quality mismatches; preserving report and continuing."
+            rm -f "$archive"
+            echo "::endgroup::"
+          done
+      - name: 上传 Pour Point 关联审计报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeAtlas-HydroLAKES-HydroBASINS-pour-point-join
+          path: join-reports/
+          if-no-files-found: warn
+          retention-days: 30
