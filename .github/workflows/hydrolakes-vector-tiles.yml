@@ -10,7 +10,7 @@ on:
       - ".github/workflows/hydrolakes-vector-tiles.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: hydrolakes-mvt-${{ github.ref }}
@@ -91,3 +91,12 @@ jobs:
           path: hydrolakes-mvt/
           if-no-files-found: error
           retention-days: 30
+      - name: 发布欧洲试点瓦片到 gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./hydrolakes-mvt
+          destination_dir: hydrolakes/europe
+          keep_files: true
+          commit_message: "发布 HydroLAKES 欧洲区域 MVT 预览瓦片"
