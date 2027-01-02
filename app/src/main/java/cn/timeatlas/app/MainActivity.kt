@@ -52,7 +52,7 @@ private val Ink = Color(0xFF182A35)
 private val Sea = Color(0xFF1F6670)
 private val Paper = Color(0xFFF4F2EC)
 private val Gold = Color(0xFFC19A58)
-private const val APP_VERSION = "0.9.3"
+private const val APP_VERSION = "0.9.4"
 
 data class PlaceResult(val name: String, val latitude: Double, val longitude: Double, val categoryRes: Int)
 data class AppLanguage(val tag: String, val name: String)
@@ -92,6 +92,7 @@ private fun TimeAtlasApp() {
     var populationYear by remember { mutableIntStateOf(2025) }
     var populationYearMenu by remember { mutableStateOf(false) }
     var hydroEnabled by remember { mutableStateOf(false) }
+    var lakesEnabled by remember { mutableStateOf(false) }
     var ghslEnabled by remember { mutableStateOf(false) }
     var ghslYear by remember { mutableIntStateOf(2020) }
     var ghslOpacity by remember { mutableFloatStateOf(0.72f) }
@@ -221,7 +222,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, networkMode = networkMode, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, ghslOpacity = ghslOpacity, languageEnabled = languageEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, networkMode = networkMode, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, ghslOpacity = ghslOpacity, lakesEnabled = lakesEnabled, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -256,6 +257,7 @@ private fun TimeAtlasApp() {
                                     Text(selected?.name ?: stringResource(R.string.world_map), color = Sea, fontWeight = FontWeight.Bold)
                                     Text(message.ifBlank { stringResource(R.string.map_help) }, color = Ink, fontSize = 12.sp)
                                     Text(stringResource(R.string.map_attribution), color = Color.Gray, fontSize = 10.sp)
+                                    if (lakesEnabled) Text(stringResource(R.string.layer_lakes_attribution), color = Color.Gray, fontSize = 10.sp)
                                     if (languageEnabled) Text(stringResource(R.string.language_attribution), color = Color.Gray, fontSize = 10.sp)
                                     if (ghslEnabled) {
                                         Spacer(Modifier.height(6.dp))
@@ -343,6 +345,7 @@ private fun TimeAtlasApp() {
                         terrainEnabled = terrainEnabled,
                         waterEnabled = waterEnabled,
                         hydroEnabled = hydroEnabled,
+                        lakesEnabled = lakesEnabled,
                         ghslEnabled = ghslEnabled,
                         ghslYear = ghslYear,
                         ghslOpacity = ghslOpacity,
@@ -350,6 +353,7 @@ private fun TimeAtlasApp() {
                         onTerrainChanged = { terrainEnabled = it },
                         onWaterChanged = { waterEnabled = it },
                         onHydroChanged = { hydroEnabled = it },
+                        onLakesChanged = { lakesEnabled = it },
                         onGhslChanged = { ghslEnabled = it },
                         onGhslYearChanged = { ghslYear = it },
                         onGhslOpacityChanged = { ghslOpacity = it },
@@ -568,6 +572,7 @@ private fun MapPanel(
     ghslEnabled: Boolean,
     ghslYear: Int,
     ghslOpacity: Float,
+    lakesEnabled: Boolean,
     languageEnabled: Boolean,
     onMapReady: (MapLibreMap) -> Unit
 ) {
@@ -598,7 +603,7 @@ private fun MapPanel(
             mapLibreMap = map
             map.setStyle(Style.Builder().fromUri(NetworkEndpoints.MAP_STYLE)) { style ->
                 applyLocalizedMapLabels(style, languageTag)
-                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity)
+                applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity, lakesEnabled)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                     .target(LatLng(20.0, 0.0)).zoom(1.5).build()
                 styleReady = true
@@ -606,7 +611,7 @@ private fun MapPanel(
             }
         }
     }
-    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity, languageEnabled, networkMode) {
+    LaunchedEffect(mapLibreMap, styleReady, languageTag, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear, ghslOpacity, lakesEnabled, languageEnabled, networkMode) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
         applyLocalizedMapLabels(style, languageTag)
@@ -627,10 +632,12 @@ private fun LayerPage(
     ghslEnabled: Boolean,
     ghslYear: Int,
     ghslOpacity: Float,
+    lakesEnabled: Boolean,
     languageEnabled: Boolean,
     onTerrainChanged: (Boolean) -> Unit,
     onWaterChanged: (Boolean) -> Unit,
     onHydroChanged: (Boolean) -> Unit,
+    onLakesChanged: (Boolean) -> Unit,
     onGhslChanged: (Boolean) -> Unit,
     onGhslYearChanged: (Int) -> Unit,
     onGhslOpacityChanged: (Float) -> Unit,
@@ -657,6 +664,8 @@ private fun LayerPage(
             Icons.Filled.Water, waterEnabled, onWaterChanged)
         LayerSwitchCard(stringResource(R.string.layer_hydro), stringResource(R.string.layer_hydro_desc),
             stringResource(R.string.layer_status_reference), Icons.Filled.Waves, hydroEnabled, onHydroChanged)
+        LayerSwitchCard(stringResource(R.string.layer_lakes), stringResource(R.string.layer_lakes_desc),
+            stringResource(R.string.layer_status_preview), Icons.Filled.Water, lakesEnabled, onLakesChanged)
 
         LayerSectionHeader(stringResource(R.string.layer_group_population))
         LayerSwitchCard(stringResource(R.string.layer_ghsl), stringResource(R.string.layer_ghsl_desc),
