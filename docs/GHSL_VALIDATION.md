@@ -80,13 +80,13 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 
 真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。
 
-状态：脚本、离线测试、独立 CI 工作流、真实样本瓦片构建和 gh-pages 发布步骤均已验证。当前只覆盖 2020 年 1 km 单个 GeoTIFF 样本；Android 修复后的构建、HTTP 瓦片响应、实机渲染、所有时期生成和地图性能验收仍未完成。
+状态：脚本、离线测试、独立 CI 工作流、真实样本瓦片构建和 gh-pages 发布步骤均已验证。当前覆盖 1975、2000、2010、2020 四个 1 km GeoTIFF 样本，四期各有 178 张 zoom 0—4 PNG 已发布；Android 修复后的构建已通过 run 53230271499。HTTP 瓦片响应、实机渲染和地图性能验收仍未完成。
 
 
 ### Android 图层接入状态
 - MapLibre RasterSource 使用 XYZ 模板地址，TileSet 限制 minzoom=0、maxzoom=4，并保留 GHSL 署名；不设置 Android SDK 中不可写的 bounds 属性。
 - 图层开关已加入图层页，八种语言资源均补充了名称、语义说明和数据归属。
-- 当前瓦片只来自 2020 年 1 km 样本；无年份切换、点击像元值查询和全时期覆盖。部署和构建结果仍以 Actions 与运行时检查为准。
+- 当前四个年份各有独立 1 km RasterSource/Layer 和年份选择器；没有点击像元值查询、行政区人口汇总或其余 8 个估算时期/2025—2030 预测时期的瓦片。部署和构建结果仍以 Actions 与运行时检查为准。
 
 
 ### 四时期瓦片构建与发布实测（2027-01-02）
