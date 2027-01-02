@@ -68,7 +68,7 @@ TimeAtlas 由个人维护，不依赖自建数据中心或付费专属服务器�
 | 民族与语言 | 学术研究、官方统计与公开数据集 | 避免将复杂身份与分布简化成无争议边界 |
 | 历史疆域 | 学术历史地图集、公开历史 GIS 数据 | 标注时代、史料依据、边界不确定性与研究者解释 |
 
-### HydroLAKES 全球湖泊数据库（官方来源已核验，档案审计待执行）
+### HydroLAKES 全球湖泊数据库（官方档案已下载，结构审计通过）
 
 - 产品：HydroLAKES v1，官方产品页：https://www.hydrosheds.org/products/hydrolakes
 - 官方 Shapefile 湖泊多边形压缩包：https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip；官方页面标示约 820 MB。Geodatabase 多边形包约 763 MB。
