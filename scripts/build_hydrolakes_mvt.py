@@ -62,6 +62,17 @@ def summarize_tile_sizes(sizes: list[int]) -> dict:
     }
 
 
+def summarize_zoom_stats(stats: dict) -> dict:
+    return {
+        str(zoom): {
+            "tile_count": values["tile_count"],
+            **summarize_tile_sizes(values["sizes"]),
+            "feature_tile_instances": values["feature_tile_instances"],
+        }
+        for zoom, values in sorted(stats.items())
+    }
+
+
 def clean_properties(properties: dict) -> dict:
     result = {}
     for key in ATTRIBUTES:
@@ -106,7 +117,7 @@ def extract_shapefile(archive_path: Path, destination: Path) -> Path:
     return destination.joinpath(*PurePosixPath(shp_name).parts)
 
 
-def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_zoom: int) -> dict:
+def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_zoom: int, max_tile_bytes: int = 2_000_000) -> dict:
     import fiona
     import mapbox_vector_tile
     from pyproj import Transformer
@@ -115,6 +126,8 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
 
     if min_zoom < 0 or max_zoom < min_zoom or max_zoom > 8:
         raise ValueError("zoom range must be between 0 and 8")
+    if max_tile_bytes <= 0:
+        raise ValueError("max_tile_bytes must be positive")
     west, south, east, north = bbox
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
         raise ValueError("invalid WGS84 bbox")
@@ -124,6 +137,7 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
     tile_count = 0
     encoded_features = 0
     tile_sizes = []
+    zoom_stats = {z: {"tile_count": 0, "sizes": [], "feature_tile_instances": 0} for z in range(min_zoom, max_zoom + 1)}
 
     with tempfile.TemporaryDirectory(prefix="timeatlas-hydrolakes-") as temp:
         shp_path = extract_shapefile(archive_path, Path(temp))
@@ -179,11 +193,18 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
                         default_options={"quantize_bounds": mercator_tile_bounds(tx, ty, zoom), "extents": EXTENT},
                     )
                     decoded = mapbox_vector_tile.decode(payload).get(LAYER_NAME, {})
-                    encoded_features += len(decoded.get("features", []))
+                    feature_count = len(decoded.get("features", []))
+                    encoded_features += feature_count
                     target = output_dir / str(zoom) / str(tx) / f"{ty}.pbf"
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(payload)
-                    tile_sizes.append(len(payload))
+                    tile_size = len(payload)
+                    if tile_size > max_tile_bytes:
+                        raise ValueError(f"tile {zoom}/{tx}/{ty} is {tile_size} bytes, above max_tile_bytes={max_tile_bytes}; split the region or adjust zoom strategy")
+                    tile_sizes.append(tile_size)
+                    zoom_stats[zoom]["tile_count"] += 1
+                    zoom_stats[zoom]["sizes"].append(tile_size)
+                    zoom_stats[zoom]["feature_tile_instances"] += feature_count
                     tile_count += 1
 
     metadata = {
@@ -197,6 +218,8 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
         "extent": EXTENT,
         **counts,
         "tile_count": tile_count,
+        "max_tile_bytes_limit": max_tile_bytes,
+        "per_zoom": summarize_zoom_stats(zoom_stats),
         **summarize_tile_sizes(tile_sizes),
         "encoded_feature_tile_instances": encoded_features,
         "attributes": list(ATTRIBUTES),
@@ -220,8 +243,9 @@ def main():
     parser.add_argument("--bbox", nargs=4, type=float, default=(-5, 42, 25, 60), metavar=("W", "S", "E", "N"))
     parser.add_argument("--min-zoom", type=int, default=3)
     parser.add_argument("--max-zoom", type=int, default=5)
+    parser.add_argument("--max-tile-bytes", type=int, default=2_000_000, help="Fail if any single tile exceeds this byte limit")
     args = parser.parse_args()
-    print(json.dumps(build_tiles(args.archive, args.output, args.bbox, args.min_zoom, args.max_zoom), ensure_ascii=False, indent=2))
+    print(json.dumps(build_tiles(args.archive, args.output, args.bbox, args.min_zoom, args.max_zoom, args.max_tile_bytes), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
