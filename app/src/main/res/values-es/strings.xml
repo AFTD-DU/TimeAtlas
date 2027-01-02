@@ -52,6 +52,7 @@
 <string name="climate_error">Los datos climáticos no están disponibles temporalmente.</string>
 <string name="layer_hydro">Referencia hidrográfica mundial</string>
 <string name="layer_hydro_desc">Referencia hidrográfica mundial de Esri; generalizada a pequeña escala, con detalle y cobertura limitados.</string>
+<string name="layer_lakes">Lagos HydroLAKES (vista previa de Europa)</string><string name="layer_lakes_desc">Polígonos independientes de lagos HydroLAKES v1; solo zona piloto europea, zoom 3–5. Fuente: HydroSHEDS, CC BY 4.0.</string><string name="layer_lakes_attribution">Datos de lagos: HydroLAKES v1 / HydroSHEDS · CC BY 4.0.</string>
 <string name="language_attribution">Ubicaciones lingüísticas: Glottolog 5.4 · CC BY 4.0.</string>
 <string name="population_point_title">Consulta de celda de población</string>
 <string name="population_point_year">Año de los datos</string>
