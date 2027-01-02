@@ -310,7 +310,7 @@
 - [x] 盘点 Android 当前外部网络端点：OpenFreeMap、Esri、GitHub Raw/Pages、Nominatim、WorldPop、NASA POWER、Zenodo。
 - [x] 新增中国大陆网络兼容架构文档，明确全球直连、中国大陆候选备用线路、离线线路的职责边界。
 - [x] 明确镜像必须经过许可审查、版本核对与 SHA-256 校验；不把 GitHub Actions Artifact 当长期 CDN。
-- [ ] 统一 Android 网络端点注册表，移除散落在地图与 API 代码中的硬编码 URL。
+- [x] 新增 `NetworkEndpoints.kt`，将当前地图、栅格、数据目录和专题 API 的 URL 构造集中管理，为线路选择与备用源策略提供统一入口。
 - [ ] 设置页增加自动/全球直连/中国大陆兼容/仅离线选项，并持久化用户选择。
 - [ ] 实现端点健康探测、有限重试、超时和语义一致的备用源切换。
 - [ ] 对地图样式、瓦片、数据目录和专题 API 分别验收，不以单个 ping 代表整体可用。
