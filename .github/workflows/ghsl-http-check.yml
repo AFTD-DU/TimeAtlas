@@ -1,0 +1,41 @@
+name: TimeAtlas GHSL tile HTTP health check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/check_ghsl_tile_http.py"
+      - "scripts/test_check_ghsl_tile_http.py"
+      - "scripts/build_ghsl_xyz_tiles.py"
+      - "scripts/test_ghsl_xyz_tiles.py"
+      - "app/src/main/java/cn/timeatlas/app/NetworkEndpoints.kt"
+      - "app/src/main/java/cn/timeatlas/app/MapStyle.kt"
+      - "docs/GHSL_VALIDATION.md"
+      - ".github/workflows/ghsl-http-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghsl-http-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate published GHSL preview endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run endpoint checker regression tests
+        run: python -m unittest discover -s scripts -p 'test_check_ghsl_tile_http.py' -v
+      - name: Check published tiles over HTTPS
+        run: python scripts/check_ghsl_tile_http.py
