@@ -88,7 +88,7 @@ private suspend fun downloadCatalog(context: android.content.Context): CatalogSn
     }
 
 @Composable
-fun DataCatalogScreen() {
+fun DataCatalogScreen(networkMode: NetworkMode = NetworkMode.AUTO) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var entries by remember { mutableStateOf<List<CatalogEntry>>(emptyList()) }
@@ -103,11 +103,34 @@ fun DataCatalogScreen() {
             loading = true
             error = ""
             try {
-                val snapshot = downloadCatalog(context)
-                entries = snapshot.entries
-                updatedAt = snapshot.updatedAt
-                schemaVersion = snapshot.schemaVersion.toString()
-                loaded = true
+                if (!networkMode.allowsRemoteDataRefresh) {
+                    val cached = readCatalogCache(context)
+                    if (cached != null) {
+                        entries = cached.entries
+                        updatedAt = cached.updatedAt
+                        schemaVersion = cached.schemaVersion.toString()
+                        loaded = true
+                    } else {
+                        error = context.getString(R.string.catalog_load_failed)
+                    }
+                } else {
+                    val snapshot = runCatching { downloadCatalog(context) }.getOrElse { exception ->
+                        val cached = readCatalogCache(context)
+                        if (cached != null) {
+                            entries = cached.entries
+                            updatedAt = cached.updatedAt
+                            schemaVersion = cached.schemaVersion.toString()
+                            loaded = true
+                            error = context.getString(R.string.catalog_load_error, exception.message ?: "")
+                            return@launch
+                        }
+                        throw exception
+                    }
+                    entries = snapshot.entries
+                    updatedAt = snapshot.updatedAt
+                    schemaVersion = snapshot.schemaVersion.toString()
+                    loaded = true
+                }
             } catch (exception: Exception) {
                 error = exception.message ?: context.getString(R.string.catalog_load_failed)
             } finally {
@@ -124,7 +147,7 @@ fun DataCatalogScreen() {
             schemaVersion = cached.schemaVersion.toString()
             loaded = true
         }
-        refresh()
+        if (networkMode.allowsRemoteDataRefresh) refresh()
     }
 
     Column(
