@@ -49,6 +49,12 @@ class GhslXyzTileTests(unittest.TestCase):
         from build_ghsl_xyz_tiles import SUPPORTED_PREVIEW_EPOCHS
         self.assertEqual(SUPPORTED_PREVIEW_EPOCHS, (1975, 2000, 2010, 2020))
 
+    def test_supported_epochs_are_historical_estimates_only(self):
+        from build_ghsl_xyz_tiles import SUPPORTED_PREVIEW_EPOCHS
+        self.assertTrue(all(year <= 2020 for year in SUPPORTED_PREVIEW_EPOCHS))
+        self.assertNotIn(2025, SUPPORTED_PREVIEW_EPOCHS)
+        self.assertNotIn(2030, SUPPORTED_PREVIEW_EPOCHS)
+
 
 if __name__ == "__main__":
     unittest.main()
