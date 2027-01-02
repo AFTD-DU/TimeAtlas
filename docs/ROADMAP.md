@@ -13,8 +13,10 @@
 - [x] 新增 HydroLAKES 官方 Shapefile ZIP 下载与结构审计 GitHub Actions 工作流。
 - [x] 官方源真实下载完成：820,295,132 bytes；SHA-256 `9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9`。
 - [x] 第一轮结构审计通过：1,427,688 条 DBF 记录、Hylak_id、Polygon 类型、WGS84 PRJ 和 SHP/SHX/DBF/PRJ 配套文件齐全。
-- [ ] 完成全部 1,427,688 个湖泊的唯一 ID、几何有效性和关键数值属性质量检查（全量审计工作流已加入）。
-- [ ] 完成湖泊—HydroRIVERS—HydroBASINS 共享 ID 关联检查。
+- [x] 完成全部 1,427,688 个湖泊的唯一 ID、几何有效性和关键数值属性质量检查：ID 全部唯一、空/非 Polygon 几何为 0、面积/岸线属性异常为 0；发现 770 个无效源多边形（约 0.054%），整体几何质量未通过。
+- [ ] 完成湖泊—HydroRIVERS—HydroBASINS 空间/流域关联检查（需以 HydroLAKES pour point 与 HydroBASINS 子流域为主，不能假设 lake ID 与河段 ID 可直接关联）。
+- [x] 明确不直接修改源数据：新增 Shapely make_valid 非破坏性修复诊断，统计修复后几何类型、Polygon 部件数、非 Polygon 残留及平面面积变化；仅生成报告，不覆盖原始几何。
+- [ ] 在全量修复诊断结果出来后，制定可发布几何策略（保留原始/修复派生/隔离问题要素），并对面积变化阈值与 GeometryCollection 逐项评估。
 - [ ] 设计全球分区矢量瓦片/按需查询方案；未经许可与性能验证，不把 820 MB 原始压缩包直接塞入 APK 或 GitHub 仓库。
 - [ ] Android 接入湖泊专题图层、湖泊详情和来源/属性展示；完成真机渲染验收后再标记为已集成。
 
