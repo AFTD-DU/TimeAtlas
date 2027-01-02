@@ -23,6 +23,43 @@ def finite_number(value):
     return number if math.isfinite(number) else None
 
 
+
+def diagnose_repair(geometry) -> dict:
+    """Measure a make_valid preview without mutating or exporting source geometry."""
+    from shapely import make_valid
+
+    fixed = make_valid(geometry)
+    polygonal_area = 0.0
+    polygon_parts = 0
+    nonpolygon_parts = 0
+
+    def visit(part):
+        nonlocal polygonal_area, polygon_parts, nonpolygon_parts
+        if part.geom_type == "Polygon":
+            polygon_parts += 1
+            polygonal_area += part.area
+        elif part.geom_type == "MultiPolygon" or part.geom_type == "GeometryCollection":
+            for child in part.geoms:
+                visit(child)
+        else:
+            nonpolygon_parts += 1
+
+    visit(fixed)
+    original_area = float(geometry.area)
+    relative_area_change = None
+    if math.isfinite(original_area) and original_area > 0:
+        relative_area_change = abs(polygonal_area - original_area) / original_area
+    return {
+        "repaired_geometry_type": fixed.geom_type,
+        "repaired_is_valid": bool(fixed.is_valid),
+        "polygon_part_count": polygon_parts,
+        "nonpolygon_part_count": nonpolygon_parts,
+        "original_planar_area": original_area,
+        "repaired_polygonal_area": polygonal_area,
+        "relative_planar_area_change": relative_area_change,
+        "area_comparison_available": relative_area_change is not None,
+    }
+
 def validate_archive(archive_path: str) -> dict:
     import fiona
     from shapely.geometry import shape
@@ -41,6 +78,7 @@ def validate_archive(archive_path: str) -> dict:
         "invalid_geometries": 0,
         "invalid_geometry_reasons": {},
         "invalid_geometry_samples": [],
+        "repair_diagnostic": {"attempted": 0, "valid_outputs": 0, "polygon_only_outputs": 0, "outputs_with_nonpolygon_parts": 0, "outputs_with_unavailable_area_comparison": 0, "max_relative_planar_area_change": None},
         "non_polygon_geometries": 0,
         "geometry_types": {},
         "missing_or_invalid_lake_area": 0,
@@ -80,6 +118,7 @@ def validate_archive(archive_path: str) -> dict:
         ids = set()
         geometry_types = Counter()
         invalid_reasons = Counter()
+        repair_area_changes = []
         area_min = area_max = shore_min = shore_max = None
         with fiona.open(local_shp) as layer:
             fields = {str(field).lower() for field in layer.schema["properties"]}
@@ -116,8 +155,16 @@ def validate_archive(archive_path: str) -> dict:
                         report["invalid_geometries"] += 1
                         reason = explain_validity(geom)
                         invalid_reasons[reason] += 1
+                        diagnostic = diagnose_repair(geom)
+                        report["repair_diagnostic"]["attempted"] += 1
+                        report["repair_diagnostic"]["valid_outputs"] += int(diagnostic["repaired_is_valid"])
+                        report["repair_diagnostic"]["polygon_only_outputs"] += int(diagnostic["polygon_part_count"] > 0 and diagnostic["nonpolygon_part_count"] == 0)
+                        report["repair_diagnostic"]["outputs_with_nonpolygon_parts"] += int(diagnostic["nonpolygon_part_count"] > 0)
+                        report["repair_diagnostic"]["outputs_with_unavailable_area_comparison"] += int(not diagnostic["area_comparison_available"])
+                        if diagnostic["relative_planar_area_change"] is not None:
+                            repair_area_changes.append(diagnostic["relative_planar_area_change"])
                         if len(report["invalid_geometry_samples"]) < 50:
-                            report["invalid_geometry_samples"].append({"hylak_id": lake_id, "reason": reason})
+                            report["invalid_geometry_samples"].append({"hylak_id": lake_id, "reason": reason, "repair_preview": diagnostic})
 
                 area = finite_number(props.get("lake_area"))
                 if area is None:
@@ -140,6 +187,7 @@ def validate_archive(archive_path: str) -> dict:
         report["unique_hylak_id_count"] = len(ids)
         report["geometry_types"] = dict(geometry_types)
         report["invalid_geometry_reasons"] = dict(invalid_reasons.most_common())
+        report["repair_diagnostic"]["max_relative_planar_area_change"] = max(repair_area_changes) if repair_area_changes else None
         report["lake_area_km2"] = {"min": area_min, "max": area_max}
         report["shore_length_km"] = {"min": shore_min, "max": shore_max}
 
