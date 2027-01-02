@@ -1,12 +1,15 @@
 ## [Unreleased] - 2027-01-02
 
+### Validation
+- 修复 `MapPanel` 网络模式参数传递与 `DataCatalogScreen` 可见性问题后，最新 Android CI run `53244435916` 成功编译 Debug APK 并上传 Artifact；数据目录质量检查 run `53244435870` 成功。
+
 ### Added
 - OFFLINE 模式跳过数据目录与 Glottolog 语言点数据的远程刷新，并优先读取已有缓存；同时阻止 WorldPop、NASA POWER 与 Nominatim 发起远程查询。
 - 网络模式策略增加单元测试，验证 OFFLINE 禁止可选数据刷新。
 
 ### Notes
-- 此为分阶段离线支持；MapLibre 底图/瓦片、WorldPop、NASA POWER 与 Nominatim 尚未纳入统一网络策略。AUTO、GLOBAL、CHINA 暂未切换不同服务端点。
-- Android Debug 构建和测试等待本轮 GitHub Actions 验证；尚未发布新 APK。
+- 此为分阶段离线支持：OFFLINE 已阻止数据目录、Glottolog、WorldPop、NASA POWER 与 Nominatim 的远程请求；MapLibre 地图样式/瓦片仍可能联网，不能称为完整离线地图。AUTO、GLOBAL、CHINA 暂未切换不同服务端点。
+- 最新 Android Debug APK 构建及数据目录质量检查已于 2027-01-02 通过（主分支 `112c08c`）；Artifact 仅限期保存，不代表正式发布。
 
 ## [Unreleased] - 2027-01-02
 
