@@ -27,7 +27,7 @@
 |---|---|
 | 应用名称 | 时空地图（TimeAtlas） |
 | Android applicationId | `cn.timeatlas.app` |
-| 当前开发版本 | **0.9.2**（开发构建；不代表稳定发布） |
+| 当前开发版本 | **0.9.3**（开发构建；不代表稳定发布） |
 | 最新公开预览版 | **0.9.0** |
 | 最低系统 | Android 6.0 / API 23 |
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
@@ -130,7 +130,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 项目概览
 
-- 当前开发版本：**0.9.2**
+- 当前开发版本：**0.9.3**
 - 发布状态：首个公开预览版（公开体验版，非稳定版）
 - Android 应用 ID：`cn.timeatlas.app`
 - 最低 Android 版本：Android 6.0（API 23）
@@ -138,6 +138,10 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 构建方式：GitHub Actions 云端编译
 
 ## 近期工程进展（2027-01-02）
+
+- HydroLAKES 欧洲 MVT 新版保护验证 run `53267851301` 已通过：20 张 XYZ 瓦片（z3—z5）全部解码成功；82,892 个要素实例，缺失 Hylak_id 0、异常几何类型 0；单瓦片 2,000,000 bytes 上限通过，实测最大 1,307,261 bytes。按 zoom 统计：z3 2 张/1,408,168 bytes，z4 6 张/1,604,820 bytes，z5 12 张/1,809,770 bytes。Artifact `18453840730`，2,519,915 bytes，SHA-256 `7ecc9ec06e8da1c3ea2c5f1a65ff04af5745568168af9efb75c08d5824cc6a68`，预计 2027-02-01 到期。仅为欧洲局部 MVT 原型，不代表全球服务、Android 集成或正式数据发布。
+- Android 最新 CI run `53267934717` 已成功：Debug APK 构建和上传通过。Artifact `18453677565`，33,031,295 bytes，SHA-256 `e626ac1ed7a19ba0b7c3d016757595529ac7520bbdc78aa68ef0352203255b54`，预计 2027-02-01 到期。该包为 CI Debug 构建，不是稳定签名包，未完成真机验收。
+
 
 - HydroLAKES 欧洲 MVT 原型 run `53260337297` 已全部成功：从官方 HydroLAKES v1 档案生成 20 个 XYZ MVT 瓦片（zoom 3—5），区域内源要素 28,187 条，编码 82,892 个瓦片要素实例；13 个无效源几何被跳过，全部瓦片解码校验通过，缺失 Hylak_id 0、异常几何类型 0。Artifact `18450486946`，2,519,579 bytes，SHA-256 `854a4f881c683e1164a33b7449dc5fea215f331a4ede87f2fa0cb022cfa700b0`，预计 2027-02-01 到期。该成果仅为欧洲局部试点，不是全球瓦片服务，也未接入 Android。
 - Android Actions run `53260440419`（提交 `ef635828ab22b8ec89510361d8fbaeb50cd33228`）已成功：Debug APK 编译和 Artifact 上传通过。Artifact `18450726625`，33,031,307 bytes，SHA-256 `608cae2fabc7d8f4d0b49bbe96aa1c7ec8cbb1a4c5a50e2e03ca217ec21767a1`，预计 2027-02-01 到期。该构建不代表正式 Release 或真机验收。
