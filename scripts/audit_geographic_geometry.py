@@ -18,6 +18,17 @@ def iter_positions(value):
         yield from iter_positions(child)
 
 
+def iter_geometry_positions(geometry):
+    """Yield positions from ordinary geometries and nested GeometryCollections."""
+    if not isinstance(geometry, dict):
+        return
+    if geometry.get("type") == "GeometryCollection":
+        for part in geometry.get("geometries", []):
+            yield from iter_geometry_positions(part)
+    else:
+        yield from iter_positions(geometry.get("coordinates", []))
+
+
 def audit_geojson(payload, source_crs="EPSG:4326"):
     try:
         from pyproj import CRS
@@ -65,7 +76,7 @@ def audit_geojson(payload, source_crs="EPSG:4326"):
                     invalid_examples.append({"feature_index": index, "reason": "shapely_invalid"})
             else:
                 geometry_states["valid"] += 1
-            positions = list(iter_positions(geometry.get("coordinates", [])))
+            positions = list(iter_geometry_positions(geometry))
             if not positions:
                 geometry_states["missing_coordinates"] += 1
             xs = []
