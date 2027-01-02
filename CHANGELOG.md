@@ -1,33 +1,20 @@
 ## [Unreleased] - 2027-01-02
 
 ### Fixed
-- Fixed the administrative-boundary map style initialization call to pass the required GHSL raster opacity argument, using the same 0.72 default as the main map. This resolves the Kotlin compile error reported by Android Actions run `53255129538` (#910).
-
-### Validation
-- Fix commit: `ec0c5725fc1e5dfee6c4ca764d91670c9900c60b`.
-- A new Android Actions result for the fix has not yet been returned; APK build success is not claimed.
-
-## [Unreleased] - 2027-01-02
+- Fixed the administrative-boundary map style initialization call to pass the required GHSL raster opacity argument, using the same 0.72 default as the main map.
 
 ### Added
-- Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks invalid source polygons against valid neighboring lake geometries, distinguishes zero-area boundary touches from positive-area overlaps, and preserves the original archive unchanged.
-- Added regression tests for polygonal extraction, positive-area overlap, and boundary-only contact; integrated the audit into the official-data GitHub Actions workflow.
-- Added a nine-region HydroLAKES pour-point to HydroBASINS L12 summary tool. It keeps missing reports, download failures, audit failures, and spatial-quality failures distinct; global pass requires every expected region to pass.
-- Added regression tests for incomplete regional coverage, quality failures, download failures, region mismatches, and invalid region codes.
-- Extended the HydroLAKES invalid-geometry repair diagnostic with WGS84 ellipsoidal geodesic area comparison (m²), alongside the legacy planar-coordinate diagnostic.
-
-### Changed
-- Updated the regional join workflow to run all nine regions on code changes; manual dispatch now defaults to all regions while still allowing a selected region.
-- Corrected summary semantics so a single-region pass cannot set the global-pass flag, and unknown regional statuses cannot inflate coverage-present totals.
-- Refreshed README, global data coverage, roadmap, and project changelog with measured data status and explicit remaining acceptance gates.
-- Clarified network-mode behavior: Offline blocks selected data queries but MapLibre basemap/style/tile requests may still use the network; current network preferences share the same official endpoints.
+- Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks all 770 invalid source candidates against valid neighboring lake geometries, distinguishes zero-area boundary contact from positive-area overlap, and preserves the original archive unchanged.
+- Added a nine-region HydroLAKES pour-point to HydroBASINS L12 summary tool with strict global-pass semantics and regression tests.
+- Added WGS84 ellipsoidal geodesic area comparison to the non-destructive HydroLAKES geometry-repair diagnostic.
+- Added `docs/audits/HYDROLAKES_GLOBAL_VALIDATION_2027-01-02.md`, preserving the verified nine-region join and topology-audit results.
 
 ### Validation
-- Android Debug build run `53254121212` (#898, commit `0c42260`) succeeded and uploaded Artifact `18448311252` (33,027,656 bytes; expires 2027-02-01). This is a CI Debug build only, not a stable release or device acceptance.\n- HydroLAKES neighbor-topology audit run `53253992498` is still running; archive download, dependency setup, geodesic diagnostic tests and structural audit completed, while the full feature scan is in progress. No topology overlap result is claimed yet.\n- Latest nine-region join workflow run `53254103754` is pending; the nine-region global association remains unverified.\n- HydroLAKES full-data audit run `53252807162` completed: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged.
-- EU lake-to-basin join run `53253142777` passed: 117,604 in-region pour points uniquely matched, with zero unmatched and zero ambiguous points.
-- The nine-region association run remains in progress/queued; no global join pass is claimed until all nine regional reports are available and pass.
-- The new full-archive neighbor-topology audit is running in GitHub Actions; no overlap counts or geometry-quality pass are claimed until its artifact is produced.
-- Earlier Android Debug build run `53253343772` succeeded and uploaded Artifact `18447921871` (33,027,659 bytes); this is not a stable release or device acceptance.
+- Android Actions run `53258549037` (#911), commit `ec0c572`, completed successfully: eight-language checks, Python audit checks, Debug APK compilation and artifact upload all passed. Artifact `18448604910`, 33,031,310 bytes, SHA-256 `ab982425b08b4ef20fa4f749a4040ac54fc3a63f2d189b1192509c25664c446e`; expires 2027-02-01. CI Debug build only; not a stable release or device acceptance.
+- HydroLAKES nine-region join run `53254103754`: 9/9 expected regions present and passed; 1,426,834 in-region pour points uniquely matched to HydroBASINS L12; unmatched 0, ambiguous 0; `global_coverage_complete=true`.
+- HydroLAKES neighbor-topology run `53253992498`: 1,427,688 features scanned; 770 invalid-source candidates; 40 intersections involving 31 candidates; zero positive-area overlap pairs and zero topology errors. Source geometry was not modified.
+- HydroLAKES full-data audit run `53252807162`: 1,427,688 features; 770 invalid source polygons; 770/770 non-destructive make_valid previews produced valid polygonal output and geodesic area comparisons; maximum relative WGS84 geodesic area change 6.149756429379429e-16.
+- Android CI success does not replace real-device rendering, performance or network acceptance.
 
 ## [Unreleased] - 2027-01-02
 
