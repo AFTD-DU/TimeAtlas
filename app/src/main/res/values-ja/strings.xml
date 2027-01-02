@@ -52,6 +52,7 @@
 <string name="climate_error">気候データを一時的に取得できません。</string>
 <string name="layer_hydro">全球水文参照</string>
 <string name="layer_hydro_desc">Esri の全球水文参照レイヤー。小縮尺向けの概略表示で、詳細度と範囲に制限があります。</string>
+<string name="layer_lakes">HydroLAKES 湖沼（欧州プレビュー）</string><string name="layer_lakes_desc">HydroLAKES v1 の独立した湖沼ポリゴン。欧州試験地域のみ、ズーム 3～5。出典：HydroSHEDS、CC BY 4.0。</string><string name="layer_lakes_attribution">湖沼データ：HydroLAKES v1 / HydroSHEDS · CC BY 4.0。</string>
 <string name="language_attribution">言語位置データ：Glottolog 5.4 · CC BY 4.0。</string>
 <string name="population_point_title">人口グリッドセルの照会</string>
 <string name="population_point_year">データ年</string>
