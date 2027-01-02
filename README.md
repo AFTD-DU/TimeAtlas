@@ -108,7 +108,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
 | [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |
 | [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
-| [离线地图策略](docs/OFFLINE_MAP_POLICY.md) | MapLibre 11.8.0 API、OpenFreeMap 离线条款与下载验收门槛 |\n| [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
+| [离线地图策略](docs/OFFLINE_MAP_POLICY.md) | MapLibre 11.8.0 API、OpenFreeMap 离线条款与下载验收门槛 |
+| [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
 
 ## 许可与再分发
 
@@ -137,7 +138,10 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 技术栈：Kotlin、Jetpack Compose、MapLibre Native
 - 构建方式：GitHub Actions 云端编译
 
-## 最新公开版本与工程进展（2027-01-02）\n\n- 最新 GitHub Release：[`v0.9.3`](https://github.com/AFTD-DU/TimeAtlas/releases/tag/v0.9.3)，已附带 `app-debug.apk`（61,928,506 bytes，SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`）。这是 Debug 签名体验包，不保证跨构建覆盖升级；安装前请备份数据。\n- 对应发布工作流已完成；最新主分支提交 `8347be9` 的 Android 工作流 run `53270221668` 结果为 success。CI 成功不等于真机验收。
+## 最新公开版本与工程进展（2027-01-02）
+
+- 最新 GitHub Release：[`v0.9.3`](https://github.com/AFTD-DU/TimeAtlas/releases/tag/v0.9.3)，已附带 `app-debug.apk`（61,928,506 bytes，SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`）。这是 Debug 签名体验包，不保证跨构建覆盖升级；安装前请备份数据。
+- 对应发布工作流已完成；最新主分支提交 `8347be9` 的 Android 工作流 run `53270221668` 结果为 success。CI 成功不等于真机验收。
 
 - HydroLAKES 欧洲 MVT 新版保护验证 run `53267851301` 已通过：20 张 XYZ 瓦片（z3—z5）全部解码成功；82,892 个要素实例，缺失 Hylak_id 0、异常几何类型 0；单瓦片 2,000,000 bytes 上限通过，实测最大 1,307,261 bytes。按 zoom 统计：z3 2 张/1,408,168 bytes，z4 6 张/1,604,820 bytes，z5 12 张/1,809,770 bytes。Artifact `18453840730`，2,519,915 bytes，SHA-256 `7ecc9ec06e8da1c3ea2c5f1a65ff04af5745568168af9efb75c08d5824cc6a68`，预计 2027-02-01 到期。仅为欧洲局部 MVT 原型，不代表全球服务、Android 集成或正式数据发布。
 - Android 最新 CI run `53267934717` 已成功：Debug APK 构建和上传通过。Artifact `18453677565`，33,031,295 bytes，SHA-256 `e626ac1ed7a19ba0b7c3d016757595529ac7520bbdc78aa68ef0352203255b54`，预计 2027-02-01 到期。该包为 CI Debug 构建，不是稳定签名包，未完成真机验收。
