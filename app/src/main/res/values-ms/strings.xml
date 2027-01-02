@@ -102,6 +102,7 @@
     <string name="climate_error">Data iklim tidak tersedia buat sementara waktu. Cuba lagi kemudian.</string>
     <string name="layer_hydro">Rujukan hidrografi global</string>
     <string name="layer_hydro_desc">Rujukan hidrografi global Esri; digeneralisasikan pada skala kecil dengan perincian dan liputan terhad.</string>
+<string name="layer_lakes">Tasik HydroLAKES (pratonton Eropah)</string><string name="layer_lakes_desc">Poligon tasik bebas HydroLAKES v1; kawasan rintis Eropah sahaja, zum 3–5. Sumber: HydroSHEDS, CC BY 4.0.</string><string name="layer_lakes_attribution">Data tasik: HydroLAKES v1 / HydroSHEDS · CC BY 4.0.</string>
     <string name="language_attribution">Lokasi bahasa: Glottolog 5.4 · CC BY 4.0.</string>
 <string name="population_point_title">Pertanyaan sel grid penduduk</string>
 <string name="population_point_year">Tahun data</string>
