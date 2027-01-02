@@ -139,8 +139,10 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 近期工程进展（2027-01-02）
 
-- 最新代码修复提交：`ec0c572`（fix(map): pass GHSL opacity to admin map style）；随后已同步 README、CHANGELOG 与路线图。该修复补齐 GHSL 透明度参数，解决行政区地图初始化调用遗漏参数导致的 Kotlin 编译错误。
-- 最近一次可核验的 Android Actions run `53255129538`（#910，提交 `17e32f4`）在 Kotlin 编译阶段失败：`AdminBoundaryMap.kt:159` 缺少 `ghslOpacity` 参数。修复已在提交 `ec0c572` 推送；新构建尚未产生结果。此前成功构建 run `53254121212`（#898）仅证明该次提交可编译，不能代表本次最新代码。Debug APK 均为开发测试构建，不是正式 Release，也未替代真机验收。
+- 最新可核验 Android Actions run `53259749670`（#942，提交 `ed0783a`）已全部成功：八种语言资源检查、Python 脚本语法与回归测试、Gradle Debug APK 编译及 Artifact 上传均通过。Artifact `18449919146`，33,031,304 bytes，SHA-256 `f560f1672259e4cba0c394e917d2cfc0b775f1fd5e2d9442aef9f5122ca0a450`，预计 2027-02-01 到期。该结果证明 CI 构建成功，不代表正式 Release 或真机验收。
+- 数据目录质量 run `53259749638`（#58）通过：13 个数据集、11 项回归测试及八种语言资源检查均通过。GHSL HTTP run `53259720330`（#6）通过四个时期共 8 个 z0/z1 样本端点检查；仅证明 HTTP/PNG 基本结构，不代表 Android 真机渲染。
+- HydroLAKES 九区域关联 run `53254103754` 通过：九个 HydroBASINS v1c 区域（不含南极洲）共 1,426,834 个区域内 pour points 唯一匹配 L12；未匹配 0、歧义 0。与 HydroLAKES 1,427,688 条记录的 854 条差额尚未分类，不得视为已解释。
+- HydroLAKES 邻接拓扑审计 run `53253992498`：扫描 1,427,688 条记录，770 个无效源多边形候选；正面积重叠 0、拓扑错误 0。此为非破坏性筛查，原始几何未被修改。
 - HydroLAKES 修复候选邻接拓扑审计已完成（run `53253992498`）：全量扫描 1,427,688 条记录，770 个候选中 31 个与有效邻湖发生相交，共 40 组相交关系；正面积重叠 0、拓扑错误 0。该筛查不代表源几何已修复或通过人工地图验收。
 - HydroLAKES Pour Point—HydroBASINS L12 九区域关联已通过（run `53254103754`）：9/9 区域报告存在且通过，1,426,834 个区域掩膜内 pour points 全部唯一匹配，未匹配 0、歧义 0，汇总器明确标记 `global_coverage_complete=true`。这验证的是区域内 pour-point 点落区，不等于 Android 已接入或所有湖泊面几何已修复。
 - HydroLAKES 质量审计新增 WGS84 椭球测地线面积对比：修复前/后 Polygon 部件以平方米统计，非面几何残余不计入面积；同时保留原平面坐标变化率作为诊断字段。新增 pyproj 单元测试并由 HydroLAKES 审计工作流执行。提交 `ae3afb9` 的全量数据审计（run `53252807162`）已成功完成；770/770 修复预览可计算 WGS84 测地线面积，最大相对变化 6.149756429379429e-16。Android 全部 Python 单元测试与 Debug APK 构建在 run `53253122780` 成功，Artifact `18447209551`（33,027,656 bytes）；尚未进行真机验收。
