@@ -137,7 +137,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 
 ## 近期工程进展（2027-01-02）
 
-- GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
+- HydroLAKES v1 官方全球湖泊档案已由 GitHub Actions 成功下载：820,295,132 bytes，1,427,688 条多边形记录，WGS84 / Hylak_id / Polygon 结构审计通过，SHA-256 已写入数据目录；全量几何和属性质量审计正在进行，尚未接入 Android。\n- HydroSHEDS 官方网站已发布 HydroSHEDS v2 首批核心栅格数据，但当前公开首批范围为北、中、南美洲；它不是 HydroLAKES/HydroRIVERS/HydroBASINS 次级矢量产品的全球替代品，TimeAtlas 将并行维护已审计的 v1 次级数据与 v2 核心数据评估。\n- GHSL 1975、2000、2010、2020 四期 1 km 样本均已完成 649,476,000 像元全量扫描；四期各生成 178 张 zoom 0—4 XYZ PNG 并发布至 gh-pages。Android 已加入年份选择器与独立图层，CI 编译和真机渲染仍需验收。平均重采样预览不是人口密度或区域人口总量。
 - Android 端已加入 GHSL 四期（1975/2000/2010/2020）独立 RasterSource/Layer 与年份选择器；修复 AdminBoundaryMap 调用参数后的 Android CI run 53230271499 已成功，Debug APK Artifact 约 33.0 MB。真机渲染、触控和地图性能仍待验收。
 - 首页第一轮视觉升级已提交：Material 图标底部导航、明确选中态、带图标的搜索入口、深海蓝渐变品牌栏和统一地图圆角。
 - 图层页第二轮视觉改造已提交：专题分组、图标卡片和数据状态标签，八种语言同步；并增加 600 dp 宽屏 NavigationRail / 窄屏底部导航切换。最新 Android CI 已通过编译并上传 Debug APK。
