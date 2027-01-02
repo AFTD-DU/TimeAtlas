@@ -1,12 +1,10 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Clarified the registry field as `iso3166_entity_id` rather than `country_entity_id`, because ISO 3166-1 identifies coded areas and must not imply a sovereign-country relationship.
 - Fixed ISO CSV header compatibility for the common `Country or Area` column and added a numeric-code zero-padding regression test.
 - Started the global geographic identity registry subtask: added a deterministic builder for ISO 3166-1 and geoBoundaries gbOpen snapshots, a JSON Schema, and tests. The builder preserves source IDs and records input SHA-256 values; it explicitly avoids sovereignty inference and name-based matching. No full registry is claimed until official input snapshots are archived and validated.
 
-## [Unreleased] - 2027-01-02
-
-### Added
 - Added reproducibility metadata to GeoJSON audit reports: tool version, Shapely/pyproj versions and SHA-256 of the exact source file bytes.
 - Extended the GeoJSON geometry audit to recursively inspect GeometryCollections and added regression coverage for mixed geometry collections and invalid source polygons. The audit remains read-only and does not repair source geometry.
 - Started module 01 (Global Geographic Data Foundation) with `docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md`: defined CRS roles, axis order, antimeridian/polar handling, source/normalized/published/display data layers, geometry quality states, measurement semantics and module acceptance gates. This is a specification milestone only; it does not claim existing datasets have been normalized or the module is complete.
