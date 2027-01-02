@@ -13,7 +13,7 @@
 [![MapLibre](https://img.shields.io/badge/MapLibre-Native-396CB2)](https://maplibre.org/)
 [![Build](https://github.com/AFTD-DU/TimeAtlas/actions/workflows/android.yml/badge.svg)](https://github.com/AFTD-DU/TimeAtlas/actions)
 
-[项目路线图](docs/ROADMAP.md) · [GHSL 历史人口扩展计划](docs/GHSL_HISTORICAL_POPULATION_EXPANSION.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
+[项目路线图](docs/ROADMAP.md) · [全球地理数据基础规范](docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md) · [GHSL 历史人口扩展计划](docs/GHSL_HISTORICAL_POPULATION_EXPANSION.md) · [全球数据覆盖](docs/GLOBAL_DATA_COVERAGE.md) · [数据来源与许可](docs/DATA_SOURCES.md) · [获取 APK](https://github.com/AFTD-DU/TimeAtlas/releases)
 
 </div>
 
@@ -104,7 +104,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 |---|---|
 | [项目总计划](docs/PROJECT_PLAN.md) | 产品目标、数据原则、模块验收标准 |
 | [产品路线图](docs/ROADMAP.md) | 当前优先级、阶段与后续任务 |
-| [全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md) | 全球来源覆盖、实测范围、应用接入状态 |
+| [全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md) | 全球来源覆盖、实测范围、应用接入状态 |\n| [全球地理数据基础规范](docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md) | 坐标参考、几何质量、测量语义、边界与拓扑规则 |
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
 | [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |
 | [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
