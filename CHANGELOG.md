@@ -1,31 +1,24 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
-- Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks all invalid source polygons against valid neighboring lake geometries, distinguishes zero-area boundary touches from positive-area overlaps, and preserves the original archive unchanged.
+- Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks invalid source polygons against valid neighboring lake geometries, distinguishes zero-area boundary touches from positive-area overlaps, and preserves the original archive unchanged.
 - Added regression tests for polygonal extraction, positive-area overlap, and boundary-only contact; integrated the audit into the official-data GitHub Actions workflow.
-
-### Validation
-- The new full-archive topology audit is queued by the workflow change; no overlap counts or geometry-quality pass are claimed until its artifact is produced.
-
-## [Unreleased] - 2027-01-02
-
-### Added
 - Added a nine-region HydroLAKES pour-point to HydroBASINS L12 summary tool. It keeps missing reports, download failures, audit failures, and spatial-quality failures distinct; global pass requires every expected region to pass.
 - Added regression tests for incomplete regional coverage, quality failures, download failures, region mismatches, and invalid region codes.
-- Updated the regional join workflow to summarize results and run all nine regions on code changes; manual dispatch still supports a selected region or all regions.
+- Extended the HydroLAKES invalid-geometry repair diagnostic with WGS84 ellipsoidal geodesic area comparison (m²), alongside the legacy planar-coordinate diagnostic.
+
+### Changed
+- Updated the regional join workflow to run all nine regions on code changes; manual dispatch now defaults to all regions while still allowing a selected region.
+- Corrected summary semantics so a single-region pass cannot set the global-pass flag.
+- Refreshed README, global data coverage, roadmap, and project changelog with measured data status and explicit remaining acceptance gates.
+- Clarified network-mode behavior: Offline blocks selected data queries but MapLibre basemap/style/tile requests may still use the network; current network preferences share the same official endpoints.
 
 ### Validation
-- HydroLAKES full-data audit run `53252807162` completed successfully: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged and topology review is still pending. EU join run `53253142777` passed: 117,604 in-region lake pour points uniquely matched, with zero unmatched and zero ambiguous points. A nine-region run is queued. A follow-up correction ensures a single-region pass cannot set the global-pass flag; only the full nine-region scope can do so.
-
-## [Unreleased] - 2027-01-02
-
-### Added
-- Extended the HydroLAKES invalid-geometry repair diagnostic with WGS84 ellipsoidal geodesic area comparison (m²), alongside the legacy planar-coordinate diagnostic. Polygon parts are measured with `pyproj.Geod(ellps="WGS84")`; non-polygon repair remnants are excluded and the method is recorded in each sample.
-- Added regression coverage for geodesic area output and a one-degree WGS84 test polygon; the HydroLAKES audit workflow now installs pyproj and runs these tests before downloading/auditing the full archive.
-
-### Validation
-- Locally exercised the geodesic calculation against a one-degree equatorial square (~12.31 billion m²) and a deliberately invalid polygon repair preview; results were finite and the repaired geometry was valid.
-- GitHub Actions HydroLAKES full audit run `53252807162` and Android build run `53252807160` were triggered for commit `ae3afb9`; full archive audit and Android build are pending. No new APK or full-data geodesic audit result is claimed yet.
+- HydroLAKES full-data audit run `53252807162` completed: 1,427,688 features; 770 invalid source polygons; 770/770 make_valid previews had valid polygonal output and WGS84 geodesic area comparisons; maximum relative geodesic area change was 6.149756429379429e-16. Source geometries remain unchanged.
+- EU lake-to-basin join run `53253142777` passed: 117,604 in-region pour points uniquely matched, with zero unmatched and zero ambiguous points.
+- The nine-region association run remains in progress/queued; no global join pass is claimed until all nine regional reports are available and pass.
+- The new full-archive neighbor-topology audit is running in GitHub Actions; no overlap counts or geometry-quality pass are claimed until its artifact is produced.
+- Earlier Android Debug build run `53253343772` succeeded and uploaded Artifact `18447921871` (33,027,659 bytes); this is not a stable release or device acceptance.
 
 ## [Unreleased] - 2027-01-02
 
