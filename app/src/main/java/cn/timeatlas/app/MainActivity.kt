@@ -377,7 +377,7 @@ private fun parseCsvRecord(line: String): List<String> {
 private suspend fun fetchGlottologGeoJson(context: android.content.Context): String = withContext(Dispatchers.IO) {
     val cache = java.io.File(context.cacheDir, "timeatlas-glottolog-5.4.geojson")
     if (cache.isFile && System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L) return@withContext cache.readText()
-    val connection = URL("https://zenodo.org/records/24104033/files/languages_and_dialects_geo.csv?download=1").openConnection() as HttpURLConnection
+    val connection = URL(NetworkEndpoints.GLOTTOLOG_CSV).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
@@ -409,7 +409,7 @@ private data class ClimateSummary(val temperature: Double?, val humidity: Double
 
 private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSummary = withContext(Dispatchers.IO) {
     require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
-    val endpoint = "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M%2CRH2M%2CIMERG_PRECTOT%2CWS10M&community=RE&longitude=$longitude&latitude=$latitude&format=JSON"
+    val endpoint = NetworkEndpoints.nasaPowerClimate(latitude, longitude)
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
@@ -439,7 +439,7 @@ private data class PopulationCell(val population: Double, val areaKm2: Double, v
 private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, year: Int): PopulationCell = withContext(Dispatchers.IO) {
     require(latitude in -60.0..84.0 && longitude in -180.0..180.0)
     require(year in 2015..2030)
-    val endpoint = "https://api.worldpop.org/v3/point?lon=$longitude&lat=$latitude&year=$year"
+    val endpoint = NetworkEndpoints.worldPopPoint(latitude, longitude, year)
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
@@ -460,7 +460,7 @@ private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, 
 private suspend fun searchPlaces(keyword: String, languageTag: String): List<PlaceResult> = withContext(Dispatchers.IO) {
     val q = URLEncoder.encode(keyword, "UTF-8")
     val lang = URLEncoder.encode(languageTag, "UTF-8")
-    val connection = URL("https://nominatim.openstreetmap.org/search?q=$q&format=jsonv2&limit=10&addressdetails=1&namedetails=1&accept-language=$lang").openConnection() as HttpURLConnection
+    val connection = URL(NetworkEndpoints.nominatimSearch(q, lang)).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
         connection.connectTimeout = 10000
@@ -550,7 +550,7 @@ private fun MapPanel(
     LaunchedEffect(mapView) {
         mapView.getMapAsync { map ->
             mapLibreMap = map
-            map.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/liberty")) { style ->
+            map.setStyle(Style.Builder().fromUri(NetworkEndpoints.MAP_STYLE)) { style ->
                 applyLocalizedMapLabels(style, languageTag)
                 applyMapLayerVisibility(style, terrainEnabled, waterEnabled, hydroEnabled, ghslEnabled, ghslYear)
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
