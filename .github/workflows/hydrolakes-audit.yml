@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "scripts/inspect_hydrosheds_archive.py"
+      - "scripts/inspect_hydrosheds_archive.py"\n      - "scripts/validate_hydrolakes_features.py"
       - ".github/workflows/hydrolakes-audit.yml"
 
 permissions:
