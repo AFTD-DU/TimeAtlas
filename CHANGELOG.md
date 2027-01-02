@@ -10,7 +10,7 @@
 ### Notes
 - The pilot uses bbox -5,42,25,60 and zoom 3–5; 13 invalid source geometries are skipped without modifying source data. MVT geometry is clipped/simplified for display only. HydroSHEDS redistribution terms must be rechecked before public hosting. No Android integration is claimed.
 
-# [Unreleased] - 2027-01-02
+## [Unreleased] - 2027-01-02
 
 ### Validation
 - Android Actions run `53259749670` (#942, commit `ed0783ad3267e72d706e8c2a34478d3ba213f756`) completed successfully: language-resource checks, Python syntax/regression checks, Debug APK compilation and artifact upload all passed. Artifact `18449919146` is 33,031,304 bytes, SHA-256 `f560f1672259e4cba0c394e917d2cfc0b775f1fd5e2d9442aef9f5122ca0a450`, expires 2027-02-01. This is a CI Debug build, not a stable release or device acceptance.
