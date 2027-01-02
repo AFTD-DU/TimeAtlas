@@ -20,7 +20,9 @@
 - [x] 核实 HydroLAKES v1 官方产品页 CC BY 4.0 许可；MVT metadata 保留 HydroSHEDS 署名与官方产品页引用。
 - [x] 将已通过逐瓦片解码与 2 MB 上限检查的欧洲试点 MVT 发布至 gh-pages `hydrolakes/europe/`，采用 `keep_files: true` 保留既有 GHSL 瓦片。
 - [x] 将欧洲试点 MVT 接入 MapLibre Android VectorSource/FillLayer，新增独立图层开关和八种语言说明；范围明确限制为 bbox [-5,42,25,60]、zoom 3—5。
-- [ ] 完成公网瓦片 HTTP/MIME 检查、真机渲染与性能验收；增加湖泊点击详情（Hylak_id、面积、平均深度等）及数据质量说明。
+- [x] 完成公开 raw 瓦片地址 HTTP 获取和再次 MVT 解码检查；工作流 run `53292783707`（#10）成功。
+- [x] Android CI run `53292984646`（#1020）通过八语言/数据目录/Python 检查、Gradle 单元测试与 Debug APK 构建；Artifact 33,034,923 bytes。
+- [ ] 完成 Android 真机渲染与性能验收；增加湖泊点击详情（Hylak_id、面积、平均深度等）及数据质量说明。
 - [ ] 从欧洲试点扩展到全球九区域，评估 zoom 分级、最大瓦片大小、构建时间和 GitHub 免费额度；不把原始 820 MB 压缩档案或完整全球矢量塞入 APK。
 
 ## Android 构建回归修复（2027-01-02）
