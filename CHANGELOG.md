@@ -1,6 +1,16 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added a nine-region HydroLAKES pour-point to HydroBASINS L12 summary tool. It keeps missing reports, download failures, audit failures, and spatial-quality failures distinct; global pass requires every expected region to pass.
+- Added regression tests for incomplete regional coverage, quality failures, download failures, region mismatches, and invalid region codes.
+- Updated the regional join workflow to summarize results and run all nine regions on code changes; manual dispatch still supports a selected region or all regions.
+
+### Validation
+- Automated GitHub Actions validation is triggered by these changes; no nine-region result is claimed until the run completes.
+
+## [Unreleased] - 2027-01-02
+
+### Added
 - Extended the HydroLAKES invalid-geometry repair diagnostic with WGS84 ellipsoidal geodesic area comparison (m²), alongside the legacy planar-coordinate diagnostic. Polygon parts are measured with `pyproj.Geod(ellps="WGS84")`; non-polygon repair remnants are excluded and the method is recorded in each sample.
 - Added regression coverage for geodesic area output and a one-degree WGS84 test polygon; the HydroLAKES audit workflow now installs pyproj and runs these tests before downloading/auditing the full archive.
 
