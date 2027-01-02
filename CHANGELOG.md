@@ -1,5 +1,8 @@
 ## [Unreleased] - 2027-01-02
 
+### Research
+- 核实 MapLibre Native Android 11.8.0 的 OfflineManager / OfflineRegion 离线区域 API，并在路线图记录小区域优先、资源数限制、许可核验与真机压力测试要求；本轮仅完成技术核查，尚未实现下载管理器。
+
 ### Validation
 - 修复 `MapPanel` 网络模式参数传递与 `DataCatalogScreen` 可见性问题后，最新 Android CI run `53244435916` 成功编译 Debug APK 并上传 Artifact；数据目录质量检查 run `53244435870` 成功。
 
