@@ -312,6 +312,34 @@
       "estimated_size_bytes": null,
       "sha256": null,
       "checksum_status": "not_published"
+    },
+    {
+      "id": "hydrosheds_v2_americas",
+      "topic": "hydrology",
+      "name": "HydroSHEDS v2 Americas",
+      "status": "candidate",
+      "coverage": "North America, Central America and South America; first regional release announced July 2026",
+      "resolution": "1 arc-second (~30 m at equator) core hydrography; vector river network and HydroBASINS v2 Beta",
+      "value": "flow direction, flow accumulation, river network (RIV) and drainage basins (BAS Beta)",
+      "license": "Package-specific redistribution terms must be verified before mirroring or bundling; DLR portal metadata reports CC BY 4.0 but source archive terms must be checked.",
+      "url": "https://www.hydrosheds.org/news/hydrosheds-v2-for-the-americas",
+      "caveat": "First regional release only; not global coverage. Official announcement reports approximately 21 million river reaches across the Americas. Do not silently replace HydroRIVERS v1 or HydroBASINS v1c global coverage; retain version and product lineage. HydroLAKES is a separate v1 secondary product.",
+      "access": "Official release page: https://www.hydrosheds.org/news/hydrosheds-v2-for-the-americas; v2 overview: https://www.hydrosheds.org/hydrosheds-v2; DLR data portal: https://eodata.dlr.de/en/datasets/hydrosheds_v2",
+      "access_mode": "official_download",
+      "license_status": "unresolved",
+      "estimated_size_bytes": null,
+      "sha256": null,
+      "checksum_status": "not_published",
+      "verification": {
+        "announced_release_date": "2026-07-09",
+        "initial_coverage": "North, Central and South America",
+        "reported_river_reaches_approx": 21000000,
+        "reported_resolution": "1 arc-second (~30 m at equator)",
+        "river_network_available": true,
+        "hydrobasins_beta_available": true,
+        "archive_download_audit": "not_started",
+        "package_license_review": "pending"
+      }
     }
   ]
 }
