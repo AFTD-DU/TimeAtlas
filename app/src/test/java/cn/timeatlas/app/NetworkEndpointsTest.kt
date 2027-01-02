@@ -35,6 +35,15 @@ class NetworkEndpointsTest {
     }
 
     @Test
+    fun hydroLakesEuropeTemplateIsExplicitlyRegionalAndUsesPublishedVectorTiles() {
+        assertEquals(
+            "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/hydrolakes/europe/{z}/{x}/{y}.pbf",
+            NetworkEndpoints.hydroLakesEuropeTileTemplate()
+        )
+        assertEquals("HydroLAKES v1 · HydroSHEDS · CC BY 4.0", NetworkEndpoints.HYDROLAKES_ATTRIBUTION)
+    }
+
+    @Test
     fun worldPopPointValidatesCoordinatesAndYear() {
         assertEquals(
             "https://api.worldpop.org/v3/point?lon=13.4&lat=52.5&year=2025",
