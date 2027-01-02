@@ -52,6 +52,7 @@
 <string name="climate_error">Klimadaten sind vorübergehend nicht verfügbar.</string>
 <string name="layer_hydro">Globale Gewässerreferenz</string>
 <string name="layer_hydro_desc">Globale Gewässerreferenz von Esri; bei kleinen Maßstäben generalisiert, mit begrenzter Detailtiefe und Abdeckung.</string>
+<string name="layer_lakes">HydroLAKES-Seen (Europa-Vorschau)</string><string name="layer_lakes_desc">Eigenständige Seeflächen aus HydroLAKES v1; nur Europa-Pilotgebiet, Zoom 3–5. Quelle: HydroSHEDS, CC BY 4.0.</string><string name="layer_lakes_attribution">Seedaten: HydroLAKES v1 / HydroSHEDS · CC BY 4.0.</string>
 <string name="language_attribution">Sprachstandorte: Glottolog 5.4 · CC BY 4.0.</string>
 <string name="population_point_title">Bevölkerungsraster-Zellenabfrage</string>
 <string name="population_point_year">Datenjahr</string>
