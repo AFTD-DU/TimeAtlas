@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           URL="https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip"
-          curl --fail --location --retry 3 --retry-delay 5 --output HydroLAKES_polys_v10_shp.zip "$URL"
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --user-agent "Mozilla/5.0 (compatible; TimeAtlasDataAudit/1.0)" --header "Referer: https://www.hydrosheds.org/products/hydrolakes" --output HydroLAKES_polys_v10_shp.zip "$URL"
           test -s HydroLAKES_polys_v10_shp.zip
           echo "HYDROLAKES_SOURCE_URL=$URL" >> "$GITHUB_ENV"
           echo "HYDROLAKES_BYTES=$(stat -c%s HydroLAKES_polys_v10_shp.zip)" >> "$GITHUB_ENV"
