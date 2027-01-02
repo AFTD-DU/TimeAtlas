@@ -6,7 +6,8 @@
 - Added a network endpoint regression test and bumped the development build to versionCode 17 / versionName 0.9.4.
 
 ### Validation
-- Android CI and the HydroLAKES MVT workflow are triggered by this commit; build and public tile HTTP checks are pending until their runs complete.
+- HydroLAKES MVT run `53292219103` (#8) completed successfully: 20/20 tiles decoded; 82,892 decoded feature-tile instances; 0 missing Hylak_id; 0 invalid geometry types; maximum tile size 1,307,261 bytes. The publish step succeeded and the gh-pages tree contains the Europe pilot tiles plus metadata/validation reports.
+- Android CI run `53292809571` (#1012) is pending/in progress; final compilation and APK artifact are not yet confirmed. A follow-up MVT run (#9/#10) is validating the newly added public-endpoint decode check.
 - Real-device rendering, lake tap details, global partitions and spatial visual review remain pending.
 
 ## [0.9.3] - 2027-01-02\n\n### Release verification\n- Confirmed GitHub Release `v0.9.3` is published with `app-debug.apk` (61,928,506 bytes; SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`). This is a Debug-signed preview APK, not a production-signed stable build.\n- Latest main-branch Android workflow for commit `8347be9` completed successfully (run `53270221668`).
