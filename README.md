@@ -33,7 +33,7 @@
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
 | 构建 | GitHub Actions 云端编译 |
-| 数据策略 | 公共数据源优先、按需加载、有限缓存、用户自主离线下载 |
+| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；中国大陆网络兼容正在建设 |
 
 ## 产品愿景
 
@@ -54,7 +54,7 @@
 | 多语言界面 | 已接入 | 八种语言；母语审校仍需完善 |
 | 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 1975/2000/2010/2020 四期 1 km、zoom 0—4 预览已生成并发布，Android 年份选择器已接入；真机渲染待验收 |
 | 河流与流域 | 数据审计已推进 | HydroRIVERS、HydroBASINS 九区域真实数据审计；全球 Android 专题图层未完成 |
-| 湖泊 | 全量审计与修复诊断完成；空间关联试验进行中 | HydroLAKES v1 共 1,427,688 条；770 个源无效多边形的 make_valid 预览均生成有效面几何；Pour Point—HydroBASINS L12 欧洲区域关联审计正在运行；源数据未改写，尚未接入 Android |
+| 湖泊 | 全量审计与修复诊断完成；欧洲流域关联试验通过 | HydroLAKES v1 共 1,427,688 条；770 个源无效多边形的非破坏性修复诊断完成；欧洲 L1 区域掩膜内 117,604 个 pour points 全部唯一匹配 HydroBASINS L12；源数据未改写，全球九区关联与 Android 接入待完成 |
 | 历史疆域 | 部分接入 | CShapes 仅覆盖其定义的 1886—2019 近现代国家/属地体系 |
 | 远古历史与史前文化 | 规划阶段 | HYDE 许可与接入待解决；古代政权和考古文化区尚未接入 |
 | 高程与气候 | 部分接入 | 点位查询；全球 DEM 栅格专题尚未完成 |
@@ -71,7 +71,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 6. **多源与可降级**：外部服务失效时明确提示，并尽可能保留替代来源；不承诺免费服务无限流量或永久可用。
 7. **许可先行**：只有许可允许时才托管或分发派生数据；不把受限原始档案复制到 GitHub。
 
-详细设计：[零自建服务器与数据分发架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md)。
+详细设计：[零自建服务器与数据分发架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) · [中国大陆网络兼容方案](docs/CHINA_NETWORK_COMPATIBILITY.md)。
 
 ## 数据可信与边界
 
