@@ -1,5 +1,12 @@
 ## [Unreleased] - 2027-01-02
 
+### Added
+- 新增 `OfflineMapPolicy` 离线区域预检：验证经纬度边界、限制 zoom 0–8、拒绝跨日期变更线范围，并对 XYZ 瓦片数量设置 2,000 上限，防止过大的区域直接进入后续下载流程。
+- 新增 `OfflineMapPolicyTest`，覆盖基础瓦片估算、缩放级别变化、非法边界、跨日期变更线、超预算区域和 Web Mercator 高纬度裁剪。
+
+### Notes
+- 预检仅为下载前的保守筛选原型，不包含样式 JSON、glyph、sprite 等资源，也不估算真实下载体积；尚未连接 MapLibre OfflineManager，当前 APK 没有新增离线区域下载 UI 或下载能力。
+
 ### Research
 - 核实 MapLibre Native Android 11.8.0 的 OfflineManager / OfflineRegion 离线区域 API，并在路线图记录小区域优先、资源数限制、许可核验与真机压力测试要求；本轮仅完成技术核查，尚未实现下载管理器。
 
