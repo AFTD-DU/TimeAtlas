@@ -81,3 +81,24 @@
 本规范发布不代表模块 01 已完成。当前仓库已有全球 ADM0 总览、按国家加载的行政区浏览、geoBoundaries 覆盖审计，以及水文数据的独立审计工具；但全球边界的统一 ID/版本模型、跨日界线与极区回归测试、统一机器可读质量报告和端到端真机验收仍需逐项完成。
 
 后续每次只关闭本模块中的一个明确子任务；未达到对应验收门槛前，不启动下一个专题模块。
+
+
+## 8. GeoJSON 几何审计工具（首版）
+
+仓库提供只读工具 `scripts/audit_geographic_geometry.py`，用于对 GeoJSON FeatureCollection 做基础结构与几何质量检查。它不会修复、简化、重投影或覆盖源数据。
+
+### 运行
+
+```bash
+python -m pip install shapely pyproj
+python scripts/audit_geographic_geometry.py path/to/source.geojson --source-crs EPSG:4326 --output audit-report.json
+```
+
+- `--source-crs` 必须来自源数据元数据；默认 EPSG:4326 只适用于已确认的 WGS 84 经纬度 GeoJSON，不能用于猜测未知 CRS。
+- 报告记录源文件 SHA-256、审计工具版本、Shapely/pyproj 版本、要素数、几何类型/状态计数、重复 Feature ID、坐标范围、非有限坐标、地理坐标越界和日期变更线候选数。
+- 支持普通 GeoJSON 几何及嵌套 GeometryCollection；空几何、空几何对象、空几何字段、无效源几何分别统计。
+- 检测到无效源几何或不可解析几何时，CLI 以退出码 2 结束；报告仍会输出，便于 CI 或人工诊断。
+- 日期变更线候选识别是风险提示，不是几何切割/规范化算法；跨多部件几何可能需要人工复核。极区显示裁切也不由此工具自动处理。
+- 当前单元测试覆盖有效多边形、空/空值几何、重复 ID、日期变更线候选、GeometryCollection、无效多边形、审计来源元数据和非 EPSG:4326 声明。
+
+本工具只提供模块 01 的基础诊断能力。运行成功不等于数据集已达到全球边界发布标准；仍需结合数据源版本、许可、区域抽样、拓扑关系和地图端验收。
