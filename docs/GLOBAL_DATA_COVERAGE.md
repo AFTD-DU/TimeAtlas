@@ -1,6 +1,6 @@
 ## HydroLAKES MVT 工程试点（2027-01-02，已通过 CI）
 
-欧洲区域试点 WGS84 bbox [-5,42,25,60]、zoom 3—5，采用 Web Mercator XYZ 切片、逐瓦片裁剪/简化和有限属性白名单。HydroLAKES 官方 v1 档案已真实下载并构建成功：区域内源要素 28,187 条，生成 20 个 MVT 文件、82,892 个要素瓦片实例；13 个无效源多边形跳过，空几何跳过 0。所有瓦片均成功解码，缺失 Hylak_id 0、异常几何类型 0、超出属性白名单 0。工作流：[run 53260337297](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53260337297)，Artifact `18450486946`（2,519,579 bytes，SHA-256 `854a4f881c683e1164a33b7449dc5fea215f331a4ede87f2fa0cb022cfa700b0`）。源数据只读，无效源多边形跳过，不将诊断性修复预览写入瓦片。该结果不代表全球覆盖、公共托管或 Android 集成。
+欧洲区域试点 WGS84 bbox [-5,42,25,60]、zoom 3—5，采用 Web Mercator XYZ 切片、逐瓦片裁剪/简化和有限属性白名单。HydroLAKES 官方 v1 档案已真实下载并构建成功：区域内源要素 28,187 条，生成 20 个 MVT 文件、82,892 个要素瓦片实例；13 个无效源多边形跳过，空几何跳过 0。所有瓦片均成功解码，缺失 Hylak_id 0、异常几何类型 0、超出属性白名单 0。工作流：[run 53260337297](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53260337297)，Artifact `18450486946`（2,519,579 bytes，SHA-256 `854a4f881c683e1164a33b7449dc5fea215f331a4ede87f2fa0cb022cfa700b0`）。源数据只读，无效源多边形跳过，不将诊断性修复预览写入瓦片。该结果不代表全球覆盖、公共托管或 Android 集成。上一轮原始瓦片共 4,822,758 bytes，最大单瓦片 1,307,261 bytes；新版本加入逐 zoom 统计及 2,000,000-byte 单瓦片上限，待新 CI 验证。
 
 # TimeAtlas 全球数据覆盖矩阵
 
