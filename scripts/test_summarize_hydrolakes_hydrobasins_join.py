@@ -76,6 +76,19 @@ class HydroLAKESJoinSummaryTests(unittest.TestCase):
         self.assertFalse(result["global_coverage_complete"])
         self.assertTrue(result["all_expected_regions_present"])
 
+    def test_unknown_status_does_not_count_as_present_region(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "hydrolakes-eu-join-status.json").write_text(
+                json.dumps({"region": "eu", "status": "maybe_passed"}),
+                encoding="utf-8",
+            )
+            result = summarize(root, ["eu"])
+        self.assertEqual(result["regions_present"], 0)
+        self.assertFalse(result["all_expected_regions_present"])
+        self.assertFalse(result["global_coverage_complete"])
+        self.assertFalse(result["all_selected_regions_passed"])
+
     def test_unknown_region_is_rejected(self):
         with self.assertRaises(ValueError):
             summarize(".", ["xx"])
