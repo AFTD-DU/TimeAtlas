@@ -134,4 +134,5 @@
 <string name="layer_ghsl_year">GHSL 과거 인구 연도</string>
 <string name="layer_ghsl_year_desc">전체 래스터 검사를 완료하고 미리보기 타일이 게시된 연도만 선택할 수 있습니다.</string>
 <string name="network_mode_title">네트워크 연결 모드</string><string name="network_mode_note">선택 사항은 기기에 저장됩니다. 현재 버전은 실제 네트워크 경로를 전환하지 않으며 오프라인 사용을 보장하지 않습니다.</string><string name="network_mode_auto">자동</string><string name="network_mode_auto_desc">기본 정책이며 향후 가용성에 따라 데이터 소스를 선택합니다.</string><string name="network_mode_global">글로벌 직접 연결</string><string name="network_mode_global_desc">원본 데이터 제공자와 기존 글로벌 서비스를 우선합니다.</string><string name="network_mode_china">중국 본토 호환</string><string name="network_mode_china_desc">라이선스와 데이터 무결성을 확인한 국내 미러용입니다.</string><string name="network_mode_offline">오프라인 전용</string><string name="network_mode_offline_desc">다운로드한 콘텐츠만 읽도록 설계되며 오프라인 기능은 개발 중입니다.</string>
+<string name="settings_language_title">표시 언어</string>
 </resources>
