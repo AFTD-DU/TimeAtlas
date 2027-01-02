@@ -14,7 +14,7 @@
 ## 语义约束
 
 - ISO 3166-1 是国家/地区编码标准，不是主权国家名单。
-- 行政区ISO 编码对象关联只通过明确来源代码映射建立；不根据名称或模糊字符串自动匹配。
+- 行政区与 ISO 编码对象的关联只通过明确来源代码映射建立；不根据名称或模糊字符串自动匹配。
 - 原始 `boundaryID`、`boundaryISO`、`boundaryType`、`boundaryName`、`boundaryYearRepresented` 和完整源记录均保留。
 - 未映射的来源 ISO-3 代码保留并报告，不猜测、不丢弃。
 - geoBoundaries `current` 是滚动快照；正式归档必须记录快照标签与输入 SHA-256，不能把 current 冒充固定版本。
