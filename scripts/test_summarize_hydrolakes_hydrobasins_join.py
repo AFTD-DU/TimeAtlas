@@ -34,6 +34,9 @@ class HydroLAKESJoinSummaryTests(unittest.TestCase):
         self.assertFalse(result["all_regions_passed"])
         self.assertEqual(result["regions_failed_or_incomplete"]["si"], "missing_report")
         self.assertAlmostEqual(result["aggregate_match_rate"], 1.0)
+        self.assertFalse(result["global_coverage_complete"])
+        self.assertFalse(result["all_regions_passed"])
+        self.assertFalse(result["all_selected_regions_passed"])
 
     def test_quality_failure_and_download_failure_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -48,6 +51,8 @@ class HydroLAKESJoinSummaryTests(unittest.TestCase):
         self.assertEqual(result["regions_failed_or_incomplete"]["eu"], "quality_failed")
         self.assertEqual(result["regions_failed_or_incomplete"]["af"], "download_failed")
         self.assertAlmostEqual(result["aggregate_match_rate"], 0.8)
+        self.assertFalse(result["global_coverage_complete"])
+        self.assertFalse(result["all_regions_passed"])
 
     def test_region_mismatch_is_not_counted_as_success(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -60,6 +65,16 @@ class HydroLAKESJoinSummaryTests(unittest.TestCase):
             result = summarize(root, ["eu"])
         self.assertFalse(result["all_regions_passed"])
         self.assertEqual(result["regions_failed_or_incomplete"]["eu"], "region_mismatch")
+
+    def test_selected_region_pass_is_not_mislabeled_as_global_pass(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_report(root, "eu")
+            result = summarize(root, ["eu"])
+        self.assertTrue(result["all_selected_regions_passed"])
+        self.assertFalse(result["all_regions_passed"])
+        self.assertFalse(result["global_coverage_complete"])
+        self.assertTrue(result["all_expected_regions_present"])
 
     def test_unknown_region_is_rejected(self):
         with self.assertRaises(ValueError):
