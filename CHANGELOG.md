@@ -1,6 +1,7 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added JVM unit tests for the centralized endpoint registry, covering audited GHSL epochs, coordinate bounds, WorldPop year bounds and encoded place-search parameters.
 - Added `NetworkEndpoints.kt` and routed current map, raster, catalog, language, climate, population and place-search URLs through a single endpoint registry; region selection and fallback are not implemented yet.
 - Added a China-mainland network compatibility architecture document covering endpoint inventory, selectable routes, offline fallback, mirror licensing and SHA-256 verification.
 - Added roadmap items for a unified Android endpoint registry and real network validation in mainland China.
