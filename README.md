@@ -33,7 +33,7 @@
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
 | 构建 | GitHub Actions 云端编译 |
-| 数据策略 | 官方源优先、多源容错、有限缓存；设置页支持四种网络偏好。OFFLINE 已阻止部分数据查询请求，但地图样式/瓦片仍可能联网。离线地图目前只有区域预检代码，尚未实现下载；OpenFreeMap 离线条款与 SDK 11.8.0 API 已核查，下载仍受 User-Agent 与 50 MB 限制验收门槛约束 |
+| 数据策略 | 官方源优先、多源容错、有限缓存；设置页支持四种网络偏好。OFFLINE 已阻止部分数据查询请求，但地图样式/瓦片仍可能联网。离线地图目前只有区域预检代码，尚未实现下载；SDK 11.8.0 公开 FileSource API 未发现可设置请求头/User-Agent 的接口，OpenFreeMap 下载仍被合规门槛阻止 |
 
 ## 产品愿景
 

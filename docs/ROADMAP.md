@@ -4,7 +4,8 @@
 - [x] 核对当前 Liberty 底图提供方 OpenFreeMap 的离线条款：每次用户主动发起的下载最多 3,000 tiles 且最多 50 MB；MapLibre Native 内置下载可使用默认并发；必须发送可识别应用的唯一 User-Agent；保留 OpenFreeMap / OpenMapTiles / OpenStreetMap 署名。
 - [x] 保留现有更严格的 2,000 XYZ tile 预检上限；明确其不包含 style/glyph/sprite 等资源，不能代表实际下载体积。
 - [x] 将 Android 主构建改为先运行 Gradle JVM 单元测试，再构建 Debug APK；等待本次 CI 实际执行确认。
-- [ ] 核实并实现 MapLibre Native 11.8.0 的应用识别 User-Agent 设置，并通过请求日志/抓包验证。
+- [x] 审核 MapLibre Native 11.8.0 FileSource 公开 Android API：有 URL 转换回调，但未发现请求头/User-Agent 设置接口；不能用 URL 参数替代请求头。
+- [ ] 寻找可维护、可验证的合规实现路径（SDK 支持的请求头扩展、受控原生定制，或条款兼容的其他底图提供方）；在此之前不启用 OpenFreeMap 离线下载。
 - [ ] 增加单区域 50 MB 安全上限与超限暂停/停止机制；不能仅依靠 XYZ 瓦片数量估算。
 - [ ] 实现用户主动确认的小区域下载 UI、进度/错误/暂停恢复/删除；不提供后台预取或全球/国家级下载。
 - [ ] 完成 OFFLINE 模式下 style、glyph、sprite、瓦片和叠加层的全链路断网测试，再对外宣称离线可用。

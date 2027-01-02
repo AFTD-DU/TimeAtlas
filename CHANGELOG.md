@@ -3,16 +3,15 @@
 ### Research
 - Verified the offline API against the exact MapLibre Android SDK 11.8.0 source tag used by the app: OfflineManager creation/listing, OfflineRegion observer/status/state/deletion, and CJK glyph inclusion are available.
 - Reviewed OpenFreeMap's current offline terms for the Liberty basemap: each user-started download must stay within both 3,000 tiles and 50 MB, use the built-in MapLibre Native offline downloader at default concurrency (or no more than four parallel requests), and send an app-identifying unique User-Agent.
+- Audited the exact MapLibre Android SDK 11.8.0 FileSource public API: it exposes URL transformation but no public request-header/User-Agent setter was found. Offline downloads therefore remain blocked; URL parameters are not a valid substitute.
 - Added docs/OFFLINE_MAP_POLICY.md documenting the SDK/source audit, provider constraints, and implementation gates.
 
 ### Notes
-- The existing preflight remains capped at 2,000 XYZ tiles, but it does not calculate all style/glyph/sprite resources or enforce the 50 MB ceiling. App-identifying User-Agent behavior is not yet verified.
-- No OfflineManager integration, download UI, or complete offline map capability is claimed. Downloads remain blocked until provider compliance and device tests are implemented.
+- The existing preflight remains capped at 2,000 XYZ tiles, but it does not calculate all style/glyph/sprite resources or enforce the 50 MB ceiling. The pinned SDK's inspected public API does not expose a User-Agent setter.
+- No OfflineManager integration, download UI, or complete offline map capability is claimed. Downloads remain blocked until a compliant request-header path, byte-limit enforcement, and device tests are implemented.
 
 ### Validation
-- Updated the Android workflow to execute Gradle JVM unit tests (testDebugUnitTest) before assembleDebug; this is intended to make OfflineMapPolicyTest part of the main CI gate. The updated workflow has not yet run.
-- The previous Android build run 53245059775 succeeded for commit 5d09911 and uploaded a 33,023,078-byte Debug APK. It predates the new OfflineMapPolicy code and does not validate it.
-- Android workflow run 53245193836 for commit 6241664 is currently compiling the Debug APK; no artifact for the preflight code is claimed yet.
+- Updated the Android workflow to execute Gradle JVM unit tests (testDebugUnitTest) before assembleDebug; run 53245524093 passed all workflow steps for commit 1abbc4d and uploaded a 33,027,174-byte Debug APK (Artifact 18444720723; expires 2027-02-01).
 
 ## [Unreleased] - 2027-01-02
 

@@ -38,7 +38,15 @@ The current basemap style is OpenFreeMap Liberty (https://tiles.openfreemap.org/
 
 Sources: [OpenFreeMap Terms of Service](https://openfreemap.org/tos/) and [OpenFreeMap FAQ](https://openfreemap.org/).
 
-The existing 2,000-XYZ-tile preflight limit is intentionally stricter than the provider's 3,000-tile ceiling. It does not enforce the 50 MB resource-size ceiling, and the app has not yet verified how to supply an app-identifying User-Agent through the pinned SDK. Therefore the download feature must remain disabled until both requirements have a tested implementation. Do not treat the MapLibre SDK's default concurrency as proof that the User-Agent requirement is satisfied.
+The existing 2,000-XYZ-tile preflight limit is intentionally stricter than the provider's 3,000-tile ceiling. It does not enforce the 50 MB resource-size ceiling.
+
+### User-Agent API audit (2027-01-02)
+
+The pinned Android SDK's FileSource.java at the exact android-v11.8.0 tag exposes ResourceTransformCallback / setResourceTransform, whose callback transforms a resource URL. The public Java surface inspected does not expose a request-header or User-Agent setter. A repository code search for User-Agent in the Android SDK source at that tag also returned no match.
+
+This is a bounded source/API audit, not proof that no lower-level native customization is possible. However, TimeAtlas currently has no implemented and verified mechanism to send the required app-identifying HTTP header. URL query parameters are not an equivalent and must not be used as a substitute. Therefore the OpenFreeMap offline download feature remains blocked. Reconsider only after a supported SDK extension, a maintained native customization, or a provider whose terms match the SDK's verified behavior is available.
+
+Source inspected: [FileSource.java, android-v11.8.0](https://github.com/maplibre/maplibre-native/blob/android-v11.8.0/platform/android/MapLibreAndroid/src/main/java/org/maplibre/android/storage/FileSource.java).
 
 Do not use tile.openstreetmap.org as an offline-download source: the OSM Foundation tile policy prohibits prefetching/offline downloads on that service. OpenFreeMap is a distinct provider with its own explicit offline terms.
 
@@ -53,7 +61,7 @@ Do not use tile.openstreetmap.org as an offline-download source: the OSM Foundat
 
 ## Current status
 
-- Preflight policy and tests: implemented in source; CI validation for the latest commit is pending.
-- SDK 11.8.0 API audit: completed at source level.
+- Preflight policy and tests: implemented; Android CI run 53245524093 passed JVM tests and Debug APK build for commit 1abbc4d. Additional boundary regression tests are being added in the current development commit.
+- SDK 11.8.0 API audit: completed at source level; the inspected public FileSource API has URL transformation but no exposed HTTP request-header/User-Agent setter.
 - Provider terms review: completed from current published OpenFreeMap terms.
 - User-Agent implementation, byte-cap enforcement, download UI, and device verification: not implemented.

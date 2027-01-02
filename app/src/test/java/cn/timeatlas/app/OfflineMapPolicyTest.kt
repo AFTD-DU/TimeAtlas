@@ -44,6 +44,30 @@ class OfflineMapPolicyTest {
     }
 
     @Test
+    fun countsWorldTilesAcrossZoomZeroToTwo() {
+        val plan = OfflineMapPolicy.createPlan(
+            OfflineMapBounds(-180.0, -85.0, 180.0, 85.0),
+            minZoom = 0,
+            maxZoom = 2
+        )
+        // 1 tile at z0 + 4 at z1 + 16 at z2.
+        assertEquals(21L, plan.estimatedTileCount)
+    }
+
+    @Test
+    fun rejectsNonFiniteAndInvertedLatitudeBounds() {
+        assertThrows(IllegalArgumentException::class.java) {
+            OfflineMapPolicy.createPlan(OfflineMapBounds(Double.NaN, -1.0, 1.0, 1.0), 0, 2)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            OfflineMapPolicy.createPlan(OfflineMapBounds(-1.0, -1.0, Double.POSITIVE_INFINITY, 1.0), 0, 2)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            OfflineMapPolicy.createPlan(OfflineMapBounds(-1.0, 5.0, 1.0, -5.0), 0, 2)
+        }
+    }
+
+    @Test
     fun clampsPolarBoundsToWebMercatorCoverage() {
         val plan = OfflineMapPolicy.createPlan(
             OfflineMapBounds(-10.0, 86.0, 10.0, 89.0),
