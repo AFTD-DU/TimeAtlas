@@ -54,8 +54,7 @@ def inspect_archive(archive_path: str, product: str) -> dict:
             if missing:
                 result["errors"].append(f"{shp_name}: missing companion files {missing}")
                 continue
-            shp = read_shp_header(archive.read(expected[".shp"]))
-            dbf = read_dbf_header(archive.read(expected[".dbf"]))
+            # Read only fixed/descriptor headers; never load the multi-hundred-MB geometry or DBF body.\n            with archive.open(expected[".shp"]) as stream:\n                shp = read_shp_header(stream.read(100))\n            with archive.open(expected[".dbf"]) as stream:\n                dbf = read_dbf_header(stream.read(65536))
             if shp["shape_type"] not in spec["shape_types"]:
                 result["errors"].append(f"{shp_name}: expected {spec['geometry']} shape type, got {shp['shape_type']}")
             if spec["id"] not in {f.lower() for f in dbf["fields"]}:
