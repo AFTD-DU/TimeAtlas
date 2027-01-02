@@ -48,7 +48,8 @@
 
 | 专题 | 当前状态 | 说明 |
 |---|---|---|
-| 全球数据目录 | 已接入 | GitHub Raw JSON；支持缓存、刷新、来源链接；仅元数据，不是数据包下载器 |\n| 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
+| 全球数据目录 | 已接入 | GitHub Raw JSON；支持缓存、刷新、来源链接；仅元数据，不是数据包下载器 |
+| 全球地图与地点搜索 | 已接入 | MapLibre、OpenFreeMap、Nominatim；依赖网络 |
 | 全球行政区浏览 | 已接入，覆盖不均 | geoBoundaries；ADM3–ADM5 并非全球普遍可用 |
 | 多语言界面 | 已接入 | 八种语言；母语审校仍需完善 |
 | 人口查询 | 部分接入 | WorldPop 国家摘要/点位查询；GHSL 1975/2000/2010/2020 四期 1 km、zoom 0—4 预览已生成并发布，Android 年份选择器已接入；真机渲染待验收 |
@@ -105,7 +106,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 | [产品路线图](docs/ROADMAP.md) | 当前优先级、阶段与后续任务 |
 | [全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md) | 全球来源覆盖、实测范围、应用接入状态 |
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
-| [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |\n| [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
+| [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |
+| [零自建服务器架构](docs/FREE_INFRASTRUCTURE_AND_DISTRIBUTION.md) | 托管、下载、缓存、校验和成本边界 |
 | [更新日志](CHANGELOG.md) | 功能与工程变更记录 |
 
 ## 许可与再分发
