@@ -1,5 +1,15 @@
 ## [Unreleased] - 2027-01-02
 
+### Added
+- OFFLINE 模式跳过数据目录与 Glottolog 语言点数据的远程刷新，并优先读取已有缓存。
+- 网络模式策略增加单元测试，验证 OFFLINE 禁止可选数据刷新。
+
+### Notes
+- 此为分阶段离线支持；MapLibre 底图/瓦片、WorldPop、NASA POWER 与 Nominatim 尚未纳入统一网络策略。AUTO、GLOBAL、CHINA 暂未切换不同服务端点。
+- Android Debug 构建和测试等待本轮 GitHub Actions 验证；尚未发布新 APK。
+
+## [Unreleased] - 2027-01-02
+
 ### Changed
 - Glottolog 5.4 language-point data now falls back to the last locally cached GeoJSON when a refresh fails, instead of disabling the layer solely because the network is unavailable. Successful refreshes replace the cache; the fallback does not imply full offline-map support.
 
