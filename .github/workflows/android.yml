@@ -26,6 +26,7 @@ jobs:
           python-version: "3.x"
       - name: 安装行政区空间审计测试依赖
         run: python -m pip install shapely pyproj
+      # unittest discovery also covers the geoBoundaries metadata snapshot archiver tests.
       - name: 检查八种语言资源与审计脚本语法
         run: |
           python scripts/check_locales.py
