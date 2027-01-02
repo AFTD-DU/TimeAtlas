@@ -9,6 +9,7 @@ SUPPORTED_EPOCHS = (1975, 2000, 2010, 2020)
 SAMPLE_TILES = ((0, 0, 0), (1, 0, 0))
 RAW_TILE_ROOT = "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_END = bytes.fromhex("49454e44ae426082")
 USER_AGENT = "TimeAtlas-GHSL-HealthCheck/1.0"
 
 
@@ -25,14 +26,16 @@ def check_tile(url: str, timeout: int = 25) -> dict:
     with urlopen(request, timeout=timeout) as response:
         status = getattr(response, "status", response.getcode())
         content_type = response.headers.get_content_type()
-        signature = response.read(8)
+        body = response.read()
     if status != 200:
         raise RuntimeError(f"HTTP {status}: {url}")
     if content_type != "image/png":
         raise RuntimeError(f"Expected image/png, received {content_type}: {url}")
-    if signature != PNG_SIGNATURE:
+    if not body.startswith(PNG_SIGNATURE):
         raise RuntimeError(f"Invalid PNG signature: {url}")
-    return {"url": url, "status": status, "content_type": content_type, "png_signature": True}
+    if not body.endswith(PNG_END):
+        raise RuntimeError(f"PNG is truncated or missing IEND: {url}")
+    return {"url": url, "status": status, "content_type": content_type, "png_signature": True, "png_iend": True, "size_bytes": len(body)}
 
 
 def main() -> None:
