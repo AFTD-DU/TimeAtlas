@@ -644,3 +644,9 @@
 - 无效 HydroBASINS 几何仅在内存中 make_valid 后用于查询，并保留修复计数；源数据不会被改写。
 - 新增欧洲试验及可手动选择九区域全部运行的 GitHub Actions 工作流；单元测试与语法检查已通过。
 - 欧洲区域真实关联审计仍在运行，匹配率和覆盖结果待报告生成后更新。
+
+### Added
+- Added a user-adjustable opacity control for GHSL 1975/2000/2010/2020 raster preview layers in the Android layer settings. The selected opacity is applied to the active MapLibre raster layer immediately; values are clamped to 15%–100% to keep the overlay visible and prevent invalid rendering values.
+
+### Validation
+- Android Gradle unit tests and Debug APK build for this change are running through GitHub Actions; successful compilation and device-side visual behavior are not claimed until CI and device checks complete.
