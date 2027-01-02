@@ -1,5 +1,16 @@
 ## [Unreleased] - 2027-01-02
 
+### Added
+- Added a bounded HydroLAKES v1 Europe MVT prototype builder. It reads the official source archive, skips invalid source polygons without modifying them, clips/simplifies polygons into XYZ vector tiles, and keeps a strict attribute whitelist (lake ID, area, shoreline, and selected physical estimates).
+- Added seven offline regression tests for tile coordinates, Web Mercator bounds, zoom limits, property filtering, and numeric normalization.
+- Added a GitHub Actions workflow to download the official HydroLAKES archive, build a Europe pilot (bbox -5,42,25,60; zoom 3-5), decode every generated MVT, and upload a 30-day validation artifact. The workflow does not publish tiles publicly or integrate an Android layer.
+
+### Notes
+- This is a bounded engineering prototype, not a global tileset or an Android feature. Invalid source polygons are skipped; no make_valid preview is silently promoted into production geometry. HydroSHEDS redistribution terms must be rechecked before any public tile hosting.
+- MVT geometry is clipped and simplified for cartographic display only; source attributes and analytical geometry must remain traceable to the original HydroLAKES archive.
+
+## [Unreleased] - 2027-01-02
+
 ### Validation
 - Android Actions run `53259749670` (#942, commit `ed0783ad3267e72d706e8c2a34478d3ba213f756`) completed successfully: language-resource checks, Python syntax/regression checks, Debug APK compilation and artifact upload all passed. Artifact `18449919146` is 33,031,304 bytes, SHA-256 `f560f1672259e4cba0c394e917d2cfc0b775f1fd5e2d9442aef9f5122ca0a450`, expires 2027-02-01. This is a CI Debug build, not a stable release or device acceptance.
 
