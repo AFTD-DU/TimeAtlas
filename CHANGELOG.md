@@ -1,16 +1,18 @@
 ## [Unreleased] - 2027-01-02
 
-### Validation
-- HydroLAKES Europe MVT workflow `53260337297` completed successfully: 20 XYZ tiles at zoom 3–5, 28,187 source features in the pilot bbox, 82,892 encoded feature-tile instances, 13 invalid source geometries skipped, all tiles decoded and validated (0 missing Hylak_id, 0 invalid geometry types). Artifact `18450486946`, 2,519,579 bytes, SHA-256 `854a4f881c683e1164a33b7449dc5fea215f331a4ede87f2fa0cb022cfa700b0`, expires 2027-02-01. Europe pilot only; no public hosting or Android integration.
-- Android Actions run `53260440419` (commit `ef635828ab22b8ec89510361d8fbaeb50cd33228`) completed successfully and uploaded Debug APK Artifact `18450726625`, 33,031,307 bytes, SHA-256 `608cae2fabc7d8f4d0b49bbe96aa1c7ec8cbb1a4c5a50e2e03ca217ec21767a1`, expires 2027-02-01. CI Debug build only; not a stable release or device acceptance.
-
 ### Added
-- Added a bounded HydroLAKES v1 Europe MVT prototype builder, seven offline regression tests, and an Actions workflow that downloads the official archive, builds XYZ tiles, decodes every tile and uploads a 30-day artifact.
+- Added per-zoom MVT tile counts, byte totals/min/max and feature-tile instance summaries.
+- Added a configurable hard per-tile byte budget (default 2,000,000 bytes); oversized tiles fail the build with a clear instruction to split the region or adjust zoom strategy.
+- Added regression coverage for sorted per-zoom summaries; the Europe workflow now explicitly applies the 2 MB per-tile budget.
+
+### Validation
+- Previous MVT pilot run `53262172983` passed: 20 tiles, 82,892 feature-tile instances, 0 missing lake IDs and 0 invalid decoded geometry types. Raw tile bytes total 4,822,758; minimum 21,465; maximum 1,307,261. Artifact `18450533200` is 2,519,647 bytes compressed. This run predates the new 2 MB enforcement and per-zoom summary fields.
+- New budget/summary implementation is under validation in MVT run `53267851301`; do not treat the new guard as passed until that run completes.
 
 ### Notes
-- The pilot uses bbox -5,42,25,60 and zoom 3–5; 13 invalid source geometries are skipped without modifying source data. MVT geometry is clipped/simplified for display only. HydroSHEDS redistribution terms must be rechecked before public hosting. No Android integration is claimed.
+- The 2 MB limit is a conservative engineering guard, not a universal mobile-network guarantee. Global partitions and zoom-level policies still require measurement.
 
-## [Unreleased] - 2027-01-02
+# [Unreleased] - 2027-01-02
 
 ### Validation
 - Android Actions run `53259749670` (#942, commit `ed0783ad3267e72d706e8c2a34478d3ba213f756`) completed successfully: language-resource checks, Python syntax/regression checks, Debug APK compilation and artifact upload all passed. Artifact `18449919146` is 33,031,304 bytes, SHA-256 `f560f1672259e4cba0c394e917d2cfc0b775f1fd5e2d9442aef9f5122ca0a450`, expires 2027-02-01. This is a CI Debug build, not a stable release or device acceptance.
