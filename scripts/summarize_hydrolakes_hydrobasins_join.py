@@ -69,8 +69,9 @@ def summarize(directory: str | Path, expected_regions: list[str] | tuple[str, ..
     within = totals["lake_points_within_region_mask"]
     matched = totals["uniquely_matched_lake_points"]
     statuses = {item["region"]: item["status"] for item in regions}
-    all_passed = all(status == "passed" for status in statuses.values())
+    all_selected_passed = all(status == "passed" for status in statuses.values())
     all_present = all(status not in {"missing_report", "download_failed", "audit_failed", "invalid_report", "invalid_status", "region_mismatch"} for status in statuses.values())
+    is_global_scope = set(expected) == set(REGIONS)
     return {
         "dataset": "HydroLAKES v1 pour-point to HydroBASINS v1c L12",
         "expected_regions": list(expected),
@@ -79,8 +80,10 @@ def summarize(directory: str | Path, expected_regions: list[str] | tuple[str, ..
         "regions_present": sum(status not in {"missing_report", "download_failed", "audit_failed", "invalid_report", "invalid_status", "region_mismatch"} for status in statuses.values()),
         "regions_passed": sum(status == "passed" for status in statuses.values()),
         "regions_failed_or_incomplete": {key: value for key, value in statuses.items() if value != "passed"},
-        "all_regions_present": all_present,
-        "all_regions_passed": all_passed,
+        "all_expected_regions_present": all_present,
+        "global_coverage_complete": is_global_scope and all_present,
+        "all_selected_regions_passed": all_selected_passed,
+        "all_regions_passed": is_global_scope and all_present and all_selected_passed,
         "counts": totals,
         "aggregate_match_rate": matched / within if within else None,
         "sum_of_region_distinct_hybas_ids_referenced": sum(item.get("distinct_hybas_ids_referenced", 0) for item in regions),
@@ -99,7 +102,7 @@ def main() -> int:
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     Path(args.output).write_text(rendered, encoding="utf-8")
     print(rendered, end="")
-    return 0 if report["all_regions_passed"] else 1
+    return 0 if report["all_selected_regions_passed"] else 1
 
 
 if __name__ == "__main__":
