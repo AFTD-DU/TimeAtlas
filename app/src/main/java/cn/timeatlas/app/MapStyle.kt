@@ -3,6 +3,11 @@ package cn.timeatlas.app
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.sources.VectorSource
+import org.maplibre.android.style.layers.PropertyFactory.fillColor
+import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
+import org.maplibre.android.style.layers.PropertyFactory.fillOutlineColor
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.layers.SymbolLayer
@@ -21,6 +26,8 @@ private const val TIMEATLAS_HILLSHADE_SOURCE = "timeatlas-world-hillshade-source
 private const val TIMEATLAS_HILLSHADE_LAYER = "timeatlas-world-hillshade"
 private const val TIMEATLAS_HYDRO_SOURCE = "timeatlas-hydro-reference-source"
 private const val TIMEATLAS_HYDRO_LAYER = "timeatlas-hydro-reference"
+private const val TIMEATLAS_HYDROLAKES_SOURCE = "timeatlas-hydrolakes-europe-source"
+private const val TIMEATLAS_HYDROLAKES_LAYER = "timeatlas-hydrolakes-europe-fill"
 private const val TIMEATLAS_GHSL_SOURCE = "timeatlas-ghsl-2020-source"
 private const val TIMEATLAS_GHSL_LAYER = "timeatlas-ghsl-2020-layer"
 private const val TIMEATLAS_LANGUAGE_SOURCE = "timeatlas-glottolog-source"
@@ -53,7 +60,7 @@ internal fun applyLocalizedMapLabels(style: Style, languageTag: String) {
     }
 }
 
-internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean, ghslYear: Int, ghslOpacity: Float) {
+internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean, ghslYear: Int, ghslOpacity: Float, lakesEnabled: Boolean = false) {
     if (style.getSource(TIMEATLAS_HILLSHADE_SOURCE) == null) {
         runCatching {
             style.addSource(
@@ -80,6 +87,28 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         style.addLayer(RasterLayer(TIMEATLAS_HYDRO_LAYER, TIMEATLAS_HYDRO_SOURCE).withProperties(rasterOpacity(0.78f), visibility(if (hydroEnabled) "visible" else "none")))
     }
     style.getLayer(TIMEATLAS_HYDRO_LAYER)?.setProperties(visibility(if (hydroEnabled) "visible" else "none"))
+    // HydroLAKES is a bounded Europe pilot, not a global waterbody layer.
+    if (style.getSource(TIMEATLAS_HYDROLAKES_SOURCE) == null) runCatching {
+        val tiles = TileSet("2.2.0", NetworkEndpoints.hydroLakesEuropeTileTemplate()).apply {
+            minZoom = 3f
+            maxZoom = 5f
+            attribution = NetworkEndpoints.HYDROLAKES_ATTRIBUTION
+        }
+        style.addSource(VectorSource(TIMEATLAS_HYDROLAKES_SOURCE, tiles))
+    }
+    if (style.getLayer(TIMEATLAS_HYDROLAKES_LAYER) == null && style.getSource(TIMEATLAS_HYDROLAKES_SOURCE) != null) runCatching {
+        val lakes = FillLayer(TIMEATLAS_HYDROLAKES_LAYER, TIMEATLAS_HYDROLAKES_SOURCE)
+            .withSourceLayer("hydrolakes")
+            .withProperties(
+                fillColor("#4B9BA8"),
+                fillOpacity(0.58f),
+                fillOutlineColor("#1F6670"),
+                visibility(if (lakesEnabled) "visible" else "none")
+            )
+        val firstLabel = style.layers.filterIsInstance<SymbolLayer>().firstOrNull()
+        if (firstLabel != null) style.addLayerBelow(lakes, firstLabel.id) else style.addLayer(lakes)
+    }
+    style.getLayer(TIMEATLAS_HYDROLAKES_LAYER)?.setProperties(visibility(if (lakesEnabled) "visible" else "none"))
     // Only epochs with completed full-raster scans and published preview tiles are selectable.
     val supportedGhslYears = listOf(1975, 2000, 2010, 2020)
     supportedGhslYears.forEach { epoch ->
