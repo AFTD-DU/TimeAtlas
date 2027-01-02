@@ -388,33 +388,46 @@ private fun parseCsvRecord(line: String): List<String> {
 }
 private suspend fun fetchGlottologGeoJson(context: android.content.Context): String = withContext(Dispatchers.IO) {
     val cache = java.io.File(context.cacheDir, "timeatlas-glottolog-5.4.geojson")
-    if (cache.isFile && System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L) return@withContext cache.readText()
-    val connection = URL(NetworkEndpoints.GLOTTOLOG_CSV).openConnection() as HttpURLConnection
-    try {
-        connection.requestMethod = "GET"
-        connection.connectTimeout = 15000
-        connection.readTimeout = 30000
-        connection.setRequestProperty("User-Agent", "TimeAtlas-Android/0.7.1")
-        connection.setRequestProperty("Accept", "text/csv")
-        val code = connection.responseCode
-        if (code !in 200..299) throw IllegalStateException("Glottolog HTTP $code")
-        val csv = connection.inputStream.bufferedReader().use { it.readText() }
-        val features = JSONArray()
-        csv.lineSequence().drop(1).forEach { line ->
-            if (line.isBlank()) return@forEach
-            val row = parseCsvRecord(line)
-            if (row.size < 7 || row[3] != "language") return@forEach
-            val lat = row[5].toDoubleOrNull() ?: return@forEach
-            val lon = row[6].toDoubleOrNull() ?: return@forEach
-            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@forEach
-            val properties = org.json.JSONObject().put("name", row[1]).put("glottocode", row[0]).put("iso", row[2]).put("macroarea", row[4])
-            val geometry = org.json.JSONObject().put("type", "Point").put("coordinates", JSONArray().put(lon).put(lat))
-            features.put(org.json.JSONObject().put("type", "Feature").put("geometry", geometry).put("properties", properties))
+    val cacheIsFresh = cache.isFile &&
+        System.currentTimeMillis() - cache.lastModified() < 30L * 24L * 60L * 60L * 1000L
+    if (cacheIsFresh) return@withContext cache.readText()
+
+    // Refresh expired cache when possible, but retain the last known dataset if the
+    // provider is temporarily unreachable. This is a cache fallback, not a claim
+    // that the app has a complete offline map.
+    runCatching {
+        val connection = URL(NetworkEndpoints.GLOTTOLOG_CSV).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            connection.setRequestProperty("User-Agent", "TimeAtlas-Android/$APP_VERSION")
+            connection.setRequestProperty("Accept", "text/csv")
+            val code = connection.responseCode
+            if (code !in 200..299) throw IllegalStateException("Glottolog HTTP $code")
+            val csv = connection.inputStream.bufferedReader().use { it.readText() }
+            val features = JSONArray()
+            csv.lineSequence().drop(1).forEach { line ->
+                if (line.isBlank()) return@forEach
+                val row = parseCsvRecord(line)
+                if (row.size < 7 || row[3] != "language") return@forEach
+                val lat = row[5].toDoubleOrNull() ?: return@forEach
+                val lon = row[6].toDoubleOrNull() ?: return@forEach
+                if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@forEach
+                val properties = org.json.JSONObject().put("name", row[1]).put("glottocode", row[0]).put("iso", row[2]).put("macroarea", row[4])
+                val geometry = org.json.JSONObject().put("type", "Point").put("coordinates", JSONArray().put(lon).put(lat))
+                features.put(org.json.JSONObject().put("type", "Feature").put("geometry", geometry).put("properties", properties))
+            }
+            val result = org.json.JSONObject().put("type", "FeatureCollection").put("features", features).toString()
+            cache.parentFile?.mkdirs()
+            cache.writeText(result)
+            result
+        } finally {
+            connection.disconnect()
         }
-        val result = org.json.JSONObject().put("type", "FeatureCollection").put("features", features).toString()
-        runCatching { cache.writeText(result) }
-        result
-    } finally { connection.disconnect() }
+    }.getOrElse { refreshError ->
+        if (cache.isFile) cache.readText() else throw refreshError
+    }
 }
 
 private data class ClimateSummary(val temperature: Double?, val humidity: Double?, val windSpeed: Double?, val precipitation: Double?)
