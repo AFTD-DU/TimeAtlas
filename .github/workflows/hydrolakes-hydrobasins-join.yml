@@ -49,8 +49,9 @@ jobs:
         run: python -m pip install --upgrade fiona shapely numpy
       - name: 脚本语法与空间查询单元测试
         run: |
-          python -m py_compile scripts/audit_hydrolakes_hydrobasins_join.py
+          python -m py_compile scripts/audit_hydrolakes_hydrobasins_join.py scripts/summarize_hydrolakes_hydrobasins_join.py
           python -m unittest discover -s scripts -p 'test_audit_hydrolakes_hydrobasins_join.py' -v
+          python -m unittest discover -s scripts -p 'test_summarize_hydrolakes_hydrobasins_join.py' -v
       - name: 下载 HydroLAKES 官方全球湖泊数据（仅下载一次）
         shell: bash
         run: |
@@ -93,11 +94,22 @@ jobs:
             rm -f "$archive"
             echo "::endgroup::"
           done
+      - name: 汇总区域关联结果（不把部分成功误报为全球通过）
+        if: always()
+        shell: bash
+        env:
+          REGION_LIST: ${{ steps.regions.outputs.list }}
+        run: |
+          set -u
+          python scripts/summarize_hydrolakes_hydrobasins_join.py join-reports --regions $REGION_LIST --output hydrolakes-hydrobasins-global-summary.json || echo "One or more selected regions are incomplete or failed; summary records the exact status."
+
       - name: 上传 Pour Point 关联审计报告
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: TimeAtlas-HydroLAKES-HydroBASINS-pour-point-join
-          path: join-reports/
+          path: |
+            join-reports/
+            hydrolakes-hydrobasins-global-summary.json
           if-no-files-found: warn
           retention-days: 30
