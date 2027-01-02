@@ -21,6 +21,10 @@ class GeographicIdRegistryTests(unittest.TestCase):
         self.assertIsNone(result["administrative_units"][1]["country_entity_id"])
         self.assertEqual(result["quality"]["unmapped_geoBoundaries_iso3"],["ZZZ"])
         self.assertFalse(iso[0]["sovereignty_assertion"])
+    def test_iso_numeric_code_is_zero_padded(self):
+        rows = read_iso_rows(self.write_iso([{"Country or Area":"Example","Alpha-2":"EX","Alpha-3":"EXM","Numeric":"8"}]))
+        self.assertEqual(rows[0]["iso3166_1_numeric"], "008")
+
     def test_duplicate_iso_code_rejected(self):
         p=self.write_iso([{"Country or Area":"A","Alpha-2":"AA","Alpha-3":"AAA","Numeric":"1"},
                           {"Country or Area":"B","Alpha-2":"BB","Alpha-3":"AAA","Numeric":"2"}])
