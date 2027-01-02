@@ -53,7 +53,7 @@ internal fun applyLocalizedMapLabels(style: Style, languageTag: String) {
     }
 }
 
-internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean, ghslYear: Int) {
+internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, waterEnabled: Boolean, hydroEnabled: Boolean, ghslEnabled: Boolean, ghslYear: Int, ghslOpacity: Float) {
     if (style.getSource(TIMEATLAS_HILLSHADE_SOURCE) == null) {
         runCatching {
             style.addSource(
@@ -94,7 +94,7 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
             style.addSource(RasterSource(sourceId, tiles, 256))
         }
         if (style.getLayer(layerId) == null && style.getSource(sourceId) != null) runCatching {
-            val layer = RasterLayer(layerId, sourceId).withProperties(rasterOpacity(0.72f), visibility("none"))
+            val layer = RasterLayer(layerId, sourceId).withProperties(rasterOpacity(ghslOpacity.coerceIn(0.15f, 1.0f)), visibility("none"))
             val firstLabel = style.layers.filterIsInstance<SymbolLayer>().firstOrNull()
             if (firstLabel != null) style.addLayerBelow(layer, firstLabel.id) else style.addLayer(layer)
         }
