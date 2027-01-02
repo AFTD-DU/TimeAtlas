@@ -7,7 +7,8 @@
 
 ### Validation
 - HydroLAKES MVT run `53292219103` (#8) completed successfully: 20/20 tiles decoded; 82,892 decoded feature-tile instances; 0 missing Hylak_id; 0 invalid geometry types; maximum tile size 1,307,261 bytes. The publish step succeeded and the gh-pages tree contains the Europe pilot tiles plus metadata/validation reports.
-- Android CI run `53292809571` (#1012) is pending/in progress; final compilation and APK artifact are not yet confirmed. A follow-up MVT run (#9/#10) is validating the newly added public-endpoint decode check.
+- HydroLAKES MVT run `53292783707` (#10) passed the public raw URL download and second decode check; 20/20 tiles decoded, with 0 missing IDs and 0 invalid geometry types. Artifact `TimeAtlas-HydroLAKES-Europe-MVT-preview` is 2,520,069 bytes.
+- Android CI run `53292984646` (#1020) passed all locale/data/Python checks, Gradle tests, Debug APK compilation and artifact upload. Artifact 33,034,923 bytes; SHA-256 `7b739ea970864f9a4b18ec0a54b24099ee89b676292fc54334fa21479c529950`.
 - Real-device rendering, lake tap details, global partitions and spatial visual review remain pending.
 
 ## [0.9.3] - 2027-01-02\n\n### Release verification\n- Confirmed GitHub Release `v0.9.3` is published with `app-debug.apk` (61,928,506 bytes; SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`). This is a Debug-signed preview APK, not a production-signed stable build.\n- Latest main-branch Android workflow for commit `8347be9` completed successfully (run `53270221668`).
