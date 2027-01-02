@@ -26,8 +26,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
-private const val DATA_CATALOG_URL =
-    "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/main/docs/data-catalog.json"
+private val DATA_CATALOG_URL = NetworkEndpoints.DATA_CATALOG
 
 private data class CatalogEntry(
     val id: String, val name: String, val topic: String, val status: String,
