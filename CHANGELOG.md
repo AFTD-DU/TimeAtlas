@@ -1,4 +1,4 @@
-## [0.9.4] - 2027-01-02
+## [Unreleased] - 2027-01-02\n\n### Added\n- Started module 01 (Global Geographic Data Foundation) with `docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md`: defined CRS roles, axis order, antimeridian/polar handling, source/normalized/published/display data layers, geometry quality states, measurement semantics and module acceptance gates. This is a specification milestone only; it does not claim existing datasets have been normalized or the module is complete.\n\n## [0.9.4] - 2027-01-02
 
 ### Added
 - Published the validated HydroLAKES v1 Europe pilot MVT tiles to the existing gh-pages branch, preserving existing GHSL content and including CC BY 4.0 attribution/citation metadata.
