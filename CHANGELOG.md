@@ -10,6 +10,7 @@
 - No OfflineManager integration, download UI, or complete offline map capability is claimed. Downloads remain blocked until provider compliance and device tests are implemented.
 
 ### Validation
+- Updated the Android workflow to execute Gradle JVM unit tests (testDebugUnitTest) before assembleDebug; this is intended to make OfflineMapPolicyTest part of the main CI gate. The updated workflow has not yet run.
 - The previous Android build run 53245059775 succeeded for commit 5d09911 and uploaded a 33,023,078-byte Debug APK. It predates the new OfflineMapPolicy code and does not validate it.
 - Android workflow run 53245193836 for commit 6241664 is currently compiling the Debug APK; no artifact for the preflight code is claimed yet.
 

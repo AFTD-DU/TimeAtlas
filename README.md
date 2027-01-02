@@ -137,7 +137,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 技术栈：Kotlin、Jetpack Compose、MapLibre Native
 - 构建方式：GitHub Actions 云端编译
 
-## 近期工程进展（2027-01-02）\n- 离线地图继续推进：核对 MapLibre Native Android 11.8.0 对应源码，确认 OfflineManager/OfflineRegion 的创建、状态、观察器和删除 API；核对 OpenFreeMap 最新条款，单次离线区域须同时不超过 3,000 tiles、50 MB，并满足应用识别 User-Agent。当前预检仍限 2,000 XYZ tiles，但尚未落实 50 MB 限制与 User-Agent，因此未启用下载功能。详见 [离线地图策略](docs/OFFLINE_MAP_POLICY.md)。
+## 近期工程进展（2027-01-02）
+- Android 主构建现已在 APK 编译前执行 Gradle JVM 单元测试（testDebugUnitTest），避免仅编译 APK 而漏掉新加入的 Kotlin 回归测试；该 CI 工作流变更等待下一轮 Actions 验证。\n- 离线地图继续推进：核对 MapLibre Native Android 11.8.0 对应源码，确认 OfflineManager/OfflineRegion 的创建、状态、观察器和删除 API；核对 OpenFreeMap 最新条款，单次离线区域须同时不超过 3,000 tiles、50 MB，并满足应用识别 User-Agent。当前预检仍限 2,000 XYZ tiles，但尚未落实 50 MB 限制与 User-Agent，因此未启用下载功能。详见 [离线地图策略](docs/OFFLINE_MAP_POLICY.md)。
 - 最新主分支 `112c08c` 的 Android Debug APK 构建与数据目录质量检查均已通过（2027-01-02）；APK Artifact 约 31.5 MiB，属于限期保存的测试构建，不是正式 Release。
 
 - OFFLINE 网络模式开始生效：数据目录和 Glottolog 语言点图层不再发起远程刷新，优先使用已有缓存；地图底图/瓦片尚未纳入离线控制；WorldPop、NASA POWER、Nominatim 已在 OFFLINE 模式下停止远程请求，不能视为完整离线模式。AUTO/GLOBAL/CHINA 仍使用相同官方端点。
