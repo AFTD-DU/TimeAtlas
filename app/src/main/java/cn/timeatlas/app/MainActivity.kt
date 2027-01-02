@@ -204,7 +204,7 @@ private fun TimeAtlasApp() {
                                             val wait = (1100L - (System.currentTimeMillis() - lastSearch)).coerceAtLeast(0L)
                                             if (wait > 0) delay(wait)
                                             lastSearch = System.currentTimeMillis()
-                                            results = searchPlaces(query.trim(), selectedLanguage)
+                                            results = searchPlaces(query.trim(), selectedLanguage, networkMode)
                                             if (results.isEmpty()) message = context.getString(R.string.no_results)
                                         } catch (_: Exception) {
                                             message = context.getString(R.string.search_failed)
@@ -275,7 +275,7 @@ private fun TimeAtlasApp() {
                                                     populationLoading = true
                                                     populationText = ""
                                                     try {
-                                                        val cell = fetchPopulationAtPoint(place.latitude, place.longitude, populationYear)
+                                                        val cell = fetchPopulationAtPoint(place.latitude, place.longitude, populationYear, networkMode)
                                                         val people = String.format(Locale.getDefault(), "%,.2f", cell.population)
                                                         val area = String.format(Locale.getDefault(), "%.4f", cell.areaKm2)
                                                         val region = listOfNotNull(cell.country, cell.unit).distinct().joinToString(" · ").ifBlank { "WorldPop" }
@@ -314,7 +314,7 @@ private fun TimeAtlasApp() {
                                                 climateLoading = true
                                                 climateText = ""
                                                 try {
-                                                    val climate = fetchClimate(place.latitude, place.longitude)
+                                                    val climate = fetchClimate(place.latitude, place.longitude, networkMode)
                                                     val number = { value: Double? -> value?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "—" }
                                                     climateText = context.getString(R.string.climate_summary,
                                                         number(climate.temperature), number(climate.humidity),
@@ -439,7 +439,8 @@ private suspend fun fetchGlottologGeoJson(context: android.content.Context, netw
 
 private data class ClimateSummary(val temperature: Double?, val humidity: Double?, val windSpeed: Double?, val precipitation: Double?)
 
-private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSummary = withContext(Dispatchers.IO) {
+private suspend fun fetchClimate(latitude: Double, longitude: Double, networkMode: NetworkMode): ClimateSummary = withContext(Dispatchers.IO) {
+    check(networkMode.allowsRemoteDataRefresh) { "Climate lookup is unavailable in offline mode" }
     require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
     val endpoint = NetworkEndpoints.nasaPowerClimate(latitude, longitude)
     val connection = URL(endpoint).openConnection() as HttpURLConnection
@@ -468,7 +469,8 @@ private suspend fun fetchClimate(latitude: Double, longitude: Double): ClimateSu
 
 private data class PopulationCell(val population: Double, val areaKm2: Double, val year: Int, val country: String?, val unit: String?)
 
-private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, year: Int): PopulationCell = withContext(Dispatchers.IO) {
+private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, year: Int, networkMode: NetworkMode): PopulationCell = withContext(Dispatchers.IO) {
+    check(networkMode.allowsRemoteDataRefresh) { "Population lookup is unavailable in offline mode" }
     require(latitude in -60.0..84.0 && longitude in -180.0..180.0)
     require(year in 2015..2030)
     val endpoint = NetworkEndpoints.worldPopPoint(latitude, longitude, year)
@@ -489,7 +491,8 @@ private suspend fun fetchPopulationAtPoint(latitude: Double, longitude: Double, 
         PopulationCell(population, area, root.optInt("data_year", year), root.optString("country").takeIf { it.isNotBlank() && it != "null" }, root.optString("unit").takeIf { it.isNotBlank() && it != "null" })
     } finally { connection.disconnect() }
 }
-private suspend fun searchPlaces(keyword: String, languageTag: String): List<PlaceResult> = withContext(Dispatchers.IO) {
+private suspend fun searchPlaces(keyword: String, languageTag: String, networkMode: NetworkMode): List<PlaceResult> = withContext(Dispatchers.IO) {
+    check(networkMode.allowsRemoteDataRefresh) { "Place search is unavailable in offline mode" }
     val q = URLEncoder.encode(keyword, "UTF-8")
     val lang = URLEncoder.encode(languageTag, "UTF-8")
     val connection = URL(NetworkEndpoints.nominatimSearch(q, lang)).openConnection() as HttpURLConnection
