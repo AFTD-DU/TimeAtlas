@@ -139,7 +139,7 @@
       "value": "lake/reservoir geometry; surface area, shoreline length and estimated average depth, volume and residence time",
       "license": "CC BY 4.0",
       "url": "https://www.hydrosheds.org/products/hydrolakes",
-      "caveat": "Full feature-level audit completed for all 1,427,688 polygons. All Hylak_id values are present and unique; all features are Polygon; no empty or non-polygon geometries; all Lake_area and Shore_len values are finite and positive. 770 source polygons (about 0.054%) are geometrically invalid under Shapely validity rules. A non-destructive Shapely make_valid diagnostic produced valid polygon-only previews for all 770: zero non-polygon remnants, zero unavailable planar-area comparisons, and maximum relative planar-area change 1.8938177014006935e-14. Source geometries remain unchanged and geometry_quality_passed=false; derived geometry publication still requires geodesic area/topology review and visual sampling. A separate HydroLAKES Pour_long/Pour_lat to HydroBASINS L12 point-in-polygon audit tool and workflow have been added; the Europe pilot is running. Not integrated into Android.",
+      "caveat": "Full feature-level audit completed for all 1,427,688 polygons. All Hylak_id values are present and unique; all features are Polygon; no empty or non-polygon geometries; all Lake_area and Shore_len values are finite and positive. 770 source polygons (about 0.054%) are geometrically invalid under Shapely validity rules. A non-destructive Shapely make_valid diagnostic produced valid polygon-only previews for all 770: zero non-polygon remnants, zero unavailable planar-area comparisons, and maximum relative planar-area change 1.8938177014006935e-14. Source geometries remain unchanged and geometry_quality_passed=false; derived geometry publication still requires geodesic area/topology review and visual sampling. A separate HydroLAKES Pour_long/Pour_lat to HydroBASINS L12 point-in-polygon audit tool and workflow have been added. The Europe pilot passed: 117,604/117,604 points inside the regional mask matched uniquely, with zero unmatched and zero ambiguous points (Actions run 53253142777). The nine-region global association is still pending and must not be inferred from the Europe result. Not integrated into Android.",
       "access": "Official HydroLAKES v1 Shapefile polygon archive: https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip. Downloaded successfully by GitHub Actions on 2027-01-02; actual size 820,295,132 bytes. SHA-256: 9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9.",
       "access_mode": "official_download",
       "license_status": "verified_open",
@@ -191,7 +191,7 @@
         },
         "spatial_join_method": "HydroLAKES Pour_long/Pour_lat point-in-polygon against HydroBASINS v1c L12 polygons, prefiltered by HydroBASINS L1 regional mask; no ID equality is assumed",
         "spatial_join_status": "europe_pilot_passed_global_nine_regions_pending",
-        "spatial_join_workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53233635250",
+        "spatial_join_workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53253142777",
         "spatial_join_workflow_file": ".github/workflows/hydrolakes-hydrobasins-join.yml",
         "europe_pilot": {
           "region_code": "eu",
@@ -207,7 +207,9 @@
           "invalid_source_basin_geometries_repaired_for_query": 1123,
           "distinct_hybas_ids_referenced": 31787,
           "quality_passed": true,
-          "scope_note": "Europe pilot only; not a global association result. Source geometries were not modified."
+          "scope_note": "Europe pilot only; not a global association result. Source geometries were not modified.",
+          "workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53253142777",
+          "artifact_id": 18447038092
         }
       }
     },
