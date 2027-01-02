@@ -107,6 +107,7 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 | [全球数据覆盖矩阵](docs/GLOBAL_DATA_COVERAGE.md) | 全球来源覆盖、实测范围、应用接入状态 |
 | [全球地理数据基础规范](docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md) | 坐标参考、几何质量、测量语义、边界与拓扑规则 |
 | [全球地理对象统一标识规范](docs/GLOBAL_GEOGRAPHIC_ID_REGISTRY.md) | ISO 3166 与来源行政边界 ID 的分层映射规则 |
+| [geoBoundaries 元数据归档工作流](.github/workflows/geoboundaries-snapshot.yml) | 手动/每月归档全球边界元数据，并输出含 SHA-256 的 Actions Artifact（保留 90 天） |
 | [全球地理数据审计工具](docs/GLOBAL_GEOGRAPHIC_DATA_BASELINE.md#8-geojson-几何审计工具首版) | GeoJSON 质量审计命令、报告字段和限制 |
 | [数据来源与许可](docs/DATA_SOURCES.md) | 来源机构、版本、许可、字段语义 |
 | [数据目录字段规范](docs/DATA_CATALOG_SCHEMA.md) | 全球数据元数据、许可、大小和校验和字段契约 |
