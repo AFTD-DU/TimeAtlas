@@ -1,6 +1,20 @@
 ## [Unreleased] - 2027-01-02
 
 ### Added
+- Added a China-mainland network compatibility architecture document covering endpoint inventory, selectable routes, offline fallback, mirror licensing and SHA-256 verification.
+- Added roadmap items for a unified Android endpoint registry and real network validation in mainland China.
+
+### Changed
+- Updated README lake status with the completed Europe regional-mask pilot: all 117,604 lake pour points inside the HydroBASINS L1 regional mask matched exactly one L12 basin.
+- Clarified that China-mainland connectivity is planned, not yet device-verified or guaranteed.
+
+### Validation
+- HydroLAKES–HydroBASINS Europe pilot succeeded in GitHub Actions run 53233635250. The L1 mask excluded 21,506 bbox-only points outside the actual region; 117,604 in-mask points were uniquely matched, with zero unmatched and zero ambiguous points. This is a Europe pilot result, not a global result.
+- Android Debug APK build succeeded in run 53233635214. This confirms compilation only; it does not verify map rendering or China-mainland network access.
+
+## [Unreleased] - 2027-01-02
+
+### Added
 - Added HydroLAKES v1 official archive download and structural audit workflow.
 - Added full-feature audit for lake ID uniqueness, polygon validity and key numeric attributes.
 - Recorded the verified 820,295,132-byte HydroLAKES archive and SHA-256 in the data catalog.
