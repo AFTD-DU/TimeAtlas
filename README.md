@@ -33,7 +33,7 @@
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
 | 构建 | GitHub Actions 云端编译 |
-| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；中国大陆网络兼容正在建设 |
+| 数据策略 | 官方源优先、多源容错、有限缓存、用户自主离线下载；设置页已支持保存四种网络偏好，真实线路切换待开发 |
 
 ## 产品愿景
 
