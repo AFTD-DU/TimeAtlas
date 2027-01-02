@@ -49,6 +49,14 @@
 
 不承诺 GitHub、Gitee、免费 CDN 或公共 API 在中国大陆始终可访问，也不承诺免费额度无限。若未来确需更高可用性，应先评估社区托管或用户自备数据源，不预设付费服务器。
 
+## MapLibre 离线地图技术决策（2027-01-02）
+
+当前依赖 `org.maplibre.gl:android-sdk:11.8.0`。MapLibre Native Android 提供 `OfflineManager`、`OfflineRegion` 和 `OfflineTilePyramidRegionDefinition`，可管理按样式、边界范围和缩放级别定义的离线区域；离线数据进入 MapLibre 自身资源数据库。实现前必须先核对当前底图样式及其所有外部资源的使用条款、归属和离线许可。
+
+不采用“把全世界瓦片一次性下载到手机”的方案。先从用户可选择的小区域和低缩放级别开始，计算/限制瓦片资源规模，显示空间与流量提示，下载后记录区域元数据并支持删除。MapLibre 社区曾报告大范围离线下载的内存风险，因此必须通过分级真机测试后逐步扩大范围；该历史问题报告不代表当前 11.8.0 必然存在同一缺陷。
+
+参考： [MapLibre Android OfflineManager API](https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.offline/-offline-manager/index.html) · [Offline region definitions](https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.offline/index.html) · [Large-region download issue](https://github.com/maplibre/maplibre-native/issues/2515)。
+
 ## Android 实施顺序
 
 - [x] 盘点当前源码中的地图、人口、气候、目录和语言数据外部端点。
