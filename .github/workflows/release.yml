@@ -8,7 +8,7 @@ on:
       tag_name:
         description: 'Release tag'
         required: true
-        default: 'v0.9.3'
+        default: 'v0.9.4'
 
 permissions:
   contents: write
@@ -67,11 +67,11 @@ jobs:
           target_commitish: main
           generate_release_notes: true
           body: |
-            ## TimeAtlas 0.9.3 Android 预览版
+            ## TimeAtlas 0.9.4 Android 预览版
 
             - Android APK：基于该标签对应源码构建。
             - 签名：GitHub Actions Android Debug 签名，仅供体验；不保证跨构建覆盖升级。
             - 已实现：全球地图、行政区浏览、人口点位查询、气候与高程点位查询、多语言界面等（详见 README）。
-            - 本版本工程进展：HydroLAKES 欧洲 MVT 构建样本通过逐瓦片解码和 2 MB 单瓦片体积限制验证；该原型尚未接入 Android 或公开托管。
+            - 本版本工程进展：HydroLAKES 欧洲区域 MVT 预览瓦片由 GitHub Actions 发布至 gh-pages，并接入 Android 可开关图层；仅覆盖欧洲试点 bbox 和 zoom 3—5，不代表全球湖泊覆盖。
             - 尚未实现：HYDE 历史人口栅格、古代王朝/帝国疆域、史前考古文化区等历史专题图层。
           files: app/build/outputs/apk/debug/*.apk
