@@ -1,0 +1,43 @@
+name: Archive geoBoundaries metadata snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 2 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geoboundaries-metadata-snapshot
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Fetch and verify global boundary metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Archive current gbOpen metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/geoboundaries
+          SNAPSHOT_LABEL="gbOpen-current-$(date -u +%Y%m%dT%H%M%SZ)"
+          python scripts/fetch_geoboundaries_metadata.py \
+            --snapshot-label "$SNAPSHOT_LABEL" \
+            --output artifacts/geoboundaries/gbopen-all.json \
+            --manifest artifacts/geoboundaries/manifest.json
+      - name: Upload archived metadata and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: geoBoundaries-gbOpen-${{ github.run_id }}
+          path: artifacts/geoboundaries/
+          if-no-files-found: error
+          retention-days: 90
