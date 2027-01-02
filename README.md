@@ -138,6 +138,8 @@ TimeAtlas 以**个人可持续维护**为约束：不把租用服务器或建设
 - 构建方式：GitHub Actions 云端编译
 
 ## 近期工程进展（2027-01-02）
+- OFFLINE 网络模式开始生效：数据目录和 Glottolog 语言点图层不再发起远程刷新，优先使用已有缓存；地图底图/瓦片、WorldPop、NASA POWER、Nominatim 尚未纳入统一离线控制，不能视为完整离线模式。AUTO/GLOBAL/CHINA 仍使用相同官方端点。
+
 
 - Glottolog 5.4 语言点图层新增过期缓存回退：网络刷新失败时继续使用设备上最后一次成功缓存；缓存仍可能被 Android 系统清理，不代表完整离线地图。该变更等待本轮 Android CI 验证。
 
