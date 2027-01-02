@@ -117,7 +117,7 @@ def audit_join(lakes_archive: str, basins_archive: str, region: str, batch_size:
     report = {
         "dataset": "HydroLAKES v1 pour-point to HydroBASINS v1c L12",
         "region_code": region.lower(),
-        "join_method": "HydroLAKES.Pour_long/P​​our_lat point-in-polygon against HydroBASINS L12 polygons; no ID equality is assumed",
+        "join_method": "HydroLAKES.Pour_long/Pour_lat point-in-polygon against HydroBASINS L12 polygons; no ID equality is assumed",
         "source_lake_archive": Path(lakes_archive).name,
         "source_basin_archive": Path(basins_archive).name,
         "lake_features_scanned": 0,

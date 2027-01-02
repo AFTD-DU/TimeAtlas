@@ -215,3 +215,18 @@ GitHub Actions [全量 HydroLAKES 审计 run 53232398161](https://github.com/AFT
 2. 将 770 个要素列为“修复预览通过、待地理复核”的候选，而不是直接标记为可发布。
 3. 后续若生成派生数据，必须保留源版本、源 ID、修复算法/版本、修复前后面积指标及质量标志。
 4. Android 图层和公开瓦片在上述复核完成前，不得宣称已接入或完成全量几何清洗。
+
+
+## HydroLAKES Pour Point — HydroBASINS L12 空间关联工具（2027-01-02）
+
+已新增：
+- `scripts/audit_hydrolakes_hydrobasins_join.py`：读取 HydroLAKES 的 `Hylak_id`、`Pour_long`、`Pour_lat`，对 HydroBASINS v1c L12 多边形建立 Shapely STRtree 空间索引，执行点落区查询。
+- `scripts/test_audit_hydrolakes_hydrobasins_join.py`：覆盖 ID/数值清洗、GeometryCollection 面部件提取、空间命中与边界多重命中检测。
+- `.github/workflows/hydrolakes-hydrobasins-join.yml`：全球 HydroLAKES 档案只下载一次，再按 HydroBASINS 九区域逐个下载和执行；默认 push 先跑 Europe 试验，手动运行可选择单一区域或 all。
+
+审计规则：
+1. 以 HydroLAKES pour point 坐标与 HydroBASINS L12 多边形空间关系建立流域关联，不把 `Hylak_id` 与 `HYBAS_ID` 当作同一命名空间。
+2. 对无效 HydroBASINS 源几何，仅在内存中执行 `make_valid` 以供点查询，并记录修复数量；不改写或发布源几何。
+3. 使用 `covered_by` 查询，显式记录未命中和边界多重命中；边界歧义不会被静默分配给任意流域。
+4. 报告保留区域范围、扫描湖泊数、有效坐标数、匹配/未匹配/歧义数、流域 ID 覆盖和无效源流域几何数。
+5. 当前欧洲试验 GitHub Actions run：[53233169884](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53233169884)。运行尚未结束，暂不发布任何匹配率或全球关联结论。

@@ -14,7 +14,9 @@
 - [x] 官方源真实下载完成：820,295,132 bytes；SHA-256 `9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9`。
 - [x] 第一轮结构审计通过：1,427,688 条 DBF 记录、Hylak_id、Polygon 类型、WGS84 PRJ 和 SHP/SHX/DBF/PRJ 配套文件齐全。
 - [x] 完成全部 1,427,688 个湖泊的唯一 ID、几何有效性和关键数值属性质量检查：ID 全部唯一、空/非 Polygon 几何为 0、面积/岸线属性异常为 0；发现 770 个无效源多边形（约 0.054%），整体几何质量未通过。
-- [ ] 完成湖泊—HydroRIVERS—HydroBASINS 空间/流域关联检查（需以 HydroLAKES pour point 与 HydroBASINS 子流域为主，不能假设 lake ID 与河段 ID 可直接关联）。
+- [x] 新增 HydroLAKES Pour_long/Pour_lat 到 HydroBASINS v1c L12 的点落区审计脚本、空间索引与单元测试；不假设 Hylak_id 与 HYBAS_ID 可直接关联。
+- [ ] 完成欧洲区域 Pour Point—HydroBASINS L12 试验，并根据未匹配/边界歧义结果调整质量策略（GitHub Actions run 53233169884 进行中）。
+- [ ] 扩展至九个 HydroBASINS 区域，汇总全球湖泊 pour-point 流域关联覆盖；再研究 HydroRIVERS 的下游河段关联。
 - [x] 明确不直接修改源数据：新增 Shapely make_valid 非破坏性修复诊断，统计修复后几何类型、Polygon 部件数、非 Polygon 残留及平面面积变化；仅生成报告，不覆盖原始几何。
 - [x] 完成 770 个无效源多边形的全量修复预览：770/770 输出有效、均为纯 Polygon 部件，非 Polygon 残留 0，面积比较缺失 0；最大相对平面面积变化 1.8938177014006935e-14（EPSG:4326 平面度²指标，不是地理面积）。
 - [ ] 对 770 个修复候选执行测地线面积复核、空间抽样可视检查与相邻湖泊/边界拓扑检查；在此之前保留源几何，不能把修复预览标记为正式发布数据。
