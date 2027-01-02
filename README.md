@@ -296,11 +296,11 @@ TimeAtlas（时空地图）是一款持续建设中的全球地图与地理知�
 
 ## 最新自动化构建
 
-- Android APK：[`53159999303`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159999303) — 成功，Debug APK 约 32.98 MB。
-- HydroRIVERS MVT：[`53159320040`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040) — 成功，20 张真实数据瓦片全部解码，14 项官方属性完整保留。
+- Android APK：[`53292984646`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53292984646)（#1020）— 成功；Debug APK Artifact 33,034,923 bytes，SHA-256 `7b739ea970864f9a4b18ec0a54b24099ee89b676292fc54334fa21479c529950`，预计 2027-02-01 到期。该包为 CI Debug 构建，不是正式稳定签名版，也未替代真机验收。
+- HydroLAKES 欧洲 MVT：[`53292783707`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53292783707)（#10）— 成功；20/20 瓦片解码通过，82,892 个要素瓦片实例，0 缺失 Hylak_id、0 异常几何；公开 raw 瓦片地址 HTTP 获取并再次解码通过。Artifact 2,520,069 bytes。
+- HydroLAKES gh-pages 发布：[`53292219103`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53292219103)（#8）— 成功；20 张欧洲试点瓦片、metadata.json 与 validation.json 已发布，保留原有 GHSL 文件。
+- HydroRIVERS MVT：[`53159320040`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159320040) — 成功，欧洲区域 20 张真实数据瓦片全部解码，14 项官方属性完整保留。
 - HydroBASINS / HydroRIVERS 全量关联：[`53159545260`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159545260) — 成功，938,544 条河段 HYBAS_L12 全部匹配。
-- HydroBASINS 几何/拓扑审计：[`53159203162`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53159203162) — 结构与 ID / 拓扑通过；源几何存在 5,482 个无效多边形警告。
-- Android CI：[`53230271499`](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53230271499) — 成功，已覆盖 GHSL 四期年份选择器及 AdminBoundaryMap 调用修复；Debug APK Artifact 33,011,573 bytes。后续仅有文档与 Python 报告文案/测试更新，Android 真机地图渲染、触控和多屏幕尺寸验收仍待完成。
 
 ## 后续开发计划
 
