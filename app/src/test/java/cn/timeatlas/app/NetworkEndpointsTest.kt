@@ -6,6 +6,16 @@ import org.junit.Test
 
 class NetworkEndpointsTest {
     @Test
+    fun networkModePersistsStableValuesAndDefaultsSafely() {
+        assertEquals(NetworkMode.AUTO, NetworkMode.fromStoredValue(null))
+        assertEquals(NetworkMode.AUTO, NetworkMode.fromStoredValue("unknown"))
+        assertEquals(NetworkMode.GLOBAL, NetworkMode.fromStoredValue("global"))
+        assertEquals(NetworkMode.CHINA, NetworkMode.fromStoredValue("china"))
+        assertEquals(NetworkMode.OFFLINE, NetworkMode.fromStoredValue("offline"))
+        assertEquals("china", NetworkMode.CHINA.storedValue)
+    }
+
+    @Test
     fun ghslTemplatesOnlyExposeAuditedEpochs() {
         assertEquals(
             "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/1975/1km/{z}/{x}/{y}.png",
