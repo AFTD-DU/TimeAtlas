@@ -1,5 +1,14 @@
 ## [Unreleased] - 2027-01-02
 
+### Fixed
+- Fixed the administrative-boundary map style initialization call to pass the required GHSL raster opacity argument, using the same 0.72 default as the main map. This resolves the Kotlin compile error reported by Android Actions run `53255129538` (#910).
+
+### Validation
+- Fix commit: `ec0c5725fc1e5dfee6c4ca764d91670c9900c60b`.
+- A new Android Actions result for the fix has not yet been returned; APK build success is not claimed.
+
+## [Unreleased] - 2027-01-02
+
 ### Added
 - Added a full-archive HydroLAKES repair-preview neighbor-topology audit. It checks invalid source polygons against valid neighboring lake geometries, distinguishes zero-area boundary touches from positive-area overlaps, and preserves the original archive unchanged.
 - Added regression tests for polygonal extraction, positive-area overlap, and boundary-only contact; integrated the audit into the official-data GitHub Actions workflow.
