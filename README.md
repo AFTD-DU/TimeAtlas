@@ -28,7 +28,7 @@
 | 应用名称 | 时空地图（TimeAtlas） |
 | Android applicationId | `cn.timeatlas.app` |
 | 当前开发版本 | **0.9.3**（开发构建；不代表稳定发布） |
-| 最新公开预览版 | **0.9.0** |
+| 最新公开预览版 | **0.9.3** |
 | 最低系统 | Android 6.0 / API 23 |
 | 技术栈 | Kotlin · Jetpack Compose · MapLibre Native |
 | 界面语言 | 简体中文、English、Deutsch、Français、Español、日本語、한국어、Bahasa Melayu |
