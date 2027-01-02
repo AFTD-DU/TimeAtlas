@@ -1,6 +1,6 @@
 ## HydroLAKES MVT 工程试点（2027-01-02，已通过 CI）
 
-Android 接入进展（2027-01-02）：已增加独立 MapLibre VectorSource/FillLayer 与图层开关，瓦片 URL 指向 `gh-pages/hydrolakes/europe/{z}/{x}/{y}.pbf`。部署由 HydroLAKES MVT 工作流在逐瓦片验证通过后执行，保留 gh-pages 既有内容；本轮部署与 Android CI 结果待 Actions 完成后补记。当前仍为欧洲 bbox [-5,42,25,60]、zoom 3—5 的视觉预览，不支持湖泊点击详情、全球覆盖或分析用途。数据署名：HydroLAKES v1 / HydroSHEDS，CC BY 4.0。
+Android 接入进展（2027-01-02）：已增加独立 MapLibre VectorSource/FillLayer 与图层开关，瓦片 URL 指向 `gh-pages/hydrolakes/europe/{z}/{x}/{y}.pbf`。HydroLAKES MVT 工作流 run `53292219103`（#8）已成功完成逐瓦片验证并发布到 gh-pages，保留既有 GHSL 文件；20 张瓦片已在 `gh-pages/hydrolakes/europe/` 树中核实，`metadata.json` 与 `validation.json` 已读取确认。Android CI run `53292809571`（#1012）仍在排队/构建，待完成后补记。当前仍为欧洲 bbox [-5,42,25,60]、zoom 3—5 的视觉预览，不支持湖泊点击详情、全球覆盖或分析用途。数据署名：HydroLAKES v1 / HydroSHEDS，CC BY 4.0。
 
 欧洲区域试点 WGS84 bbox [-5,42,25,60]、zoom 3—5，采用 Web Mercator XYZ 切片、逐瓦片裁剪/简化和有限属性白名单。HydroLAKES 官方 v1 档案已真实下载并构建成功：区域内源要素 28,187 条，生成 20 个 MVT 文件、82,892 个要素瓦片实例；13 个无效源多边形跳过，空几何跳过 0。所有瓦片均成功解码，缺失 Hylak_id 0、异常几何类型 0、超出属性白名单 0。工作流：[run 53260337297](https://github.com/AFTD-DU/TimeAtlas/actions/runs/53260337297)，Artifact `18450486946`（2,519,579 bytes，SHA-256 `854a4f881c683e1164a33b7449dc5fea215f331a4ede87f2fa0cb022cfa700b0`）。源数据只读，无效源多边形跳过，不将诊断性修复预览写入瓦片。该结果不代表全球覆盖、公共托管或 Android 集成。上一轮原始瓦片共 4,822,758 bytes，最大单瓦片 1,307,261 bytes；新版已通过 CI：20 张瓦片全部解码；缺失 Hylak_id 0、异常几何类型 0；最大单瓦片 1,307,261 bytes，低于 2,000,000-byte 上限。按 zoom 统计为 z3 2 张/1,408,168 bytes、z4 6 张/1,604,820 bytes、z5 12 张/1,809,770 bytes（run 53267851301）。
 
@@ -16,7 +16,7 @@ Android 接入进展（2027-01-02）：已增加独立 MapLibre VectorSource/Fil
 | 流域 | HydroBASINS v1c | 九区域，全球主要陆地区域；不覆盖南极洲 | 九区域档案均下载；L12 共 1,034,083 条；结构/ID/Pfafstetter 检查 9/9 通过；L12 几何无效 6,932 条（约 0.67%） | 尚未接入独立流域矢量图层 |
 | 河流与流域（新版本候选） | HydroSHEDS v2 Americas | 北、中、南美洲首批发布；约 2,100 万河段，1 arc-second 栅格，HydroBASINS Beta | 官方发布范围与产品类型已核实；实际下载、文件校验、字段/拓扑审计及许可逐包核验未完成 | 未接入；不替代 v1 全球连续覆盖 |
 | 河流 | HydroRIVERS v1 | 全球约 850 万河段 | 九区域真实档案全部下载并通过审计：8,477,883 条记录，ID 唯一、0 无效几何/非线几何；8,321,721 条非零下游引用全部区域内解析 | 未接入 Android 全球河网 |
-| 湖泊/水库 | HydroLAKES v1 | 全球约 140 万个达到最小制图面积的水体 | 官方 820,295,132-byte Shapefile 已真实下载；1,427,688 条记录、ID 唯一、空/非 Polygon 几何 0、关键数值属性异常 0；770 个源多边形无效（约 0.054%）；770/770 非破坏性 make_valid 预览有效且为纯 Polygon，WGS84 测地线面积比较 770/770 可用；九区域 HydroBASINS L12 关联 9/9 通过，1,426,834 个区域掩膜内 pour point 全部唯一匹配；770 个候选邻接筛查正面积重叠 0；欧洲 MVT 试点生成 20 瓦片/82,892 要素实例并通过解码验证。源几何未替换，人工可视抽样待完成 | 未接入独立图层 |
+| 湖泊/水库 | HydroLAKES v1 | 全球约 140 万个达到最小制图面积的水体 | 官方 820,295,132-byte Shapefile 已真实下载；1,427,688 条记录、ID 唯一、空/非 Polygon 几何 0、关键数值属性异常 0；770 个源多边形无效（约 0.054%）；770/770 非破坏性 make_valid 预览有效且为纯 Polygon，WGS84 测地线面积比较 770/770 可用；九区域 HydroBASINS L12 关联 9/9 通过，1,426,834 个区域掩膜内 pour point 全部唯一匹配；770 个候选邻接筛查正面积重叠 0；欧洲 MVT 试点生成 20 瓦片/82,892 要素实例并通过解码验证。源几何未替换，人工可视抽样待完成 | 已接入欧洲试点 MVT 预览图层（bbox [-5,42,25,60]，zoom 3—5）；全球覆盖与点击详情未完成 |
 | 水文环境属性 | HydroATLAS v1 | 全球流域、河流、湖泊关联属性 | 产品与字段语义已核验；尚未下载并逐区验证 | 未接入 |
 | 现代/历史人口 | GHSL GHS-POP R2023A | 全球；1975—2030 五年期，分辨率/配置不同 | 48 个对象清单；1 km 样本 1975、2000、2010、2020 四期全像元扫描通过 | 四期各 178 张 zoom 0—4 低缩放预览瓦片已发布；Android 年份选择器与独立图层已编译通过，真机渲染待验收；其余时期/分辨率未接入 |
 | 现代人口 | WorldPop Global2 R2025A | 全球国家与栅格产品，2015—2030 | 国家级统计摘要和点位 API 查询 | 已集成国家摘要/点位查询；未集成全球人口热力瓦片 |
