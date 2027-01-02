@@ -1,6 +1,17 @@
 ## [Unreleased] - 2027-01-02
 
 ### Changed
+- Refresh README with the verified latest main-branch commit and Android Actions run #850; distinguish a successful Debug build from device acceptance and a stable release.
+- Update the global coverage matrix with the completed HydroLAKES full-feature audit: 1,427,688 records, 770 invalid source polygons, and 770/770 successful non-destructive repair previews; source geometry remains unchanged.
+- Record the next validation gates for HydroLAKES geodesic/topology review, nine-region lake-to-basin linkage, and GHSL HTTP/device rendering checks.
+
+### Validation
+- Verified latest commit `7c567a4` and Android Actions run `53246850259` (#850): all workflow steps succeeded; Debug APK Artifact `18444427939` is 33,027,661 bytes and expires 2027-02-01.
+- Documentation-only commits; no new Android APK or device-level behavior is claimed by this documentation update.
+
+## [Unreleased] - 2027-01-02
+
+### Changed
 - Clarified network-mode behavior in all eight UI languages: Offline blocks selected data queries but MapLibre basemap/style/tile requests may still use the network; Automatic, Global direct and Mainland China preferences currently use the same official endpoints.
 
 ### Research
