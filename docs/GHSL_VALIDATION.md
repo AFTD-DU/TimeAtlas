@@ -59,15 +59,15 @@ python scripts/validate_ghsl_geotiff.py --epoch 2010 --file ghsl-2010.tif --scan
 - [x] 2027-01-01 GitHub Actions run `53164551813` 成功完成四期样本下载、SHA-256、GeoTIFF 元数据检查及全像元扫描；Artifact `18411294915`（`TimeAtlas-GHSL-inventory-sample-and-tiles`，5,363,475 bytes）包含四份独立报告。1975、2000、2010、2020 每期均扫描 649,476,000 个像元（2,556 个原生块窗口），NoData 511,394,884、有效非负像元 138,081,116、负值 0、非有限值 0，四份报告的 `pixel_scan_passed` 均为 true。四期 SHA-256 分别为 `279846a1c203983ff6f8b3d06aedc570d67b3abf59c81b080f774b1ddc0b7529`（1975）、`61ad51f8b438b1e7fb4323d8f785c6a02231d561ed6e4ffd05e3268087cf0a5a`（2000）、`af1f68e4be0b53f77c518d1b1fe2e9163d48090b51d6b2656c8b4b7e4320a9a3`（2010）、`e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216`（2020）。该结果仅覆盖 1 km / EPSG:54009 的四个时期样本，不代表其余 8 期或其他三种配置已完成验证；瓦片仍仅由 2020 样本生成。
 
 
-## XYZ PNG 瓦片预览与 Android 接入（开发中）
+## XYZ PNG 多时期瓦片预览与 Android 接入（2027-01-02）
 
-新增 `scripts/build_ghsl_xyz_tiles.py`，将已验证的官方 2020 年 1 km / EPSG:54009 GeoTIFF 生成 EPSG:3857、256×256 PNG、XYZ 目录结构的低缩放级别预览瓦片。默认 zoom 0—4，共 341 个理论瓦片；无有效人口像元的瓦片不写出。脚本同时生成 JSON 报告，记录源数据语义、缩放范围、瓦片数量、重采样方式、颜色分级和限制。
+新增 scripts/build_ghsl_xyz_tiles.py，将已完成全像元扫描的 1975、2000、2010、2020 年官方 1 km / EPSG:54009 GeoTIFF 样本分别生成 EPSG:3857、256×256 PNG、XYZ 目录结构的低缩放级别预览瓦片。每期 zoom 0—4 共 341 个理论瓦片；无有效人口像元的瓦片不写出。脚本按 epoch 写入时期语义，并拒绝未列入已审计样本清单的年份。
 
 运行示例：
 
 ```bash
 python -m pip install rasterio numpy pillow
-python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4
+python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz-preview --report ghsl-tile-build.json --min-zoom 0 --max-zoom 4 --epoch 2020
 ```
 
 实现约束：
@@ -75,7 +75,7 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 - 使用平均重采样生成低缩放级别视觉预览；每个输出像元表示源 1 km 人口计数的视觉平均值，不是该瓦片像元覆盖范围内的总人口，也不是人口密度。
 - 源零值与 NoData 在 PNG 中均透明；因此透明像元不能反推为“人口为零”，必须结合源栅格/NoData 语义。
 - 颜色映射采用源 1 km 像元人口计数的对数分级，仅为视觉编码，不改变源数据值。
-- 独立 GHSL Actions 工作流会在下载并验证真实样本后构建 zoom 0—4 瓦片并上传 ZIP Artifact；Android 主 CI 只运行纯离线测试，不安装 GIS/图像依赖。
+- 独立 GHSL Actions 工作流会下载并验证 1975、2000、2010、2020 四个真实样本后构建 zoom 0—4 瓦片并发布至 gh-pages；Android 主 CI 只运行纯离线测试，不安装 GIS/图像依赖。
 - GHSL 工作流已成功将生成的 XYZ 瓦片发布到仓库 `gh-pages` 分支（run `53155112126`，发布步骤成功且分支已创建）。Android MapLibre 代码已加入 2020/1 km 图层开关。首次 Android 构建 run `53155112200` 发现两处调用缺少 `ghslEnabled` 参数及 `TileSet.bounds` 属性不可写，已由提交 `f6b3b51` 修复；修复后的 Android CI、实际 HTTP 瓦片响应和实机渲染仍待验证。不得把预览瓦片当作分析级数据。
 
 真实构建结果（2027-01-01）：GHSL Actions run `53153723262` 成功；341 个理论瓦片中写出 178 张 PNG，按缩放级别分别为 z0=1、z1=4、z2=12、z3=37、z4=124；163 张无有效正人口像元的瓦片跳过。瓦片 ZIP 为 5,379,161 bytes；构建报告随 Artifact `TimeAtlas-GHSL-inventory-sample-and-tiles`（ID `18407650884`）上传。
@@ -87,3 +87,14 @@ python scripts/build_ghsl_xyz_tiles.py --input ghsl-sample.tif --output ghsl-xyz
 - MapLibre RasterSource 使用 XYZ 模板地址，TileSet 限制 minzoom=0、maxzoom=4，并保留 GHSL 署名；不设置 Android SDK 中不可写的 bounds 属性。
 - 图层开关已加入图层页，八种语言资源均补充了名称、语义说明和数据归属。
 - 当前瓦片只来自 2020 年 1 km 样本；无年份切换、点击像元值查询和全时期覆盖。部署和构建结果仍以 Actions 与运行时检查为准。
+
+
+### 四时期瓦片构建与发布实测（2027-01-02）
+
+- GitHub Actions run 53174996501 成功：四个 1 km / EPSG:54009 样本均完成全像元扫描、瓦片构建和 gh-pages 发布。
+- Artifact 18416116471（21,179,390 bytes，SHA-256 d33a6f82a9f4ec1947d6ed0e5747caf68417c22b98fecc5153c5cd83e4b820ae）包含四期 GeoTIFF 验证报告、四期瓦片构建报告和 ghsl-multiyear-xyz-preview.zip（21,267,807 bytes）。
+- 每期均扫描 649,476,000 像元、2,556 个原生块窗口；NoData 511,394,884、有效非负像元 138,081,116、负值 0、非有限值 0，pixel_scan_passed=true。
+- 四期 SHA-256：1975 279846a1c203983ff6f8b3d06aedc570d67b3abf59c81b080f774b1ddc0b7529；2000 61ad51f8b438b1e7fb4323d8f785c6a02231d561ed6e4ffd05e3268087cf0a5a；2010 af1f68e4be0b53f77c518d1b1fe2e9163d48090b51d6b2656c8b4b7e4320a9a3；2020 e3c70d11f9d2bcf73656af0f2c7cfd5bdea1c8500a27589f97f7fbdc541b6216。
+- 四期各写出 178 张有效 PNG，另有 163 张透明空瓦片被跳过；gh-pages 分支树确认四个时期各有 178 个 .png，每期理论瓦片数 341。
+- Android MapLibre 已增加四期独立图层和年份选择器。首次 CI 发现 AdminBoundaryMap.kt 未传 ghslYear，已在提交 be60457 修复；新的 Android CI 尚在运行。
+- 尚未完成：公网 HTTP 响应探测、真机 MapLibre 渲染/触控/性能验收。当前运行环境不能直接从容器访问公网，不能将分支文件存在等同于设备加载成功。
