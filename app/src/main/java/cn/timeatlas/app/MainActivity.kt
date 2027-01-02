@@ -220,7 +220,7 @@ private fun TimeAtlasApp() {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
-                            MapPanel(languageTag = selectedLanguage, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, languageEnabled = languageEnabled) { ready ->
+                            MapPanel(languageTag = selectedLanguage, networkMode = networkMode, terrainEnabled = terrainEnabled, waterEnabled = waterEnabled, hydroEnabled = hydroEnabled, ghslEnabled = ghslEnabled, ghslYear = ghslYear, languageEnabled = languageEnabled) { ready ->
                                 map = ready
                                 selected?.let { ready.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 6.0)) }
                             }
@@ -552,6 +552,7 @@ private fun Header() {
 @Composable
 private fun MapPanel(
     languageTag: String,
+    networkMode: NetworkMode,
     terrainEnabled: Boolean,
     waterEnabled: Boolean,
     hydroEnabled: Boolean,
