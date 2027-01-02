@@ -33,6 +33,8 @@ jobs:
           echo "HYDROLAKES_SOURCE_URL=$URL" >> "$GITHUB_ENV"
           echo "HYDROLAKES_BYTES=$(stat -c%s HydroLAKES_polys_v10_shp.zip)" >> "$GITHUB_ENV"
           echo "HYDROLAKES_SHA256=$(sha256sum HydroLAKES_polys_v10_shp.zip | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: 安装全量矢量审计依赖
+        run: python -m pip install --disable-pip-version-check fiona shapely
       - name: 审计 Shapefile 结构、要素数量、ID 字段和坐标系
         shell: bash
         run: |
@@ -52,11 +54,28 @@ jobs:
           if not report.get("valid"):
               raise SystemExit("HydroLAKES archive structural audit failed")
           PY
+      - name: 全量检查湖泊 ID、几何有效性和关键属性
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/validate_hydrolakes_features.py HydroLAKES_polys_v10_shp.zip --output hydrolakes-feature-audit.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("hydrolakes-feature-audit.json")
+          report = json.loads(path.read_text(encoding="utf-8"))
+          report["source_url"] = os.environ["HYDROLAKES_SOURCE_URL"]
+          report["downloaded_bytes"] = int(os.environ["HYDROLAKES_BYTES"])
+          report["sha256"] = os.environ["HYDROLAKES_SHA256"]
+          report["license"] = "CC BY 4.0"
+          report["official_product_page"] = "https://www.hydrosheds.org/products/hydrolakes"
+          path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
       - name: 上传档案审计报告
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: TimeAtlas-HydroLAKES-archive-audit
-          path: hydrolakes-archive-audit.json
+          path: hydrolakes-*-audit.json
           if-no-files-found: warn
           retention-days: 30
