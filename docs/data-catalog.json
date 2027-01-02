@@ -189,10 +189,26 @@
           "area_metric": "planar area in source coordinate units (EPSG:4326 degrees squared), not geodesic area",
           "result": "diagnostic_passed; derived geometry not yet approved for publication"
         },
-        "spatial_join_method": "HydroLAKES Pour_long/Pour_lat point-in-polygon against HydroBASINS v1c level-12 polygons; no ID equality is assumed",
-        "spatial_join_status": "europe_pilot_in_progress",
-        "spatial_join_workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53233169884",
-        "spatial_join_workflow_file": ".github/workflows/hydrolakes-hydrobasins-join.yml"
+        "spatial_join_method": "HydroLAKES Pour_long/Pour_lat point-in-polygon against HydroBASINS v1c L12 polygons, prefiltered by HydroBASINS L1 regional mask; no ID equality is assumed",
+        "spatial_join_status": "europe_pilot_passed_global_nine_regions_pending",
+        "spatial_join_workflow_run": "https://github.com/AFTD-DU/TimeAtlas/actions/runs/53233635250",
+        "spatial_join_workflow_file": ".github/workflows/hydrolakes-hydrobasins-join.yml",
+        "europe_pilot": {
+          "region_code": "eu",
+          "lake_features_scanned": 1427688,
+          "lake_points_in_region_bbox": 139110,
+          "lake_points_within_region_mask": 117604,
+          "lake_points_outside_region_mask": 21506,
+          "uniquely_matched_lake_points": 117604,
+          "unmatched_lake_points": 0,
+          "ambiguous_lake_points": 0,
+          "match_rate_within_region_mask": 1,
+          "basin_features": 137658,
+          "invalid_source_basin_geometries_repaired_for_query": 1123,
+          "distinct_hybas_ids_referenced": 31787,
+          "quality_passed": true,
+          "scope_note": "Europe pilot only; not a global association result. Source geometries were not modified."
+        }
       }
     },
     {
