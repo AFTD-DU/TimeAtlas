@@ -1,4 +1,4 @@
-## [0.9.3] - 2027-01-02
+## [0.9.3] - 2027-01-02\n\n### Release verification\n- Confirmed GitHub Release `v0.9.3` is published with `app-debug.apk` (61,928,506 bytes; SHA-256 `a149fab040b892796841aefc8e5696091d13b389e06e39ead035d98b5ea63927`). This is a Debug-signed preview APK, not a production-signed stable build.\n- Latest main-branch Android workflow for commit `8347be9` completed successfully (run `53270221668`).
 
 ### Added
 - Added per-zoom MVT tile statistics and a configurable 2,000,000-byte per-tile build guard for the HydroLAKES Europe vector-tile prototype.
