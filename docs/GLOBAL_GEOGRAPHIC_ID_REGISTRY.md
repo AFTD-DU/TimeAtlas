@@ -39,7 +39,7 @@ ISO CSV 至少需包含名称、Alpha-2、Alpha-3、Numeric 字段（支持常�
 ## 验证
 
 ```bash
-python -m unittest scripts.test_build_geographic_id_registry -v
+python -m unittest scripts.test_build_geographic_id_registry scripts.test_fetch_geoboundaries_metadata -v
 python -m json.tool schemas/geographic-id-registry.schema.json >/dev/null
 ```
 
@@ -52,7 +52,7 @@ python -m json.tool schemas/geographic-id-registry.schema.json >/dev/null
 - [x] 输入快照 SHA-256 与版本追溯
 - [x] 单元测试覆盖重复 ID、缺失 ID、未映射代码和禁止名称匹配
 - [ ] 归档并核验正式 ISO 3166-1 CSV 快照
-- [ ] 归档并核验 geoBoundaries gbOpen 元数据快照
+- [x] 新增 geoBoundaries gbOpen 元数据快照归档工具与来源 manifest\n- [ ] 实际抓取并归档 geoBoundaries gbOpen 元数据快照
 - [ ] 生成完整机器可读注册表并按 schema 校验
 - [ ] 与应用现有国家目录和行政区缓存进行无损映射
 - [ ] 跨来源/特殊地区人工抽样验收
