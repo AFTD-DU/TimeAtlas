@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TimeAtlas Geographic ID Registry",
+  "type": "object",
+  "required": ["registry_schema_version", "generator", "identity_policy", "sources", "iso3166_entities", "administrative_units", "quality"],
+  "properties": {
+    "registry_schema_version": {"const": "1.0.0"},
+    "generator": {"type": "object", "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}, "additionalProperties": false},
+    "identity_policy": {"type": "object", "required": ["iso3166_entity_id", "admin_unit_id", "name_matching", "sovereignty_inference", "unmapped_source_codes"], "properties": {"iso3166_entity_id": {"const": "iso3166-1:<ALPHA-3>"}, "admin_unit_id": {"const": "geoboundaries:<boundaryID>"}, "name_matching": {"const": "disabled"}, "sovereignty_inference": {"const": "disabled"}, "unmapped_source_codes": {"const": "retained without guessed parent links"}}, "additionalProperties": false},
+    "sources": {"type": "object", "required": ["iso3166_1", "geoboundaries"], "properties": {"iso3166_1": {"$ref": "#/$defs/source"}, "geoboundaries": {"allOf": [{"$ref": "#/$defs/source"}, {"type": "object", "required": ["product", "snapshot"], "properties": {"product": {"const": "gbOpen"}, "snapshot": {"type": "string"}}}]}}},
+    "iso3166_entities": {"type": "array", "items": {"$ref": "#/$defs/isoEntity"}},
+    "administrative_units": {"type": "array", "items": {"$ref": "#/$defs/adminUnit"}},
+    "quality": {"type": "object", "required": ["iso_entity_count", "administrative_unit_count", "unmapped_geoBoundaries_iso3", "duplicate_boundary_id_count", "name_based_matches_performed", "sovereignty_claims_inferred"], "properties": {"iso_entity_count": {"type": "integer", "minimum": 0}, "administrative_unit_count": {"type": "integer", "minimum": 0}, "unmapped_geoBoundaries_iso3": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{3}$"}, "uniqueItems": true}, "duplicate_boundary_id_count": {"const": 0}, "name_based_matches_performed": {"const": 0}, "sovereignty_claims_inferred": {"const": 0}}}
+  },
+  "$defs": {
+    "source": {"type": "object", "required": ["sha256"], "properties": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "standard": {"type": "string"}, "product": {"type": "string"}, "snapshot": {"type": "string"}}},
+    "isoEntity": {"type": "object", "required": ["entity_id", "entity_kind", "name", "iso3166_1_alpha3", "sovereignty_assertion", "source"], "properties": {"entity_id": {"type": "string", "pattern": "^iso3166-1:[A-Z]{3}$"}, "entity_kind": {"const": "iso3166_area"}, "name": {"type": "string", "minLength": 1}, "iso3166_1_alpha2": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"}, "iso3166_1_alpha3": {"type": "string", "pattern": "^[A-Z]{3}$"}, "iso3166_1_numeric": {"type": ["string", "null"], "pattern": "^\\d{3}$"}, "sovereignty_assertion": {"const": false}, "source": {"const": "ISO 3166-1"}}, "additionalProperties": false},
+    "adminUnit": {"type": "object", "required": ["admin_unit_id", "source_id", "source", "source_snapshot", "country_entity_id", "source_country_code", "admin_level_source", "name_source", "boundary_year_represented", "source_url", "source_record"], "properties": {"admin_unit_id": {"type": "string", "pattern": "^geoboundaries:.+$"}, "source_id": {"type": "string", "minLength": 1}, "source": {"const": "geoBoundaries"}, "source_snapshot": {"type": "string"}, "country_entity_id": {"type": ["string", "null"]}, "source_country_code": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$"}, "admin_level_source": {"type": ["string", "null"]}, "name_source": {"type": ["string", "null"]}, "boundary_year_represented": {}, "source_url": {"type": ["string", "null"]}, "source_record": {"type": "object"}}, "additionalProperties": false}
+  }
+}
