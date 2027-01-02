@@ -33,10 +33,10 @@
 ## 许可状态
 
 当前证据存在冲突：
-- Utrecht University 的官方 HYDE 3.3 模型 README 声明 CC BY 3.0。
-- Our World in Data 的 HYDE 快照元数据标注 CC BY 4.0。
-- 一个第三方数据目录将 DOI 权利字段报告为 CC BY-NC-SA 4.0。
-- DOI 落地页自动访问受到防护，尚未能独立确认其权利字段和实际下载包内许可文件。
+- Utrecht University 官方 HYDE 3.3 模型 README 明确写明全部 HYDE 数据适用 CC BY 3.0：`https://github.com/UtrechtUniversity/Hyde-Platform/blob/master/backend/README-HYDE-MODEL-v3.3.txt`。
+- Our World in Data 的 HYDE 快照 DVC 元数据将 DOI 记录为 CC BY 4.0：`https://github.com/owid/etl/blob/master/snapshots/hyde/2024-01-02/all_indicators.zip.dvc`。这是下游数据快照元数据，不足以单独推翻原始发布说明。
+- 一个第三方项目对 DOI rights 字段的转录称为 CC BY-NC-SA 4.0；该信息属于二手转录，尚未能直接复核 DOI 原始元数据。
+- DOI 落地页自动访问受到防护，尚未能独立确认其 rights 字段和实际下载包内许可文件。
 
 因此当前许可标记为 **未解决**。在人工核验 DOI 页面、下载包许可文件及署名要求前，不在 APK 中捆绑、不托管镜像、不再分发原始栅格。仅做格式研究与本地元数据验证。
 
