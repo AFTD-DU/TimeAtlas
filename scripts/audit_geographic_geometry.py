@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit GeoJSON coordinates, feature IDs and geometry quality without modifying input."""
 import argparse
+import hashlib
 import json
 import math
 from collections import Counter
@@ -29,8 +30,10 @@ def iter_geometry_positions(geometry):
         yield from iter_positions(geometry.get("coordinates", []))
 
 
-def audit_geojson(payload, source_crs="EPSG:4326"):
+def audit_geojson(payload, source_crs="EPSG:4326", source_sha256=None):
     try:
+        import pyproj
+        import shapely
         from pyproj import CRS
         from shapely.geometry import shape
     except ImportError as exc:
@@ -113,7 +116,10 @@ def audit_geojson(payload, source_crs="EPSG:4326"):
         warnings.append("Some features span more than 180 degrees in longitude; inspect antimeridian handling before deriving bounding boxes.")
 
     return {
-        "audit_version": 1,
+        "audit_tool": "TimeAtlas Geographic Geometry Audit",
+        "audit_tool_version": "1.1.0",
+        "dependency_versions": {"shapely": shapely.__version__, "pyproj": pyproj.__version__},
+        "source_sha256": source_sha256,
         "source_crs": crs.to_string(),
         "geojson_rfc7946_crs": is_wgs84,
         "feature_count": len(features),
@@ -138,8 +144,10 @@ def main():
     parser.add_argument("--source-crs", default="EPSG:4326", help="Declared source CRS (default: EPSG:4326)")
     parser.add_argument("--output", type=Path, help="Optional JSON report path")
     args = parser.parse_args()
-    payload = json.loads(args.input.read_text(encoding="utf-8"))
-    report = audit_geojson(payload, args.source_crs)
+    source_bytes = args.input.read_bytes()
+    payload = json.loads(source_bytes.decode("utf-8"))
+    source_sha256 = hashlib.sha256(source_bytes).hexdigest()
+    report = audit_geojson(payload, args.source_crs, source_sha256)
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
