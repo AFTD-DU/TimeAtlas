@@ -59,7 +59,7 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
             style.addSource(
                 RasterSource(
                     TIMEATLAS_HILLSHADE_SOURCE,
-                    "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+                    NetworkEndpoints.WORLD_HILLSHADE_TILE,
                     256
                 )
             )
@@ -76,7 +76,7 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         if (id.contains("water") || id.contains("waterway")) runCatching { layer.setProperties(visibility(if (waterEnabled) "visible" else "none")) }
     }
     if (style.getSource(TIMEATLAS_HYDRO_SOURCE) == null) runCatching {
-        style.addSource(RasterSource(TIMEATLAS_HYDRO_SOURCE, "https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Esri_Hydro_Reference_Overlay/MapServer/tile/{z}/{y}/{x}", 256))
+        style.addSource(RasterSource(TIMEATLAS_HYDRO_SOURCE, NetworkEndpoints.HYDRO_REFERENCE_TILE, 256))
         style.addLayer(RasterLayer(TIMEATLAS_HYDRO_LAYER, TIMEATLAS_HYDRO_SOURCE).withProperties(rasterOpacity(0.78f), visibility(if (hydroEnabled) "visible" else "none")))
     }
     style.getLayer(TIMEATLAS_HYDRO_LAYER)?.setProperties(visibility(if (hydroEnabled) "visible" else "none"))
@@ -86,7 +86,7 @@ internal fun applyMapLayerVisibility(style: Style, terrainEnabled: Boolean, wate
         val sourceId = "${TIMEATLAS_GHSL_SOURCE}-$epoch"
         val layerId = "${TIMEATLAS_GHSL_LAYER}-$epoch"
         if (style.getSource(sourceId) == null) runCatching {
-            val tiles = TileSet("2.2.0", "https://raw.githubusercontent.com/AFTD-DU/TimeAtlas/gh-pages/ghsl/$epoch/1km/{z}/{x}/{y}.png").apply {
+            val tiles = TileSet("2.2.0", "${NetworkEndpoints.ghslTileTemplate(epoch)}").apply {
                 minZoom = 0f
                 maxZoom = 4f
                 attribution = "JRC GHSL GHS-POP R2023A $epoch · CC BY 4.0"
