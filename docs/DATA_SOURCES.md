@@ -68,6 +68,19 @@ TimeAtlas 由个人维护，不依赖自建数据中心或付费专属服务器�
 | 民族与语言 | 学术研究、官方统计与公开数据集 | 避免将复杂身份与分布简化成无争议边界 |
 | 历史疆域 | 学术历史地图集、公开历史 GIS 数据 | 标注时代、史料依据、边界不确定性与研究者解释 |
 
+### HydroLAKES v1 实际下载与结构审计记录（2027-01-02）
+
+- 官方产品页：https://www.hydrosheds.org/products/hydrolakes
+- 实际下载 URL：https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip
+- GitHub Actions 下载审计：成功，run 53231158069；Artifact 18437393357。
+- 实际压缩包大小：820,295,132 bytes。
+- SHA-256：`9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9`。
+- Shapefile 记录数：1,427,688；必需 ID 字段 `Hylak_id` 存在；Polygon shape type 5；WGS84 PRJ 标记存在；SHP/SHX/DBF/PRJ 四个配套文件齐全。
+- 数据范围：经度约 -180 至 +180；纬度约 -55.865 至 +83.576。
+- 第一轮检查是 ZIP/文件结构/DBF 记录数/字段/坐标系审计，不等同于 1,427,688 个多边形的几何有效性检查。
+- 第二轮全要素审计已加入 GitHub Actions：唯一 ID、空/无效/非 Polygon 几何、Lake_area 与 Shore_len 数值质量；完成后再决定是否生成可发布的瓦片或接入 Android。
+- 许可：官方产品页标注 CC BY 4.0；分发时保留 HydroSHEDS 数据署名与引用。
+
 ### HydroLAKES 全球湖泊数据库（官方档案已下载，结构审计通过）
 
 - 产品：HydroLAKES v1，官方产品页：https://www.hydrosheds.org/products/hydrolakes
