@@ -97,6 +97,10 @@ private fun TimeAtlasApp() {
     var languageEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val networkPreferences = remember { context.getSharedPreferences("timeatlas_network", 0) }
+    var networkMode by remember {
+        mutableStateOf(NetworkMode.fromStoredValue(networkPreferences.getString("mode", null)))
+    }
     val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         .ifBlank { Locale.getDefault().toLanguageTag() }
     val useNavigationRail = LocalConfiguration.current.screenWidthDp >= 600
@@ -346,9 +350,17 @@ private fun TimeAtlasApp() {
                     "timeline" -> HistoricalTimelinePage()
                     "admin" -> GlobalAdminExplorer(languageTag = selectedLanguage, onClose = { page = "map" })
                     "encyclopedia" -> EncyclopediaPage(selectedLanguage)
-                    else -> SettingsPage(selectedLanguage) { tag ->
-                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                    }
+                    else -> SettingsPage(
+                        selectedLanguage = selectedLanguage,
+                        networkMode = networkMode,
+                        onNetworkModeChanged = { mode ->
+                            networkMode = mode
+                            networkPreferences.edit().putString("mode", mode.storedValue).apply()
+                        },
+                        onSelect = { tag ->
+                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                        }
+                    )
                 }
                 }
             }
@@ -748,11 +760,51 @@ private fun EncyclopediaPage(languageTag: String) {
 }
 
 @Composable
-private fun SettingsPage(selectedLanguage: String, onSelect: (String) -> Unit) {
+private fun SettingsPage(
+    selectedLanguage: String,
+    networkMode: NetworkMode,
+    onNetworkModeChanged: (NetworkMode) -> Unit,
+    onSelect: (String) -> Unit
+) {
     Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.settings_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text(stringResource(R.string.settings_language_note), color = Color.Gray, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.network_mode_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(stringResource(R.string.network_mode_note), color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        NetworkMode.values().forEach { mode ->
+            val (titleRes, descriptionRes) = when (mode) {
+                NetworkMode.AUTO -> R.string.network_mode_auto to R.string.network_mode_auto_desc
+                NetworkMode.GLOBAL -> R.string.network_mode_global to R.string.network_mode_global_desc
+                NetworkMode.CHINA -> R.string.network_mode_china to R.string.network_mode_china_desc
+                NetworkMode.OFFLINE -> R.string.network_mode_offline to R.string.network_mode_offline_desc
+            }
+            Card(
+                Modifier.fillMaxWidth().padding(bottom = 7.dp).clickable { onNetworkModeChanged(mode) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (networkMode == mode) Color(0xFFE1ECE8) else Color.White
+                )
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = networkMode == mode,
+                        onClick = { onNetworkModeChanged(mode) },
+                        colors = RadioButtonDefaults.colors(selectedColor = Sea)
+                    )
+                    Column(Modifier.weight(1f).padding(start = 7.dp)) {
+                        Text(stringResource(titleRes), color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(descriptionRes), color = Color.Gray, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.settings_language_note), color = Color.Gray, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
         languages.forEach { language ->
             val active = selectedLanguage == language.tag
             Card(Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onSelect(language.tag) },
