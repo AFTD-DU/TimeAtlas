@@ -52,6 +52,16 @@ def tile_range(bounds, zoom: int) -> tuple[int, int, int, int]:
     return x0, y0, x1, y1
 
 
+def summarize_tile_sizes(sizes: list[int]) -> dict:
+    if not sizes:
+        return {"tile_bytes_total": 0, "tile_bytes_min": 0, "tile_bytes_max": 0}
+    return {
+        "tile_bytes_total": sum(sizes),
+        "tile_bytes_min": min(sizes),
+        "tile_bytes_max": max(sizes),
+    }
+
+
 def clean_properties(properties: dict) -> dict:
     result = {}
     for key in ATTRIBUTES:
@@ -113,6 +123,7 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
     counts = {"source_features_in_bbox": 0, "invalid_geometries_skipped": 0, "empty_geometries_skipped": 0}
     tile_count = 0
     encoded_features = 0
+    tile_sizes = []
 
     with tempfile.TemporaryDirectory(prefix="timeatlas-hydrolakes-") as temp:
         shp_path = extract_shapefile(archive_path, Path(temp))
@@ -130,11 +141,11 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
                         counts["source_features_in_bbox"] += int(zoom == min_zoom)
                         raw = feature.get("geometry")
                         if not raw:
-                            counts["empty_geometries_skipped"] += 1
+                            counts["empty_geometries_skipped"] += int(zoom == min_zoom)
                             continue
                         geometry = shape(raw)
                         if geometry.is_empty:
-                            counts["empty_geometries_skipped"] += 1
+                            counts["empty_geometries_skipped"] += int(zoom == min_zoom)
                             continue
                         if not geometry.is_valid:
                             counts["invalid_geometries_skipped"] += int(zoom == min_zoom)
@@ -172,6 +183,7 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
                     target = output_dir / str(zoom) / str(tx) / f"{ty}.pbf"
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(payload)
+                    tile_sizes.append(len(payload))
                     tile_count += 1
 
     metadata = {
@@ -185,6 +197,7 @@ def build_tiles(archive_path: Path, output_dir: Path, bbox, min_zoom: int, max_z
         "extent": EXTENT,
         **counts,
         "tile_count": tile_count,
+        **summarize_tile_sizes(tile_sizes),
         "encoded_feature_tile_instances": encoded_features,
         "attributes": list(ATTRIBUTES),
         "attribution": "HydroLAKES v1 / HydroSHEDS; modified by TimeAtlas for regional XYZ vector-tile preview.",
