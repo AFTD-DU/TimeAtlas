@@ -24,6 +24,8 @@ on:
     paths:
       - "scripts/audit_hydrolakes_hydrobasins_join.py"
       - "scripts/test_audit_hydrolakes_hydrobasins_join.py"
+      - "scripts/summarize_hydrolakes_hydrobasins_join.py"
+      - "scripts/test_summarize_hydrolakes_hydrobasins_join.py"
       - ".github/workflows/hydrolakes-hydrobasins-join.yml"
 
 permissions:
@@ -90,7 +92,12 @@ jobs:
               echo "::endgroup::"
               continue
             fi
-            python scripts/audit_hydrolakes_hydrobasins_join.py HydroLAKES_polys_v10_shp.zip "$archive" --region "$region" --output "join-reports/hydrolakes-${region}-hydrobasins-join.json" || echo "Region $region audit reported data-quality mismatches; preserving report and continuing."
+            if ! python scripts/audit_hydrolakes_hydrobasins_join.py HydroLAKES_polys_v10_shp.zip "$archive" --region "$region" --output "join-reports/hydrolakes-${region}-hydrobasins-join.json"; then
+              if [ ! -s "join-reports/hydrolakes-${region}-hydrobasins-join.json" ]; then
+                printf '{"region":"%s","status":"audit_failed","source_url":"%s"}\\n' "$region" "$url" > "join-reports/hydrolakes-${region}-join-status.json"
+              fi
+              echo "Region $region audit failed; preserving status/report and continuing."
+            fi
             rm -f "$archive"
             echo "::endgroup::"
           done
@@ -101,6 +108,7 @@ jobs:
           REGION_LIST: ${{ steps.regions.outputs.list }}
         run: |
           set -u
+          REGION_LIST="${REGION_LIST:-eu}"
           python scripts/summarize_hydrolakes_hydrobasins_join.py join-reports --regions $REGION_LIST --output hydrolakes-hydrobasins-global-summary.json || echo "One or more selected regions are incomplete or failed; summary records the exact status."
 
       - name: 上传 Pour Point 关联审计报告
